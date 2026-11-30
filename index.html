@@ -1554,6 +1554,77 @@
   </section>
 
   <!-- ==========================================================================
+       9.5 ИГРОВОЙ ЧЕЛЛЕНДЖ «ЗМЕЙКА» (Промокод −5% на заказ)
+       ========================================================================== -->
+  <section class="section-white snake-challenge-section" id="snake-challenge" aria-labelledby="snakeSectionTitle">
+    <div class="container">
+      <div class="snake-challenge-grid">
+        <div class="snake-copy-col">
+          <span class="section-kicker">Пауза за рабочим столом</span>
+          <h2 class="block-title" id="snakeSectionTitle">Соберите 5 модулей в «Змейке» — заберите скидку 5%</h2>
+          <p class="snake-lead">
+            Небольшая аркада для перерыва между задачами. Соберите 5 ячеек на сетке, чтобы разблокировать промокод на скидку 5% для любого заказа в корзине.
+          </p>
+          <div class="snake-telemetry-row">
+            <div class="snake-stat-cell">
+              <span class="snake-stat-label">Модулей</span>
+              <span class="snake-stat-val"><span id="snakeScoreVal">0</span> / 5</span>
+            </div>
+            <div class="snake-stat-cell">
+              <span class="snake-stat-label">Рекорд</span>
+              <span class="snake-stat-val" id="snakeBestVal">0</span>
+            </div>
+            <div class="snake-stat-cell">
+              <span class="snake-stat-label">Награда</span>
+              <span class="snake-stat-val" id="snakeStatusBadge">Закрыта</span>
+            </div>
+          </div>
+
+          <div class="snake-reward-panel" id="snakeRewardPanel" hidden>
+            <div class="snake-reward-head">Промокод −5% открыт</div>
+            <div class="snake-reward-code-row">
+              <code class="snake-reward-code" id="snakeRewardCode">SNAKE5</code>
+              <button type="button" class="btn-checkout snake-apply-btn" id="snakeApplyBtn" onclick="window.geekNookApp.applySnakePromo()">Применить в корзину</button>
+            </div>
+          </div>
+
+          <p class="snake-controls-hint" id="snakeControlsHint">
+            Управление: клавиши <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> или стрелки на ПК, свайп по полю или кнопки под экраном на телефоне.
+          </p>
+        </div>
+
+        <div class="snake-console-col">
+          <div class="snake-console-card" id="snakeConsoleCard">
+            <div class="snake-console-bar">
+              <span class="snake-console-id">GN-ARCADE // 16×16</span>
+              <button type="button" class="snake-start-btn" id="snakeStartBtn">Начать игру</button>
+            </div>
+            <div class="snake-canvas-wrap" id="snakeCanvasWrap">
+              <canvas id="gnSnakeCanvas" width="320" height="320" tabindex="0" aria-label="Поле игры Змейка GeekNook"></canvas>
+              <div class="snake-overlay-msg" id="snakeOverlayMsg">
+                <div class="snake-overlay-title" id="snakeOverlayTitle">Готовы к запуску?</div>
+                <div class="snake-overlay-sub" id="snakeOverlaySub">Цель — 5 модулей без столкновения со стенами и хвостом.</div>
+                <button type="button" class="snake-overlay-btn" id="snakeOverlayBtn">Старт</button>
+              </div>
+            </div>
+            <div class="snake-dpad" role="group" aria-label="Управление змейкой">
+              <div class="snake-dpad-row">
+                <button type="button" class="snake-dpad-btn" data-dir="up" aria-label="Вверх">▲</button>
+              </div>
+              <div class="snake-dpad-row">
+                <button type="button" class="snake-dpad-btn" data-dir="left" aria-label="Влево">◀</button>
+                <button type="button" class="snake-dpad-btn" data-dir="down" aria-label="Вниз">▼</button>
+                <button type="button" class="snake-dpad-btn" data-dir="right" aria-label="Вправо">▶</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ==========================================================================
        2.5. EXPLODED SCROLL ASSEMBLY (Focus Station Monolith Assembly)
        ========================================================================== -->
   <section class="scroll-assembly-track" id="assemblyTrack">
@@ -1862,76 +1933,6 @@
           </p>
 
           <div class="about-badges-grid" id="aboutBadgesGrid"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==========================================================================
-       9.5 ИГРОВОЙ ЧЕЛЛЕНДЖ «ЗМЕЙКА» (Промокод −5% на заказ)
-       ========================================================================== -->
-  <section class="section-white snake-challenge-section" id="snake-challenge" aria-labelledby="snakeSectionTitle">
-    <div class="container">
-      <div class="snake-challenge-grid">
-        <div class="snake-copy-col">
-          <span class="section-kicker">Пауза за рабочим столом</span>
-          <h2 class="block-title" id="snakeSectionTitle">Соберите 5 модулей в «Змейке» — заберите скидку 5%</h2>
-          <p class="snake-lead">
-            Небольшая аркада для перерыва между задачами. Соберите 5 ячеек на сетке, чтобы разблокировать промокод на скидку 5% для любого заказа в корзине.
-          </p>
-          <div class="snake-telemetry-row">
-            <div class="snake-stat-cell">
-              <span class="snake-stat-label">Модулей</span>
-              <span class="snake-stat-val"><span id="snakeScoreVal">0</span> / 5</span>
-            </div>
-            <div class="snake-stat-cell">
-              <span class="snake-stat-label">Рекорд</span>
-              <span class="snake-stat-val" id="snakeBestVal">0</span>
-            </div>
-            <div class="snake-stat-cell">
-              <span class="snake-stat-label">Награда</span>
-              <span class="snake-stat-val" id="snakeStatusBadge">Закрыта</span>
-            </div>
-          </div>
-
-          <div class="snake-reward-panel" id="snakeRewardPanel" hidden>
-            <div class="snake-reward-head">Промокод −5% открыт</div>
-            <div class="snake-reward-code-row">
-              <code class="snake-reward-code" id="snakeRewardCode">SNAKE5</code>
-              <button type="button" class="btn-checkout snake-apply-btn" id="snakeApplyBtn" onclick="window.geekNookApp.applySnakePromo()">Применить в корзину</button>
-            </div>
-          </div>
-
-          <p class="snake-controls-hint" id="snakeControlsHint">
-            Управление: клавиши <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> или стрелки на ПК, свайп по полю или кнопки под экраном на телефоне.
-          </p>
-        </div>
-
-        <div class="snake-console-col">
-          <div class="snake-console-card" id="snakeConsoleCard">
-            <div class="snake-console-bar">
-              <span class="snake-console-id">GN-ARCADE // 16×16</span>
-              <button type="button" class="snake-start-btn" id="snakeStartBtn">Начать игру</button>
-            </div>
-            <div class="snake-canvas-wrap" id="snakeCanvasWrap">
-              <canvas id="gnSnakeCanvas" width="320" height="320" tabindex="0" aria-label="Поле игры Змейка GeekNook"></canvas>
-              <div class="snake-overlay-msg" id="snakeOverlayMsg">
-                <div class="snake-overlay-title" id="snakeOverlayTitle">Готовы к запуску?</div>
-                <div class="snake-overlay-sub" id="snakeOverlaySub">Цель — 5 модулей без столкновения со стенами и хвостом.</div>
-                <button type="button" class="snake-overlay-btn" id="snakeOverlayBtn">Старт</button>
-              </div>
-            </div>
-            <div class="snake-dpad" role="group" aria-label="Управление змейкой">
-              <div class="snake-dpad-row">
-                <button type="button" class="snake-dpad-btn" data-dir="up" aria-label="Вверх">▲</button>
-              </div>
-              <div class="snake-dpad-row">
-                <button type="button" class="snake-dpad-btn" data-dir="left" aria-label="Влево">◀</button>
-                <button type="button" class="snake-dpad-btn" data-dir="down" aria-label="Вниз">▼</button>
-                <button type="button" class="snake-dpad-btn" data-dir="right" aria-label="Вправо">▶</button>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
