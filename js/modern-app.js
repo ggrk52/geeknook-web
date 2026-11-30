@@ -6116,6 +6116,18 @@
       cableState.draggedPoint = null;
       cableState.draggedCable = null;
     });
+    const onActiveTouchMove = (e) => {
+      if (!cableState.draggedPoint) return;
+      if (e.cancelable) e.preventDefault();
+      cableState.mousePos = getPos(e);
+    };
+    const stopActiveTouchDrag = () => {
+      window.removeEventListener("touchmove", onActiveTouchMove, { passive: false });
+      cableState.draggedPoint = null;
+      cableState.draggedCable = null;
+      cableState.hoveredCable = null;
+      cableState.hoveredPoint = null;
+    };
     canvas.addEventListener("touchstart", (e) => {
       updateCanvasRect();
       const pos = getPos(e);
@@ -6137,19 +6149,13 @@
       });
       cableState.draggedPoint = closest;
       cableState.draggedCable = closestCable;
-      if (closest) soundEngine.play("click");
+      if (closest) {
+        soundEngine.play("click");
+        window.addEventListener("touchmove", onActiveTouchMove, { passive: false });
+      }
     }, { passive: true });
-    window.addEventListener("touchmove", (e) => {
-      if (!cableState.draggedPoint) return;
-      if (e.cancelable) e.preventDefault();
-      cableState.mousePos = getPos(e);
-    }, { passive: false });
-    window.addEventListener("touchend", () => {
-      cableState.draggedPoint = null;
-      cableState.draggedCable = null;
-      cableState.hoveredCable = null;
-      cableState.hoveredPoint = null;
-    });
+    window.addEventListener("touchend", stopActiveTouchDrag, { passive: true });
+    window.addEventListener("touchcancel", stopActiveTouchDrag, { passive: true });
     const stepPhysics = () => {
       cableState.simTick++;
       const isChaos = cableState.mode === "chaos";
@@ -8182,10 +8188,15 @@
         icon: "⚙️",
         action: () => {
           closeCommandPalette();
-          switchLabTab("fea");
-          const el = document.getElementById("production");
-          if (el) el.scrollIntoView({ behavior: "smooth" });
-          switchProductionTab("stress");
+          const feaEl = document.getElementById("feaStressCanvas");
+          if (feaEl) {
+            switchLabTab("fea");
+            const el = document.getElementById("production");
+            if (el) el.scrollIntoView({ behavior: "smooth" });
+          } else {
+            const isTilda = window.location.hostname.includes("geeknook.ru") || window.location.hostname.includes("tilda");
+            window.location.href = (isTilda ? "/lab" : "lab.html") + "#labTabFea";
+          }
         }
       },
       {
@@ -8197,9 +8208,14 @@
         icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-4a2 2 0 0 0-4 0v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4z"></path></svg>',
         action: () => {
           closeCommandPalette();
-          switchLabTab("cables");
-          const el = document.getElementById("cableSimulatorCard");
-          if (el) el.scrollIntoView({ behavior: "smooth" });
+          const cableEl = document.getElementById("cableSimulatorCard");
+          if (cableEl) {
+            switchLabTab("cables");
+            cableEl.scrollIntoView({ behavior: "smooth" });
+          } else {
+            const isTilda = window.location.hostname.includes("geeknook.ru") || window.location.hostname.includes("tilda");
+            window.location.href = (isTilda ? "/lab" : "lab.html") + "#labTabCables";
+          }
         }
       },
       {
@@ -9009,16 +9025,20 @@
     });
     let touchStartX = 0;
     let touchStartY = 0;
+    const preventSnakeScroll = (e) => {
+      if (status === "running" && e.cancelable) e.preventDefault();
+    };
     wrap.addEventListener("touchstart", (e) => {
       if (e.touches && e.touches[0]) {
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
       }
+      if (status === "running") {
+        wrap.addEventListener("touchmove", preventSnakeScroll, { passive: false });
+      }
     }, { passive: true });
-    wrap.addEventListener("touchmove", (e) => {
-      if (status === "running") e.preventDefault();
-    }, { passive: false });
     wrap.addEventListener("touchend", (e) => {
+      wrap.removeEventListener("touchmove", preventSnakeScroll, { passive: false });
       if (!e.changedTouches || !e.changedTouches[0]) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
@@ -9167,6 +9187,10 @@
       if (href === "journal.html" || href === "/journal.html" || href === "journal" || href === "/journal") {
         e.preventDefault();
         window.location.href = "/journal";
+      } else if (href === "lab.html" || href.startsWith("lab.html#") || href === "/lab" || href.startsWith("/lab#")) {
+        e.preventDefault();
+        const hash = href.includes("#") ? href.substring(href.indexOf("#")) : "";
+        window.location.href = "/lab" + hash;
       } else if (href.startsWith("journal/")) {
         e.preventDefault();
         const slug = href.replace(/^journal\//, "").replace(/\.html$/, "");
@@ -9231,6 +9255,9 @@ Secret developer promo code: %cDEVTOOLS10%c (10% off in cart)`,
     initCableSimulator();
     initFeaLab();
     initProduction3DStudio();
+    if (window.location.hash === "#labTabCables") switchLabTab("cables");
+    else if (window.location.hash === "#labTabBlueprint") switchLabTab("blueprint");
+    else if (window.location.hash === "#labTabFea") switchLabTab("fea");
     renderB2bCalculatorUI();
     if ("IntersectionObserver" in window) {
       const configSec = document.getElementById("configurator") || document.getElementById("configuratorModal") || document.getElementById("prod3dViewport");

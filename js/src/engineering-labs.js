@@ -923,6 +923,20 @@ export const initCableSimulator = () => {
     cableState.draggedCable = null;
   });
 
+  const onActiveTouchMove = (e) => {
+    if (!cableState.draggedPoint) return;
+    if (e.cancelable) e.preventDefault();
+    cableState.mousePos = getPos(e);
+  };
+
+  const stopActiveTouchDrag = () => {
+    window.removeEventListener('touchmove', onActiveTouchMove, { passive: false });
+    cableState.draggedPoint = null;
+    cableState.draggedCable = null;
+    cableState.hoveredCable = null;
+    cableState.hoveredPoint = null;
+  };
+
   canvas.addEventListener('touchstart', (e) => {
     updateCanvasRect();
     const pos = getPos(e);
@@ -946,21 +960,14 @@ export const initCableSimulator = () => {
 
     cableState.draggedPoint = closest;
     cableState.draggedCable = closestCable;
-    if (closest) soundEngine.play('click');
+    if (closest) {
+      soundEngine.play('click');
+      window.addEventListener('touchmove', onActiveTouchMove, { passive: false });
+    }
   }, { passive: true });
 
-  window.addEventListener('touchmove', (e) => {
-    if (!cableState.draggedPoint) return;
-    if (e.cancelable) e.preventDefault();
-    cableState.mousePos = getPos(e);
-  }, { passive: false });
-
-  window.addEventListener('touchend', () => {
-    cableState.draggedPoint = null;
-    cableState.draggedCable = null;
-    cableState.hoveredCable = null;
-    cableState.hoveredPoint = null;
-  });
+  window.addEventListener('touchend', stopActiveTouchDrag, { passive: true });
+  window.addEventListener('touchcancel', stopActiveTouchDrag, { passive: true });
 
   // Main Simulation & Rendering Loop
   const stepPhysics = () => {

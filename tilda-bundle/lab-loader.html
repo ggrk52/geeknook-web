@@ -1,0 +1,93 @@
+<!-- ==========================================================================
+     GEEK NOOK — Dedicated Engineering Lab Loader for Tilda (Block T123)
+     Allows hosting https://geeknook.ru/lab directly on Tilda
+     Fetches and mounts the 3D Studio, FEA & Cable Lab seamlessly from CDN
+     ========================================================================== -->
+
+<div id="geeknook-lab-root">
+  <div id="gn-lab-loading" style="position:fixed;top:0;left:0;width:100%;height:100%;background:#0b0d11;color:#2b70f0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999999;font-family:sans-serif;">
+    <div style="width:40px;height:40px;border:3px solid #1e2430;border-top-color:#2b70f0;border-radius:50%;animation:gnSpin 0.8s linear infinite;"></div>
+    <div style="margin-top:16px;font-size:13px;letter-spacing:0.1em;color:#94a3b8;">GEEK NOOK // ЗАГРУЗКА 3D-ЛАБОРАТОРИИ...</div>
+  </div>
+</div>
+
+<style>
+  @keyframes gnSpin { to { transform: rotate(360deg); } }
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #0b0d11 !important;
+    overflow-x: clip !important;
+  }
+  .r:has(#geeknook-lab-root),
+  .t123:has(#geeknook-lab-root),
+  .t-container_100:has(#geeknook-lab-root),
+  .t-col_100:has(#geeknook-lab-root) {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+</style>
+
+<script>
+(async function() {
+  'use strict';
+  const CDN_BASE = 'https://ggrk52.github.io/geeknook-web/';
+  const BUILD_VER = '2026-11-30-3';
+  window.GEEKNOOK_CDN_URL = CDN_BASE;
+  async function mountHtmlDocument(rawHtml) {
+    let html = rawHtml.replace(/(href|src)=["']((?:js|css|images|docs)\/[^"']+)["']/gi, (m, attr, path) => `${attr}="${CDN_BASE}${path}"`);
+    html = html.replace(/href=["']index\.html([^"']*)["']/gi, (m, tail) => `href="/${tail}"`);
+    html = html.replace(/href=["'](b2b|podstavki-pod-monitor|kovriki-dlya-stola|kabel-menedzhment)\.html([^"']*)["']/gi, (m, page, tail) => `href="/${page}${tail}"`);
+    html = html.replace(/href=["']favicon\.ico["']/gi, `href="${CDN_BASE}favicon.ico"`);
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const theme = doc.documentElement.getAttribute('data-theme');
+    if (theme) document.documentElement.setAttribute('data-theme', theme);
+    document.head.innerHTML = '';
+    const deferredScripts = [];
+    for (const node of [...doc.head.childNodes]) {
+      if (node.tagName === 'SCRIPT' && (!node.type || node.type.includes('javascript'))) {
+        deferredScripts.push(node);
+      } else {
+        document.head.appendChild(document.importNode(node, true));
+      }
+    }
+    document.body.className = doc.body.className || '';
+    document.body.innerHTML = '';
+    for (const node of [...doc.body.childNodes]) {
+      if (node.tagName === 'SCRIPT') {
+        deferredScripts.push(node);
+      } else {
+        document.body.appendChild(document.importNode(node, true));
+      }
+    }
+    for (const oldScript of deferredScripts) {
+      const s = document.createElement('script');
+      for (const attr of oldScript.attributes) s.setAttribute(attr.name, attr.value);
+      if (oldScript.textContent) s.textContent = oldScript.textContent;
+      await new Promise((resolve) => {
+        if (s.src) {
+          s.async = false;
+          s.onload = resolve;
+          s.onerror = resolve;
+        }
+        document.body.appendChild(s);
+        if (!s.src) resolve();
+      });
+    }
+    if (document.readyState !== 'loading') {
+      document.dispatchEvent(new Event('DOMContentLoaded'));
+      window.dispatchEvent(new Event('load'));
+    }
+  }
+  try {
+    const res = await fetch(CDN_BASE + 'lab.html?v=' + BUILD_VER);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    await mountHtmlDocument(await res.text());
+  } catch(err) {
+    console.warn('[GeekNook Lab] Safe DOM mount failed, redirecting to CDN:', err);
+    window.location.replace(CDN_BASE + 'lab.html');
+  }
+})();
+</script>

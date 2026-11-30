@@ -13664,19 +13664,43 @@ body:has(.modal-backdrop.active) .cookie-consent-banner {
   filter: blur(40px);
 }
 
-/* 4. MOBILE BUNDLES TOUCH-SNAP CAROUSEL */
+/* 4. MOBILE BUNDLES TOUCH-SNAP CAROUSEL & GPU SCROLL OPTIMIZATION */
 @media (max-width: 768px) {
+  [data-theme="dark"] .boards-section::before,
+  [data-theme="dark"] .advantages-section::before {
+    filter: none !important;
+    opacity: 0.45;
+  }
+
+  .site-header.scrolled {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(16, 17, 21, 0.96);
+  }
+
+  [data-theme="light"] .site-header.scrolled {
+    background: rgba(255, 255, 255, 0.97);
+  }
+
+  .mobile-sticky-buy-bar {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
   .bundles-grid {
     display: flex !important;
     overflow-x: auto !important;
-    scroll-snap-type: x mandatory !important;
+    overscroll-behavior-x: contain !important;
+    scroll-snap-type: x proximity !important;
     -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
     scrollbar-width: none !important;
     gap: 16px !important;
     padding: 8px 16px 20px 16px !important;
     margin-left: -16px !important;
     margin-right: -16px !important;
     box-sizing: border-box !important;
+    transform: translateZ(0);
   }
   .bundles-grid::-webkit-scrollbar {
     display: none !important;
@@ -13685,6 +13709,16 @@ body:has(.modal-backdrop.active) .cookie-consent-banner {
     flex: 0 0 calc(100vw - 44px) !important;
     max-width: 380px !important;
     scroll-snap-align: center !important;
+    contain: layout paint;
+  }
+  .assembly-pills-row,
+  .production-view-tabs,
+  .prod-3d-pills,
+  .fea-presets-row,
+  .cable-devices-bar {
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
   }
 }
 

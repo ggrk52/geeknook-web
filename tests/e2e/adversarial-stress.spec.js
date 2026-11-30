@@ -46,7 +46,7 @@ test.describe('Adversarial Interactive Stress-Testing (Challenger 2)', () => {
   test('Stress 1: Rapid-fire wood finishes & material switching (25 cycles / 75 rapid switches)', async ({ page }) => {
     test.setTimeout(60000);
     const sniffer = attachStrictErrorSniffer(page);
-    await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+    await page.goto('/lab.html', { waitUntil: 'domcontentloaded' });
 
     // Scroll to 3D studio section to ensure it's in viewport
     const studioSection = page.locator('#workbenchStudio');

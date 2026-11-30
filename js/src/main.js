@@ -72,6 +72,10 @@ const init = () => {
     if (href === 'journal.html' || href === '/journal.html' || href === 'journal' || href === '/journal') {
       e.preventDefault();
       window.location.href = '/journal';
+    } else if (href === 'lab.html' || href.startsWith('lab.html#') || href === '/lab' || href.startsWith('/lab#')) {
+      e.preventDefault();
+      const hash = href.includes('#') ? href.substring(href.indexOf('#')) : '';
+      window.location.href = '/lab' + hash;
     } else if (href.startsWith('journal/')) {
       e.preventDefault();
       const slug = href.replace(/^journal\//, '').replace(/\.html$/, '');
@@ -136,6 +140,9 @@ const init = () => {
   initCableSimulator();
   initFeaLab();
   initProduction3DStudio();
+  if (window.location.hash === '#labTabCables') switchLabTab('cables');
+  else if (window.location.hash === '#labTabBlueprint') switchLabTab('blueprint');
+  else if (window.location.hash === '#labTabFea') switchLabTab('fea');
   renderB2bCalculatorUI();
   if ('IntersectionObserver' in window) {
     const configSec = document.getElementById('configurator') || document.getElementById('configuratorModal') || document.getElementById('prod3dViewport');

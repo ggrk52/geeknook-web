@@ -34,7 +34,7 @@ test.describe('R2: Interactive Components & Catalog Mechanics', () => {
     });
 
     test('Production 3D Studio switches wood finishes dynamically', async ({ page }) => {
-      await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+      await page.goto('/lab.html', { waitUntil: 'domcontentloaded' });
 
       const finishPills = page.locator('#prod3dFinishPills .prod-pill');
       await expect(finishPills.first()).toBeVisible();

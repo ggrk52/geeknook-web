@@ -152,10 +152,15 @@ export const getCommandItems = () => {
       icon: '⚙️',
       action: () => {
         closeCommandPalette();
-        switchLabTab('fea');
-        const el = document.getElementById('production');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-        switchProductionTab('stress');
+        const feaEl = document.getElementById('feaStressCanvas');
+        if (feaEl) {
+          switchLabTab('fea');
+          const el = document.getElementById('production');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          const isTilda = window.location.hostname.includes('geeknook.ru') || window.location.hostname.includes('tilda');
+          window.location.href = (isTilda ? '/lab' : 'lab.html') + '#labTabFea';
+        }
       }
     },
     {
@@ -167,9 +172,14 @@ export const getCommandItems = () => {
       icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-4a2 2 0 0 0-4 0v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4z"></path></svg>',
       action: () => {
         closeCommandPalette();
-        switchLabTab('cables');
-        const el = document.getElementById('cableSimulatorCard');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
+        const cableEl = document.getElementById('cableSimulatorCard');
+        if (cableEl) {
+          switchLabTab('cables');
+          cableEl.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          const isTilda = window.location.hostname.includes('geeknook.ru') || window.location.hostname.includes('tilda');
+          window.location.href = (isTilda ? '/lab' : 'lab.html') + '#labTabCables';
+        }
       }
     },
     {
@@ -1028,16 +1038,20 @@ export const initSnakeChallenge = () => {
 
   let touchStartX = 0;
   let touchStartY = 0;
+  const preventSnakeScroll = (e) => {
+    if (status === 'running' && e.cancelable) e.preventDefault();
+  };
   wrap.addEventListener('touchstart', (e) => {
     if (e.touches && e.touches[0]) {
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
     }
+    if (status === 'running') {
+      wrap.addEventListener('touchmove', preventSnakeScroll, { passive: false });
+    }
   }, { passive: true });
-  wrap.addEventListener('touchmove', (e) => {
-    if (status === 'running') e.preventDefault();
-  }, { passive: false });
   wrap.addEventListener('touchend', (e) => {
+    wrap.removeEventListener('touchmove', preventSnakeScroll, { passive: false });
     if (!e.changedTouches || !e.changedTouches[0]) return;
     const dx = e.changedTouches[0].clientX - touchStartX;
     const dy = e.changedTouches[0].clientY - touchStartY;

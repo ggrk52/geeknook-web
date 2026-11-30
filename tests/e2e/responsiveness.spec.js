@@ -10,6 +10,7 @@ const { setupPageRoutes, checkZeroOverflow } = require('./test-helpers');
 
 const PAGES = [
   { name: 'index', path: '/index.html' },
+  { name: 'lab', path: '/lab.html' },
   { name: 'b2b', path: '/b2b.html' },
   { name: 'podstavki', path: '/podstavki-pod-monitor.html' },
   { name: 'kabel-menedzhment', path: '/kabel-menedzhment.html' },
