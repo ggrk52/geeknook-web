@@ -183,7 +183,8 @@ test.describe('Live Stock Management & Cloudflare Worker Security', () => {
     await expect(row20240408).toContainText('1 шт.');
 
     const exportedCsv = await page.evaluate(() => window.geekNookStockAdmin.exportCsv());
-    expect(exportedCsv).toContain('20240408,Тестовый коврик,1,1499,3');
+    expect(exportedCsv.split('\n')[0]).toBe('Code;Description;Free Stock;РРЦ;Расход');
+    expect(exportedCsv).toContain('20240408;Тестовый коврик;1;1499;3');
 
     const overflow1440 = await checkZeroOverflow(page);
     expect(overflow1440.hasOverflow).toBe(false);

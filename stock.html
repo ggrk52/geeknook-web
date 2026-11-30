@@ -1370,9 +1370,10 @@
         const s = String(v ?? '');
         return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
       };
-      const rows = ['Code,Description,Free Stock,РРЦ,Расход'];
+      const delimiter = ';';
+      const rows = [['Code', 'Description', 'Free Stock', 'РРЦ', 'Расход'].join(delimiter)];
       for (const r of Object.values(adminPayload?.items || {})) {
-        rows.push([esc(r.code), esc(r.name), r.stock, r.price, r.totalSpent].join(','));
+        rows.push([esc(r.code), esc(r.name), r.stock, r.price, r.totalSpent].join(delimiter));
       }
       return rows.join('\n');
     }
