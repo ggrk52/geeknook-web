@@ -158,3 +158,28 @@ test('Snake challenge renders on desktop and 320px mobile without overflow and s
   const hasNoOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   expect(hasNoOverflow).toBe(true);
 });
+
+test('152-FZ Metrika consent gates tracker until accept and legal modal lazy-loads data', async ({ page, context }) => {
+  const freshPage = await context.newPage();
+  await freshPage.route(/(mc\.yandex\.ru|google-analytics\.com|googletagmanager\.com|tilda\.ws|fonts\.googleapis\.com|fonts\.gstatic\.com)/i, r => r.abort());
+  await freshPage.route(/^https:\/\/geeknook-stock\.sergeykozlov2006\.workers\.dev\b/i, r => r.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ ok: true, success: true, items: {} })
+  }));
+
+  await freshPage.goto('/index.html', { waitUntil: 'domcontentloaded' });
+  await freshPage.waitForFunction(() => window.geekNookApp);
+
+  // Before consent: Yandex.Metrika must NOT initialize
+  expect(await freshPage.evaluate(() => typeof window.ym)).toBe('undefined');
+  await expect(freshPage.locator('#cookieBanner')).toBeVisible({ timeout: 3000 });
+  await freshPage.locator('#cookieBanner [data-cookie-act="allow"]').click();
+  expect(await freshPage.evaluate(() => typeof window.ym)).toBe('function');
+  expect(await freshPage.evaluate(() => localStorage.getItem('geeknook_analytics_choice_v1'))).toBe('allow');
+
+  // Lazy legal modal loads js/data/legal-data.json on demand
+  await freshPage.evaluate(() => window.geekNookApp.openLegalModal('delivery'));
+  await expect(freshPage.locator('#legalModalBody')).toContainText('СДЭК');
+  await freshPage.close();
+});

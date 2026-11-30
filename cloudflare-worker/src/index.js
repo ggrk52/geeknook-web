@@ -14,6 +14,22 @@ const DEFAULT_MAX_PUBLIC_QTY = 20;
 const RATE_WINDOW_SEC = 60;
 const RATE_MAX_COMMITS_PER_IP = 6;
 
+const BUNDLE_SKU_RRP = {
+  'GN-BDL-001': 24990,
+  'GN-BDL-002': 32990,
+  'GN-BDL-003': 24990
+};
+
+const STATIC_PROMO_PCT = {
+  SNAKE5: 5,
+  WELCOME5: 5,
+  GEEK10: 10,
+  DEVTOOLS10: 10,
+  'ДАША': 10,
+  DASHA: 10,
+  FOCUS15: 15
+};
+
 const DEFAULT_ALLOWED_ORIGINS = [
   'https://geeknook.ru',
   'https://www.geeknook.ru',
@@ -335,7 +351,7 @@ export class StockLedgerDO {
     const url = new URL(request.url);
     if (url.hostname === 'geeknook-internal.invalid' && url.pathname === '/review-webhook') {
       const { orderNumber, reason } = await request.json();
-      if (!/^GN-[A-Z0-9_-]{4,43}$/i.test(orderNumber) || !['catalog', 'shortage', 'conflict', 'invalid', 'promo'].includes(reason)) {
+      if (!/^GN-[A-Z0-9_-]{4,43}$/i.test(orderNumber) || !['catalog', 'shortage', 'conflict', 'invalid', 'promo', 'price_mismatch'].includes(reason)) {
         return new Response(null, { status: 400 });
       }
       const key = 'review:' + orderNumber;
@@ -512,6 +528,7 @@ export class StockLedgerDO {
       let promoConflict = false;
       const cleanPromoCode = normalizePromoCode(body.promoCode || '');
       let appliedPromoMeta = '';
+      let appliedPromoPct = 0;
       if (cleanPromoCode && this.state.promos?.[cleanPromoCode]) {
         const promo = this.state.promos[cleanPromoCode];
         const verdict = validatePromoRecord(promo, orderCatalogSubtotal);
@@ -519,10 +536,30 @@ export class StockLedgerDO {
           promo.uses = sanitizePositiveInt(promo.uses) + 1;
           promo.lastUsedAt = new Date().toISOString();
           appliedPromoMeta = cleanPromoCode;
+          appliedPromoPct = sanitizePositiveInt(promo.discountPct);
         } else {
           promoConflict = true;
         }
+      } else if (cleanPromoCode && Object.hasOwn(STATIC_PROMO_PCT, cleanPromoCode)) {
+        appliedPromoPct = STATIC_PROMO_PCT[cleanPromoCode];
       }
+
+      let expectedTotal = orderCatalogSubtotal;
+      if (Array.isArray(body.skus)) {
+        for (const entry of body.skus) {
+          const sku = typeof entry?.sku === 'string' ? entry.sku : '';
+          const qty = sanitizePositiveInt(entry?.quantity, 0);
+          if (!qty || !Object.hasOwn(BUNDLE_SKU_RRP, sku) || !Object.hasOwn(stockSkuMap, sku)) continue;
+          const compSum = stockSkuMap[sku].reduce((sum, code) => sum + sanitizePositiveInt(this.state.items?.[code]?.price), 0);
+          if (compSum > BUNDLE_SKU_RRP[sku]) {
+            expectedTotal = Math.max(0, expectedTotal - (compSum - BUNDLE_SKU_RRP[sku]) * qty);
+          }
+        }
+      }
+      const reportedAmount = sanitizePositiveInt(body.reportedAmount, 0);
+      const minExpectedTotal = Math.max(0, Math.round(expectedTotal * (1 - Math.min(appliedPromoPct, 50) / 100)) - 1000);
+      const priceMismatch = Boolean(trusted && reportedAmount > 0 && expectedTotal > 0 && reportedAmount < minExpectedTotal);
+
       this.state.committedOrders.push(orderNumber);
       if (this.state.committedOrders.length > 500) {
         this.state.committedOrders = this.state.committedOrders.slice(-500);
@@ -548,10 +585,11 @@ export class StockLedgerDO {
         this.state.revision = (this.state.revision || 0) + 1;
         this.state.updatedAt = new Date().toISOString();
         await this.ctx.storage.put({ ledger: this.state, [receiptKey]: { signature } });
-        if (promoConflict) {
+        if (promoConflict || priceMismatch) {
           await this.ctx.storage.put('review:' + orderNumber, {
             orderNumber,
-            reason: 'promo',
+            reason: promoConflict ? 'promo' : 'price_mismatch',
+            ...(priceMismatch ? { reportedAmount, expectedTotal } : {}),
             receivedAt: new Date().toISOString()
           });
         } else {
@@ -560,7 +598,7 @@ export class StockLedgerDO {
       } else {
         await this.persist();
       }
-      return jsonResponse({ ok: true, committed: true, promoConflict, ...toPublicView(this.state, publicCap) }, 200, origin, this.env);
+      return jsonResponse({ ok: true, committed: true, promoConflict, priceMismatch, ...toPublicView(this.state, publicCap) }, 200, origin, this.env);
     }
 
     // Admin routes strictly enforce server secret STOCK_ADMIN_KEY
@@ -791,7 +829,7 @@ async function verifyTildaWebhook(request, env, secret) {
     const sku = item?.sku;
     const quantity = String(item?.quantity ?? '');
     const codes = typeof sku === 'string' && Object.hasOwn(stockSkuMap, sku) ? stockSkuMap[sku] : null;
-    return codes?.length && /^[1-9]\d{0,2}$/.test(quantity) ? { codes, quantity: Number(quantity) } : null;
+    return codes?.length && /^[1-9]\d{0,2}$/.test(quantity) ? { sku, codes, quantity: Number(quantity) } : null;
   });
   {
     const receipt = {
@@ -829,6 +867,9 @@ async function verifyTildaWebhook(request, env, secret) {
     const rawComment = String(payload.Comment || payload.comment || payload.comments || '');
     const commentMatch = rawComment.match(/\[ПРОМОКОД:\s*([A-Z0-9А-ЯЁ_-]{3,32})/iu);
     const promoCode = normalizePromoCode(payload.promo_code || payload.promocode || payment?.promo_code || commentMatch?.[1] || '');
+    const rawAmount = payment?.amount ?? payload['payment[amount]'] ?? payload['tildapayment[amount]'] ?? payload.amount ?? payload.Amount ?? '';
+    const parsedAmount = Number(String(rawAmount).replace(',', '.').replace(/[^\d.]/g, ''));
+    const reportedAmount = Number.isFinite(parsedAmount) && parsedAmount > 0 ? Math.round(parsedAmount) : 0;
     const result = await ledger.fetch(new Request('https://geeknook-internal.invalid/webhook-commit', {
       method: 'POST',
       body: JSON.stringify({
@@ -836,6 +877,8 @@ async function verifyTildaWebhook(request, env, secret) {
         orderNumber,
         orderType: orderNumber.startsWith('GN-1C-') ? 'quick_buy' : 'cart',
         promoCode,
+        reportedAmount,
+        skus: stockLines.map(line => ({ sku: line.sku, quantity: line.quantity })),
         items: stockLines.flatMap(line => line.codes.map(code => ({ code, quantity: line.quantity })))
       })
     }));

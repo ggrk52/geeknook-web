@@ -185,68 +185,112 @@ def minify_js_safe(js_text):
     cleaned = re.sub(r'\n\s*\n+', '\n', cleaned)
     return cleaned.strip()
 
+def find_esbuild(base_dir):
+    local_bin = os.path.join(base_dir, 'node_modules', '.bin', 'esbuild')
+    if os.path.exists(local_bin):
+        return [local_bin]
+    global_bin = shutil.which('esbuild')
+    if global_bin:
+        return [global_bin]
+    if shutil.which('npx'):
+        return ['npx', '--yes', 'esbuild']
+    return None
+
 def main():
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     print("=" * 60)
-    print("🚀 GeekNook Asset Minifier (Zero-Dependency Python 3)")
+    print("🚀 GeekNook Asset Bundler & Minifier")
     print("=" * 60)
 
-    # 1. Minify CSS
+    # 0. Verify Single Source of Truth price parity across HTML storefronts & Worker
+    sync_script = os.path.join(base_dir, 'scripts', 'sync-catalog.mjs')
+    if os.path.exists(sync_script) and shutil.which('node'):
+        sync_proc = subprocess.run(['node', sync_script, '--check'], cwd=base_dir, capture_output=True, text=True)
+        print(sync_proc.stdout.strip())
+        if sync_proc.returncode != 0:
+            if sync_proc.stderr:
+                print(sync_proc.stderr.strip())
+            sys.exit(sync_proc.returncode)
+
+    esbuild_cmd = find_esbuild(base_dir)
+
+    # 1. Minify CSS (prefer esbuild CSS minifier, fallback to Python minifier)
     css_path = os.path.join(base_dir, 'css', 'modern-style.css')
     css_out = os.path.join(base_dir, 'css', 'modern-style.min.css')
     if os.path.exists(css_path):
         with open(css_path, 'r', encoding='utf-8') as f:
             raw_css = f.read()
-        min_css = minify_css(raw_css)
-        with open(css_out, 'w', encoding='utf-8') as f:
-            f.write(min_css)
         orig_kb = len(raw_css.encode('utf-8')) / 1024
-        min_kb = len(min_css.encode('utf-8')) / 1024
+        css_tool = 'python-safe'
+        esbuild_css_ok = False
+        if esbuild_cmd:
+            try:
+                proc = subprocess.run(esbuild_cmd + [css_path, '--minify', f'--outfile={css_out}'], capture_output=True, text=True, timeout=30)
+                if proc.returncode == 0 and os.path.exists(css_out) and os.path.getsize(css_out) > 0:
+                    esbuild_css_ok = True
+                    css_tool = 'esbuild'
+            except Exception:
+                esbuild_css_ok = False
+        if not esbuild_css_ok:
+            min_css = minify_css(raw_css)
+            with open(css_out, 'w', encoding='utf-8') as f:
+                f.write(min_css)
+        with open(css_out, 'rb') as f:
+            min_kb = len(f.read()) / 1024
         saving = (1 - (min_kb / orig_kb)) * 100
-        print(f"✓ modern-style.css: {orig_kb:.1f} KB -> {min_kb:.1f} KB (-{saving:.1f}%) -> css/modern-style.min.css")
+        print(f"✓ modern-style.css ({css_tool}): {orig_kb:.1f} KB -> {min_kb:.1f} KB (-{saving:.1f}%) -> css/modern-style.min.css")
 
-    # 2. Minify modern-app.js (prefer esbuild AST minifier, fallback to safe Python minifier)
+    # 2. Bundle js/src/main.js -> js/modern-app.js & minify -> js/modern-app.min.js
+    js_src_entry = os.path.join(base_dir, 'js', 'src', 'main.js')
     js_path = os.path.join(base_dir, 'js', 'modern-app.js')
     js_out = os.path.join(base_dir, 'js', 'modern-app.min.js')
-    if os.path.exists(js_path):
+
+    if os.path.exists(js_src_entry) and esbuild_cmd:
+        bundle_proc = subprocess.run(
+            esbuild_cmd + [js_src_entry, '--bundle', '--format=iife', '--target=es2020', '--charset=utf8', f'--outfile={js_path}'],
+            capture_output=True, text=True, timeout=30
+        )
+        if bundle_proc.returncode != 0:
+            print("✗ esbuild bundle failed:\n", bundle_proc.stderr)
+            sys.exit(bundle_proc.returncode)
+        print(f"✓ js/src/*.js -> js/modern-app.js ({os.path.getsize(js_path) / 1024:.1f} KB)")
+
+        min_proc = subprocess.run(
+            esbuild_cmd + [js_src_entry, '--bundle', '--format=iife', '--minify', '--target=es2020', '--charset=utf8', f'--outfile={js_out}'],
+            capture_output=True, text=True, timeout=30
+        )
+        if min_proc.returncode != 0:
+            print("✗ esbuild minify failed:\n", min_proc.stderr)
+            sys.exit(min_proc.returncode)
+        orig_kb = os.path.getsize(js_path) / 1024
+        min_kb = os.path.getsize(js_out) / 1024
+        saving = (1 - (min_kb / orig_kb)) * 100
+        print(f"✓ modern-app.js (esbuild): {orig_kb:.1f} KB -> {min_kb:.1f} KB (-{saving:.1f}%) -> js/modern-app.min.js")
+    elif os.path.exists(js_path):
         with open(js_path, 'r', encoding='utf-8') as f:
             raw_js = f.read()
         orig_kb = len(raw_js.encode('utf-8')) / 1024
         used_tool = 'python-safe'
-
-        esbuild_bin = shutil.which('esbuild')
-        cmd = (
-            [esbuild_bin, js_path, '--minify', '--target=es2020', '--charset=utf8', f'--outfile={js_out}']
-            if esbuild_bin
-            else (
-                ['npx', '--yes', 'esbuild', js_path, '--minify', '--target=es2020', '--charset=utf8', f'--outfile={js_out}']
-                if shutil.which('npx')
-                else None
-            )
-        )
-
         esbuild_ok = False
-        if cmd:
+        if esbuild_cmd:
             try:
-                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+                proc = subprocess.run(esbuild_cmd + [js_path, '--minify', '--target=es2020', '--charset=utf8', f'--outfile={js_out}'], capture_output=True, text=True, timeout=30)
                 if proc.returncode == 0 and os.path.exists(js_out) and os.path.getsize(js_out) > 0:
                     esbuild_ok = True
                     used_tool = 'esbuild'
             except Exception:
                 esbuild_ok = False
-
         if not esbuild_ok:
             min_js = minify_js_safe(raw_js)
             with open(js_out, 'w', encoding='utf-8') as f:
                 f.write(min_js)
-
         with open(js_out, 'rb') as f:
             min_kb = len(f.read()) / 1024
         saving = (1 - (min_kb / orig_kb)) * 100
         print(f"✓ modern-app.js ({used_tool}): {orig_kb:.1f} KB -> {min_kb:.1f} KB (-{saving:.1f}%) -> js/modern-app.min.js")
 
     print("=" * 60)
-    print("✨ Minification finished successfully!")
+    print("✨ Build finished successfully!")
     print("=" * 60)
 
 if __name__ == '__main__':

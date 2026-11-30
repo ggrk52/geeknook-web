@@ -297,5 +297,32 @@ if (isMain) {
   assert.equal((await send('/promo/validate', { code: 'GN-EXPIRED', subtotal: 19999 })).status, 410);
   assert.equal((await admin('promo_delete', { code: 'GN-EXPIRED' })).status, 200);
 
+  // Valid SNAKE5 discounted payment does NOT trigger price_mismatch review
+  await admin('resolve_review', { orderNumber: 'GN-PROMO-02' });
+  const snakeOrder = {
+    'Номер_заказа_сайта': 'GN-PRICE-OK',
+    Comment: 'Доставка [ПРОМОКОД: SNAKE5 (-5%)]',
+    payment: { amount: '18999' },
+    products: [{ sku: '1000830016', quantity: 1 }]
+  };
+  assert.equal((await send('/webhooks/tilda/' + secret, snakeOrder)).status, 200);
+  const afterSnake = await getAdmin();
+  assert.equal(afterSnake.items['202404205'].stock, 7);
+  assert.equal(afterSnake.unresolvedOrders.length, 0);
+
+  // Tampered amount (e.g. 100 RUB for a 19999 stand) commits stock but flags price_mismatch review
+  const priceTamperOrder = {
+    'Номер_заказа_сайта': 'GN-PRICE-TAMPER',
+    payment: { amount: '100' },
+    products: [{ sku: '1000830016', quantity: 1 }]
+  };
+  assert.equal((await send('/webhooks/tilda/' + secret, priceTamperOrder)).status, 200);
+  const afterTamper = await getAdmin();
+  assert.equal(afterTamper.items['202404205'].stock, 6);
+  assert.equal(afterTamper.unresolvedOrders[0].orderNumber, 'GN-PRICE-TAMPER');
+  assert.equal(afterTamper.unresolvedOrders[0].reason, 'price_mismatch');
+  assert.equal(afterTamper.unresolvedOrders[0].reportedAmount, 100);
+  assert.equal(afterTamper.unresolvedOrders[0].expectedTotal, 19999);
+
   console.log('PROMO_CODE_WORKER_TESTS_PASSED');
 }

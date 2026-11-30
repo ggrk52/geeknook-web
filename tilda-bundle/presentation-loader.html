@@ -34,18 +34,55 @@
 (async function() {
   'use strict';
   const CDN_BASE = window.GEEKNOOK_CDN_URL || 'https://ggrk52.github.io/geeknook-web/';
-  try {
-    const res = await fetch(CDN_BASE + 'b2b-presentation.html?v=' + Date.now() + '_' + Math.random().toString(36).slice(2), { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    let html = await res.text();
-    if (!html.includes('<base ')) {
-      html = html.replace('<head>', '<head><base href="' + CDN_BASE + '">');
+  const BUILD_VER = '2026-11-30-2';
+  async function mountHtmlDocument(rawHtml) {
+    const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+    document.head.innerHTML = '';
+    const base = document.createElement('base');
+    base.href = CDN_BASE;
+    document.head.appendChild(base);
+    const deferredScripts = [];
+    for (const node of [...doc.head.childNodes]) {
+      if (node.tagName === 'SCRIPT' && (!node.type || node.type.includes('javascript'))) {
+        deferredScripts.push(node);
+      } else {
+        document.head.appendChild(document.importNode(node, true));
+      }
     }
-    document.open();
-    document.write(html);
-    document.close();
+    document.body.className = doc.body.className || '';
+    document.body.innerHTML = '';
+    for (const node of [...doc.body.childNodes]) {
+      if (node.tagName === 'SCRIPT') {
+        deferredScripts.push(node);
+      } else {
+        document.body.appendChild(document.importNode(node, true));
+      }
+    }
+    for (const oldScript of deferredScripts) {
+      const s = document.createElement('script');
+      for (const attr of oldScript.attributes) s.setAttribute(attr.name, attr.value);
+      if (oldScript.textContent) s.textContent = oldScript.textContent;
+      await new Promise((resolve) => {
+        if (s.src) {
+          s.async = false;
+          s.onload = resolve;
+          s.onerror = resolve;
+        }
+        document.body.appendChild(s);
+        if (!s.src) resolve();
+      });
+    }
+    if (document.readyState !== 'loading') {
+      document.dispatchEvent(new Event('DOMContentLoaded'));
+      window.dispatchEvent(new Event('load'));
+    }
+  }
+  try {
+    const res = await fetch(CDN_BASE + 'b2b-presentation.html?v=' + BUILD_VER);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    await mountHtmlDocument(await res.text());
   } catch(err) {
-    console.warn('[GeekNook Presentation] Direct rewrite failed, redirecting to CDN:', err);
+    console.warn('[GeekNook Presentation] Safe DOM mount failed, redirecting to CDN:', err);
     window.location.replace(CDN_BASE + 'b2b-presentation.html');
   }
 })();

@@ -11,21 +11,40 @@
   window.GEEKNOOK_METRIKA_ID = 113130622;
   window.dataLayer = window.dataLayer || [];
 
-  // Official Yandex.Metrika Counter Initialization (113130622)
-  if (typeof window.ym !== 'function') {
-    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-    m[i].l=1*new Date();
-    for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-    k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-    (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+  function hasAnalyticsConsent() {
+    try {
+      const choice = localStorage.getItem('geeknook_analytics_choice_v1');
+      if (choice === 'deny') return false;
+      if (choice === 'allow') return true;
+      return localStorage.getItem('geeknook_cookie_consent') === 'true';
+    } catch (_) {
+      return false;
+    }
+  }
 
-    window.ym(113130622, "init", {
-      clickmap: true,
-      trackLinks: true,
-      accurateTrackBounce: true,
-      webvisor: true,
-      ecommerce: "dataLayer"
-    });
+  let metrikaBooted = false;
+  function initGeekNookMetrika() {
+    if (metrikaBooted || !hasAnalyticsConsent()) return;
+    metrikaBooted = true;
+    if (typeof window.ym !== 'function') {
+      (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+      m[i].l=1*new Date();
+      for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+      k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+      (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+      window.ym(113130622, "init", {
+        clickmap: true,
+        trackLinks: true,
+        accurateTrackBounce: true,
+        webvisor: true,
+        ecommerce: "dataLayer"
+      });
+    }
+  }
+  window.initGeekNookMetrika = initGeekNookMetrika;
+  if (hasAnalyticsConsent()) {
+    initGeekNookMetrika();
   }
 
   // Helper: Find all active Yandex Metrika counter IDs in DOM / window
