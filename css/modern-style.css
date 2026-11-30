@@ -10666,25 +10666,25 @@ textarea.input-error {
    ============================================================================== */
 .cookie-consent-banner {
   position: fixed;
-  bottom: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   left: 24px;
-  max-width: 440px;
+  max-width: 390px;
   width: calc(100% - 48px);
-  background: rgba(18, 21, 28, 0.94);
+  background: rgba(18, 21, 28, 0.96);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14));
   border-radius: 14px;
-  padding: 16px 18px;
-  z-index: 2147483500;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  padding: 14px 16px;
+  z-index: 9995;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   box-sizing: border-box;
   opacity: 0;
   transform: translateY(20px);
-  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), bottom 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
 }
 
@@ -10692,6 +10692,46 @@ textarea.input-error {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
+}
+
+body.has-sticky-buy-bar .cookie-consent-banner,
+body.has-floating-cart .cookie-consent-banner,
+body:has(.mobile-sticky-buy-bar.visible) .cookie-consent-banner {
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+}
+
+body.has-modal-open .cookie-consent-banner,
+body.cart-open .cookie-consent-banner,
+body:has(.cart-drawer-overlay.active) .cookie-consent-banner,
+body:has(.modal-backdrop.active) .cookie-consent-banner {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(16px) !important;
+}
+
+[data-theme="light"] .cookie-consent-banner {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);
+}
+
+[data-theme="light"] .cookie-consent-title {
+  color: #0f172a;
+}
+
+[data-theme="light"] .cookie-consent-text {
+  color: #475569;
+}
+
+[data-theme="light"] .btn-cookie-details {
+  background: rgba(15, 23, 42, 0.05);
+  color: #334155;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+[data-theme="light"] .btn-cookie-details:hover {
+  background: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
 }
 
 .cookie-consent-header {
@@ -10784,15 +10824,21 @@ textarea.input-error {
   text-decoration: none;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   .cookie-consent-banner {
-    bottom: 78px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     left: 12px;
     right: 12px;
     width: calc(100% - 24px);
-    max-width: 100%;
+    max-width: 440px;
     padding: 14px 16px;
     border-radius: 12px;
+  }
+
+  body.has-sticky-buy-bar .cookie-consent-banner,
+  body.has-floating-cart .cookie-consent-banner,
+  body:has(.mobile-sticky-buy-bar.visible) .cookie-consent-banner {
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
 }
 

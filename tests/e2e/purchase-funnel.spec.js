@@ -159,8 +159,9 @@ test('Snake challenge renders on desktop and 320px mobile without overflow and s
   expect(hasNoOverflow).toBe(true);
 });
 
-test('152-FZ Metrika consent gates tracker until accept and legal modal lazy-loads data', async ({ page, context }) => {
+test('152-FZ Metrika consent gates tracker until accept, avoids mobile sticky bar overlap, and legal modal lazy-loads data', async ({ context }) => {
   const freshPage = await context.newPage();
+  await freshPage.setViewportSize({ width: 375, height: 812 });
   await freshPage.route(/(mc\.yandex\.ru|google-analytics\.com|googletagmanager\.com|tilda\.ws|fonts\.googleapis\.com|fonts\.gstatic\.com)/i, r => r.abort());
   await freshPage.route(/^https:\/\/geeknook-stock\.sergeykozlov2006\.workers\.dev\b/i, r => r.fulfill({
     status: 200,
@@ -173,7 +174,19 @@ test('152-FZ Metrika consent gates tracker until accept and legal modal lazy-loa
 
   // Before consent: Yandex.Metrika must NOT initialize
   expect(await freshPage.evaluate(() => typeof window.ym)).toBe('undefined');
-  await expect(freshPage.locator('#cookieBanner')).toBeVisible({ timeout: 3000 });
+  const banner = freshPage.locator('#cookieBanner');
+  await expect(banner).toBeVisible({ timeout: 3000 });
+
+  // Scroll down so mobile sticky buy bar appears and verify zero overlap with cookie banner
+  await freshPage.evaluate(() => window.scrollTo(0, 900));
+  const stickyBar = freshPage.locator('#mobileStickyBuyBar');
+  await expect(stickyBar).toHaveClass(/visible/);
+  await freshPage.waitForTimeout(350);
+  const bannerBox = await banner.boundingBox();
+  const stickyBox = await stickyBar.boundingBox();
+  expect(bannerBox && stickyBox).toBeTruthy();
+  expect(bannerBox.y + bannerBox.height).toBeLessThanOrEqual(stickyBox.y);
+
   await freshPage.locator('#cookieBanner [data-cookie-act="allow"]').click();
   expect(await freshPage.evaluate(() => typeof window.ym)).toBe('function');
   expect(await freshPage.evaluate(() => localStorage.getItem('geeknook_analytics_choice_v1'))).toBe('allow');

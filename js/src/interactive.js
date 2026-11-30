@@ -1089,22 +1089,32 @@ export const initCookieConsent = () => {
   if (!banner && document.body) {
     banner = document.createElement('aside');
     banner.id = 'cookieBanner';
+    banner.className = 'cookie-consent-banner';
     banner.setAttribute('aria-label', 'Настройки cookie и аналитики');
-    banner.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:940;max-width:340px;background:#141413;color:#F8F7F4;border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,0.35);font-family:inherit;font-size:12px;line-height:1.45;opacity:0;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease;';
-    banner.innerHTML = '<div style="margin-bottom:10px;">Мы используем cookie и Яндекс.Метрику для анализа работы сайта (152-ФЗ).</div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-      '<button type="button" data-cookie-act="allow" style="min-height:44px;padding:0 14px;border-radius:999px;border:none;background:#C79A6D;color:#111;font-weight:700;font-size:12px;cursor:pointer;">Принять</button>' +
-      '<button type="button" data-cookie-act="deny" style="min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.22);background:transparent;color:#E5E5E5;font-weight:600;font-size:12px;cursor:pointer;">Только важные</button>' +
+    banner.innerHTML =
+      '<div class="cookie-consent-header">' +
+        '<span class="cookie-consent-title">Настройки cookie (152-ФЗ)</span>' +
+      '</div>' +
+      '<p class="cookie-consent-text">Используем cookies и Яндекс.Метрику только с вашего согласия. <a href="/legal#privacy" data-cookie-legal="privacy">Политика</a></p>' +
+      '<div class="cookie-consent-actions">' +
+        '<button type="button" class="btn-cookie-accept" data-cookie-act="allow">Принять</button>' +
+        '<button type="button" class="btn-cookie-details" data-cookie-act="deny">Только важные</button>' +
       '</div>';
     banner.addEventListener('click', (e) => {
+      const legalLink = e.target.closest('[data-cookie-legal]');
+      if (legalLink) {
+        e.preventDefault();
+        openLegalModal('privacy');
+        return;
+      }
       const btn = e.target.closest('[data-cookie-act]');
       if (!btn) return;
       if (btn.dataset.cookieAct === 'allow') {
         acceptCookies();
       } else {
         try { safeStorage.setItem('geeknook_analytics_choice_v1', 'deny'); } catch (_) {}
-        banner.style.opacity = '0';
-        setTimeout(() => { banner.remove(); }, 260);
+        banner.classList.remove('visible');
+        setTimeout(() => { banner.remove(); }, 350);
       }
     });
     document.body.appendChild(banner);
@@ -1113,8 +1123,6 @@ export const initCookieConsent = () => {
 
   setTimeout(() => {
     banner.classList.add('visible');
-    banner.style.opacity = '1';
-    banner.style.transform = 'translateY(0)';
   }, 900);
 };
 
@@ -1129,7 +1137,6 @@ export const acceptCookies = () => {
   const banner = document.getElementById('cookieBanner');
   if (banner) {
     banner.classList.remove('visible');
-    banner.style.opacity = '0';
     setTimeout(() => {
       banner.style.display = 'none';
     }, 400);
