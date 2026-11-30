@@ -68,6 +68,13 @@ build-archive.ps1
 playwright-report/
 test-results/
 scripts/challenger-*-results.json
-
-
 test_*.png
+
+# Local AI assistants, audits & skill locks
+.claude/
+AGENTS.md
+CLAUDE.md
+IDEAS.md
+AUDIT_*.md
+skillfoxx-lock.json
+skills-lock.json
