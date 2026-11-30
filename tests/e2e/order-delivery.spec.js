@@ -108,7 +108,7 @@ test('main catalog checkout sends mat details to Tilda and the email fallback', 
   await page.locator('#checkoutName').fill('Тест Тестов');
   await page.locator('#checkoutEmail').fill('test@example.com');
   await page.locator('#checkoutPhone').fill('+79990000000');
-  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('1 199');
+  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('1 499');
   await expect(page.locator('#checkoutShippingVal')).toContainText('Бесплатно');
   await page.locator('#checkoutAddressInput').fill('MSK2499 ТЕСТ НЕ ОТПРАВЛЯТЬ');
   await page.locator('#checkoutConsentCheckbox').check();
@@ -120,7 +120,7 @@ test('main catalog checkout sends mat details to Tilda and the email fallback', 
   expect(tildaOrders[0]).toMatchObject({ Email: 'test@example.com', 'Код ПВЗ СДЭК': 'MSK2499' });
   expect(tildaOrders[0]['Пункт выдачи полностью']).toBe('MSK2499 ТЕСТ НЕ ОТПРАВЛЯТЬ');
   expect(tildaOrders[0]['Стоимость доставки']).toBe('0 ₽ (бесплатно)');
-  expect(JSON.parse(tildaOrders[0].tildapayment).amount).toBe(1199);
+  expect(JSON.parse(tildaOrders[0].tildapayment).amount).toBe(1499);
   expect(JSON.parse(tildaOrders[0].tildapayment).products[0]).toMatchObject({
     name: expect.stringContaining('Desk Mat Light'), quantity: 1
   });
@@ -129,7 +129,7 @@ test('main catalog checkout sends mat details to Tilda and the email fallback', 
   const orderNumber = fallbackOrders[0]['Заказ'].match(/GN-\d+/)?.[0];
   expect(orderNumber).toBeTruthy();
   expect(tildaOrders[0]['Номер заказа сайта']).toBe(orderNumber);
-  expect(fallbackOrders[0]['Сумма платежа']).toBe('1199 RUB');
+  expect(fallbackOrders[0]['Сумма платежа']).toBe('1499 RUB');
   expect(fallbackOrders[0]['Код_ПВЗ_СДЭК']).toContain('ТЕСТ НЕ ОТПРАВЛЯТЬ');
   await expect(page.locator('#successOrderDetails')).toContainText(orderNumber);
 });

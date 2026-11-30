@@ -293,30 +293,45 @@
     }
   };
 
-  // --- PROMO CODES SYSTEM (Single source of truth in GEEKNOOK_DATA) ---
+  // --- PROMO CODES SYSTEM (Local + Server DO validation) ---
   const PROMO_CODES = (typeof GEEKNOOK_DATA !== 'undefined' && GEEKNOOK_DATA.PROMO_CODES) || {};
 
-  const loadPromo = () => {
+  const loadPromoMeta = () => {
     try {
       const saved = safeStorage.getItem('geeknook_promo');
+      if (!saved) return null;
+      const clean = saved.trim().toUpperCase();
       const info = typeof GEEKNOOK_DATA !== 'undefined' && GEEKNOOK_DATA.getPromoInfo
-        ? GEEKNOOK_DATA.getPromoInfo(saved)
-        : (saved && PROMO_CODES[saved.toUpperCase()] ? { code: saved.toUpperCase(), ...PROMO_CODES[saved.toUpperCase()] } : null);
-      if (info) return info.code;
+        ? GEEKNOOK_DATA.getPromoInfo(clean)
+        : (PROMO_CODES[clean] ? { code: clean, ...PROMO_CODES[clean] } : null);
+      if (info) return { code: info.code, discount: info.discount, label: info.label || `${info.code} (−${info.discount}%)`, minSubtotal: Number(info.minSubtotal) || 0, source: 'local' };
+      const rawMeta = safeStorage.getItem('geeknook_promo_meta');
+      if (rawMeta) {
+        const parsed = JSON.parse(rawMeta);
+        if (parsed && parsed.code === clean && Number(parsed.discount) > 0) {
+          return parsed;
+        }
+      }
     } catch (e) {
       console.warn('[Defensive] Failed to load promo from storage:', e);
     }
-    return '';
+    return null;
   };
 
-  const initialPromo = loadPromo();
+  const initialPromoMeta = loadPromoMeta();
+  const initialPromo = initialPromoMeta ? initialPromoMeta.code : '';
+  const initialSiteDiscount = (typeof GEEKNOOK_DATA !== 'undefined' && typeof GEEKNOOK_DATA.SITE_DISCOUNT_PERCENT === 'number')
+    ? GEEKNOOK_DATA.SITE_DISCOUNT_PERCENT
+    : 0;
 
   // --- APPLICATION STATE ---
   const state = {
     cart: loadCart(),
-    siteDiscountPercent: (typeof GEEKNOOK_DATA !== 'undefined' && GEEKNOOK_DATA.SITE_DISCOUNT_PERCENT) || 20, // Automatic site discount on all orders
-    promoDiscountPercent: initialPromo && PROMO_CODES[initialPromo] ? PROMO_CODES[initialPromo].discount : 0,
+    siteDiscountPercent: initialSiteDiscount,
+    promoDiscountPercent: initialPromoMeta ? initialPromoMeta.discount : 0,
     activePromoCode: initialPromo || '',
+    activePromoData: initialPromoMeta,
+    quickBuyPromoData: null,
     config: {
       finishId: 'black',
       lengthId: '85',
@@ -694,35 +709,75 @@
     checkScroll();
   };
 
-  const discountedUnitPrice = (price, sitePercent = 20, promoPercent = 0) => {
+  const discountedUnitPrice = (price, sitePercent = 0, promoPercent = 0) => {
     if (typeof GEEKNOOK_DATA !== 'undefined' && typeof GEEKNOOK_DATA.calcDiscountedUnitPrice === 'function') {
       return GEEKNOOK_DATA.calcDiscountedUnitPrice(price, sitePercent, promoPercent);
     }
-    const afterSite = Math.round((Number(price) || 0) * (100 - sitePercent) / 100);
+    const afterSite = sitePercent > 0 ? Math.round((Number(price) || 0) * (100 - sitePercent) / 100) : Math.round(Number(price) || 0);
     return promoPercent > 0 ? Math.round(afterSite * (100 - promoPercent) / 100) : afterSite;
   };
 
-  const cartDiscount = (sitePercent = 20, promoPercent = 0) => state.cart.reduce((sum, item) => {
+  const cartDiscount = (sitePercent = 0, promoPercent = 0) => state.cart.reduce((sum, item) => {
     const price = Number(item.price) || 0;
     return sum + (price - discountedUnitPrice(price, sitePercent, promoPercent)) * (Number(item.quantity) || 1);
   }, 0);
 
+  const getActivePromoData = () => {
+    const code = String(state.activePromoCode || '').trim().toUpperCase();
+    if (!code) return null;
+    if (PROMO_CODES[code]) {
+      return {
+        code,
+        discount: PROMO_CODES[code].discount || 0,
+        label: PROMO_CODES[code].label || `${code} (−${PROMO_CODES[code].discount || 0}%)`,
+        minSubtotal: Number(PROMO_CODES[code].minSubtotal) || 0,
+        source: 'local'
+      };
+    }
+    if (state.activePromoData && state.activePromoData.code === code) {
+      return state.activePromoData;
+    }
+    return null;
+  };
+
   const getCartPricing = () => {
-    const sitePercent = state.siteDiscountPercent || 20;
-    const activePromo = state.activePromoCode && PROMO_CODES[state.activePromoCode] ? state.activePromoCode : '';
-    const promoPercent = activePromo ? (PROMO_CODES[activePromo].discount || 0) : 0;
+    const sitePercent = Number(state.siteDiscountPercent) || 0;
+    const pData = getActivePromoData();
+    const activePromo = pData ? pData.code : '';
+    const rawPromoPercent = pData ? (Number(pData.discount) || 0) : 0;
+    const minSubtotal = pData ? (Number(pData.minSubtotal) || 0) : 0;
     const subtotal = state.cart.reduce((sum, i) => sum + ((Number(i.price) || 0) * (parseInt(i.quantity, 10) || 1)), 0);
+    const promoConditionUnmet = Boolean(activePromo && minSubtotal > 0 && subtotal < minSubtotal);
+    const promoPercent = promoConditionUnmet ? 0 : rawPromoPercent;
     const discountAmount = cartDiscount(sitePercent, promoPercent);
     const grandTotal = Math.max(0, subtotal - discountAmount);
     const badge = (typeof GEEKNOOK_DATA !== 'undefined' && GEEKNOOK_DATA.formatDiscountBadge)
       ? GEEKNOOK_DATA.formatDiscountBadge(sitePercent, promoPercent)
-      : (promoPercent > 0 ? `-${sitePercent}% + -${promoPercent}%` : `-${sitePercent}%`);
-    return { sitePercent, promoPercent, activePromo, subtotal, discountAmount, grandTotal, badge };
+      : (promoPercent > 0 ? `−${promoPercent}%` : (sitePercent > 0 ? `-${sitePercent}%` : ''));
+    return {
+      sitePercent,
+      promoPercent,
+      rawPromoPercent,
+      minSubtotal,
+      promoConditionUnmet,
+      activePromo,
+      promoData: pData,
+      subtotal,
+      discountAmount,
+      grandTotal,
+      badge
+    };
   };
 
   const describeCartPromotion = (sitePercent, promoPercent, code, totalDiscount) => {
-    const siteAmount = cartDiscount(sitePercent);
-    return `Акция −${sitePercent}% (−${formatPrice(siteAmount)}), ${code} — ещё ${promoPercent}% от акционной цены (−${formatPrice(totalDiscount - siteAmount)})`;
+    if (sitePercent > 0 && promoPercent > 0) {
+      const siteAmount = cartDiscount(sitePercent);
+      return `Акция −${sitePercent}% (−${formatPrice(siteAmount)}), ${code} — ещё ${promoPercent}% от акционной цены (−${formatPrice(totalDiscount - siteAmount)})`;
+    }
+    if (promoPercent > 0 && code) {
+      return `Промокод ${code} (−${promoPercent}%)`;
+    }
+    return sitePercent > 0 ? `Акция −${sitePercent}%` : 'Скидка';
   };
 
   const stockRequirements = (item) =>
@@ -1032,7 +1087,11 @@
     state.cart = [];
     state.promoDiscountPercent = 0;
     state.activePromoCode = '';
-    try { safeStorage.removeItem('geeknook_promo'); } catch (e) {}
+    state.activePromoData = null;
+    try {
+      safeStorage.removeItem('geeknook_promo');
+      safeStorage.removeItem('geeknook_promo_meta');
+    } catch (e) {}
     saveCart();
     if (typeof updateCheckoutPromoUI === 'function') updateCheckoutPromoUI();
     showToast('Корзина полностью очищена', 'success');
@@ -1058,15 +1117,45 @@
       mobileCartBadge.textContent = totalCount;
     }
 
-    const { sitePercent, promoPercent, activePromo, subtotal, discountAmount, grandTotal, badge: discountBadge } = getCartPricing();
+    const {
+      sitePercent,
+      promoPercent,
+      rawPromoPercent,
+      minSubtotal,
+      promoConditionUnmet,
+      activePromo,
+      promoData,
+      subtotal,
+      discountAmount,
+      grandTotal,
+      badge: discountBadge
+    } = getCartPricing();
 
     if (subtotalEl) subtotalEl.textContent = formatPrice(subtotal);
+    const discountRow = document.getElementById('cartDiscountRow');
+    if (discountRow) discountRow.style.display = discountAmount > 0 ? 'flex' : 'none';
     if (discountEl) discountEl.textContent = discountAmount > 0 ? `−${formatPrice(discountAmount)}` : '0 ₽';
     const discountLabel = document.getElementById('cartDiscountLabel');
     if (discountLabel) {
-      discountLabel.textContent = activePromo
+      discountLabel.textContent = discountAmount > 0
         ? describeCartPromotion(sitePercent, promoPercent, activePromo, discountAmount)
-        : `Акция −${sitePercent}%`;
+        : 'Скидка';
+    }
+    const cartPromoBanner = document.getElementById('cartPromoBanner');
+    const cartPromoBannerBadge = document.getElementById('cartPromoBannerBadge');
+    const cartPromoBannerText = document.getElementById('cartPromoBannerText');
+    if (cartPromoBanner) {
+      if (discountAmount > 0) {
+        cartPromoBanner.style.display = 'flex';
+        if (cartPromoBannerBadge) cartPromoBannerBadge.textContent = discountBadge || 'СКИДКА';
+        if (cartPromoBannerText) {
+          cartPromoBannerText.textContent = activePromo
+            ? `Промокод ${activePromo} (−${promoPercent}%) применён к заказу`
+            : `Скидка ${sitePercent}% применена к заказу`;
+        }
+      } else {
+        cartPromoBanner.style.display = 'none';
+      }
     }
     if (shippingEl) shippingEl.textContent = 'Бесплатно';
     if (grandTotalEl) grandTotalEl.textContent = formatPrice(grandTotal);
@@ -1076,16 +1165,36 @@
     const cartPromoApplied = document.getElementById('cartPromoApplied');
     const cartPromoTag = document.getElementById('cartPromoTag');
     const promoInput = document.getElementById('promoInput');
+    const cartPromoHintRow = document.getElementById('cartPromoHintRow');
+    const cartPromoStatus = document.getElementById('cartPromoStatus');
 
-    if (activePromo) {
-      const pData = PROMO_CODES[activePromo];
+    if (activePromo && promoData) {
       if (cartPromoRow) cartPromoRow.style.display = 'none';
       if (cartPromoApplied) cartPromoApplied.style.display = 'flex';
-      if (cartPromoTag) cartPromoTag.textContent = `✓ ${pData.label}`;
+      if (cartPromoTag) cartPromoTag.textContent = `✓ ${promoData.label || `${activePromo} (−${rawPromoPercent}%)`}`;
       if (promoInput) promoInput.value = '';
+      if (cartPromoHintRow) cartPromoHintRow.style.display = 'none';
     } else {
       if (cartPromoRow) cartPromoRow.style.display = 'flex';
       if (cartPromoApplied) cartPromoApplied.style.display = 'none';
+      if (cartPromoHintRow) cartPromoHintRow.style.display = 'block';
+    }
+
+    if (cartPromoStatus) {
+      if (promoConditionUnmet) {
+        const diff = Math.max(0, minSubtotal - subtotal);
+        cartPromoStatus.textContent = `Промокод ${activePromo} (−${rawPromoPercent}%) действует от ${formatPrice(minSubtotal)}. Добавьте ещё на ${formatPrice(diff)}.`;
+        cartPromoStatus.className = 'promo-status-msg';
+        cartPromoStatus.style.display = 'block';
+      } else if (!activePromo) {
+        if (!cartPromoStatus.classList.contains('is-error')) {
+          cartPromoStatus.style.display = 'none';
+          cartPromoStatus.textContent = '';
+        }
+      } else {
+        cartPromoStatus.style.display = 'none';
+        cartPromoStatus.textContent = '';
+      }
     }
 
     if (progressFill && progressText) {
@@ -1147,9 +1256,9 @@
                     <button class="qty-btn" ${safeQty >= stockLimit ? 'disabled' : ''} onclick="window.geekNookApp.updateCartQuantity(${idx}, 1)" aria-label="Увеличить">+</button>
                   </div>
                   <div class="cart-item-price-wrap">
-                    <div class="cart-item-old-price">${formatPrice(safeItemTotal)}</div>
+                    ${discountedItemTotal < safeItemTotal ? `<div class="cart-item-old-price">${formatPrice(safeItemTotal)}</div>` : ''}
                     <div class="cart-item-price">${formatPrice(discountedItemTotal)}</div>
-                    <span class="cart-item-discount-badge">${discountBadge}</span>
+                    ${discountBadge && discountedItemTotal < safeItemTotal ? `<span class="cart-item-discount-badge">${discountBadge}</span>` : ''}
                   </div>
                 </div>
               </div>
@@ -1251,21 +1360,21 @@
     if (!titleEl || !priceEl || !btnTextEl) return;
 
     const totalCount = state.cart.reduce((sum, i) => sum + (parseInt(i.quantity, 10) || 0), 0);
-    const { sitePercent, promoPercent, grandTotal } = getCartPricing();
+    const { sitePercent, promoPercent, discountAmount, grandTotal, badge } = getCartPricing();
 
     if (totalCount > 0) {
       const itemWord = totalCount === 1 ? 'товар' : (totalCount < 5 ? 'товара' : 'товаров');
       titleEl.textContent = `В корзине ${totalCount} ${itemWord}`;
       priceEl.textContent = formatPrice(grandTotal);
       if (badgeEl) {
-        badgeEl.textContent = promoPercent > 0
-          ? `−${sitePercent}% и ещё −${promoPercent}% от акционной цены`
-          : `Скидка ${sitePercent}%`;
+        badgeEl.textContent = discountAmount > 0 && badge
+          ? `Скидка ${badge}`
+          : 'Бесплатно СДЭК';
       }
       btnTextEl.textContent = 'Оформить';
     } else {
       titleEl.textContent = 'Focus Station 22 мм';
-      priceEl.textContent = 'от 18 990 ₽';
+      priceEl.textContent = 'от 19 999 ₽';
       if (badgeEl) badgeEl.textContent = 'Дуб & Д16Т';
       btnTextEl.textContent = 'В каталог';
     }
@@ -1549,6 +1658,22 @@
     updateCheckoutPromoUI();
   };
 
+  const setPromoStatusMessage = (msg = '', type = '') => {
+    ['cartPromoStatus', 'checkoutPromoStatus'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!msg) {
+        el.style.display = 'none';
+        el.textContent = '';
+        el.className = 'promo-status-msg';
+      } else {
+        el.textContent = msg;
+        el.className = 'promo-status-msg' + (type === 'error' ? ' is-error' : (type === 'success' ? ' is-success' : ''));
+        el.style.display = 'block';
+      }
+    });
+  };
+
   const updateCheckoutPromoUI = () => {
     const row = document.getElementById('checkoutPromoRow');
     const applied = document.getElementById('checkoutPromoApplied');
@@ -1559,25 +1684,51 @@
     const discountVal = document.getElementById('checkoutDiscountVal');
     const shippingVal = document.getElementById('checkoutShippingVal');
     const grandTotalEl = document.getElementById('checkoutGrandTotalSummary');
+    const checkoutStatusEl = document.getElementById('checkoutPromoStatus');
 
-    const { sitePercent, promoPercent, activePromo, subtotal, discountAmount, grandTotal } = getCartPricing();
+    const {
+      sitePercent,
+      promoPercent,
+      rawPromoPercent,
+      minSubtotal,
+      promoConditionUnmet,
+      activePromo,
+      promoData,
+      subtotal,
+      discountAmount,
+      grandTotal
+    } = getCartPricing();
 
-    if (activePromo) {
-      const pData = PROMO_CODES[activePromo];
+    if (activePromo && promoData) {
       if (row) row.style.display = 'none';
       if (applied) applied.style.display = 'flex';
-      if (tag) tag.textContent = `✓ ${pData.label}`;
+      if (tag) tag.textContent = `✓ ${promoData.label || `${activePromo} (−${rawPromoPercent}%)`}`;
       if (input) input.value = '';
     } else {
       if (row) row.style.display = 'flex';
       if (applied) applied.style.display = 'none';
     }
 
+    if (checkoutStatusEl) {
+      if (promoConditionUnmet) {
+        const diff = Math.max(0, minSubtotal - subtotal);
+        checkoutStatusEl.textContent = `Промокод ${activePromo} (−${rawPromoPercent}%) действует от ${formatPrice(minSubtotal)}. Добавьте ещё на ${formatPrice(diff)}.`;
+        checkoutStatusEl.className = 'promo-status-msg';
+        checkoutStatusEl.style.display = 'block';
+      } else if (!activePromo && !checkoutStatusEl.classList.contains('is-error')) {
+        checkoutStatusEl.style.display = 'none';
+        checkoutStatusEl.textContent = '';
+      } else if (activePromo) {
+        checkoutStatusEl.style.display = 'none';
+        checkoutStatusEl.textContent = '';
+      }
+    }
+
     if (discountRow) {
       if (discountAmount > 0) {
         discountRow.style.display = 'flex';
         if (discountLabel) {
-          discountLabel.textContent = activePromo
+          discountLabel.textContent = activePromo && promoPercent > 0
             ? describeCartPromotion(sitePercent, promoPercent, activePromo, discountAmount)
             : `Скидка на сайте (-${sitePercent}%):`;
         }
@@ -1595,33 +1746,80 @@
     if (grandTotalEl) grandTotalEl.textContent = formatPrice(grandTotal);
   };
 
-  const applyPromoCode = (customCode) => {
+  const commitActivatedPromo = (promoMeta) => {
+    const sitePct = Number(state.siteDiscountPercent) || 0;
+    state.promoDiscountPercent = promoMeta.discount;
+    state.activePromoCode = promoMeta.code;
+    state.activePromoData = promoMeta;
+    try {
+      safeStorage.setItem('geeknook_promo', promoMeta.code);
+      safeStorage.setItem('geeknook_promo_meta', JSON.stringify(promoMeta));
+    } catch (e) {}
+    setPromoStatusMessage('', '');
+    saveCart();
+    updateCheckoutPromoUI();
+    window.geekNookAnalytics?.reachGoal?.('PROMO_APPLIED', { code: promoMeta.code, discount: promoMeta.discount, source: promoMeta.source || 'local' });
+    const msg = sitePct > 0
+      ? `Промокод ${promoMeta.code} активирован: доп. скидка ${promoMeta.discount}% поверх скидки сайта −${sitePct}%!`
+      : `Промокод ${promoMeta.code} активирован: скидка ${promoMeta.discount}%!`;
+    showToast(msg, 'success');
+  };
+
+  const applyPromoCode = async (customCode) => {
     const input = document.getElementById('promoInput');
     const code = (typeof customCode === 'string' && customCode.trim())
       ? customCode.trim().toUpperCase()
       : (input ? input.value.trim().toUpperCase() : '');
 
     if (!code) {
+      setPromoStatusMessage('Введите промокод', 'error');
       showToast('Введите промокод', 'error');
       return false;
     }
 
+    const subtotal = state.cart.reduce((sum, i) => sum + ((Number(i.price) || 0) * (parseInt(i.quantity, 10) || 1)), 0);
+
     if (PROMO_CODES[code]) {
       const promo = PROMO_CODES[code];
-      const sitePct = state.siteDiscountPercent || 20;
-      state.promoDiscountPercent = promo.discount;
-      state.activePromoCode = code;
-      try {
-        safeStorage.setItem('geeknook_promo', code);
-      } catch (e) {}
-      saveCart();
-      updateCheckoutPromoUI();
-      showToast(`Промокод ${code} активирован: доп. скидка ${promo.discount}% поверх скидки сайта −${sitePct}%!`, 'success');
+      const minSub = Number(promo.minSubtotal) || 0;
+      if (minSub > 0 && subtotal < minSub) {
+        const msg = `Промокод ${code} действует от ${formatPrice(minSub)}`;
+        setPromoStatusMessage(msg, 'error');
+        showToast(msg, 'error');
+        return false;
+      }
+      commitActivatedPromo({
+        code,
+        discount: promo.discount,
+        label: promo.label || `${code} (−${promo.discount}%)`,
+        minSubtotal: minSub,
+        source: 'local'
+      });
       return true;
-    } else {
-      showToast('Неверный промокод', 'error');
+    }
+
+    if (typeof GEEKNOOK_DATA?.stock?.validatePromo === 'function') {
+      const res = await GEEKNOOK_DATA.stock.validatePromo(code, subtotal > 0 ? subtotal : null);
+      if (res && res.ok) {
+        commitActivatedPromo({
+          code: res.code,
+          discount: res.discountPct,
+          label: res.label || `${res.code} (−${res.discountPct}%)`,
+          minSubtotal: Number(res.minSubtotal) || 0,
+          source: 'server'
+        });
+        return true;
+      }
+      const errMsg = res?.error || 'Неверный промокод';
+      setPromoStatusMessage(errMsg, 'error');
+      window.geekNookAnalytics?.reachGoal?.('PROMO_FAILED', { code, reason: errMsg });
+      showToast(errMsg, 'error');
       return false;
     }
+
+    setPromoStatusMessage('Неверный промокод', 'error');
+    showToast('Неверный промокод', 'error');
+    return false;
   };
 
   const applyCheckoutPromo = () => {
@@ -1629,25 +1827,29 @@
     if (!input) return;
     const code = input.value.trim().toUpperCase();
     if (!code) {
+      setPromoStatusMessage('Введите промокод', 'error');
       showToast('Введите промокод', 'error');
       return;
     }
-    applyPromoCode(code);
+    return applyPromoCode(code);
   };
 
   const removePromoCode = () => {
     state.promoDiscountPercent = 0;
     state.activePromoCode = '';
+    state.activePromoData = null;
     try {
       safeStorage.removeItem('geeknook_promo');
+      safeStorage.removeItem('geeknook_promo_meta');
     } catch (e) {}
+    setPromoStatusMessage('', '');
     saveCart();
     updateCheckoutPromoUI();
     const pInp = document.getElementById('promoInput');
     if (pInp) pInp.value = '';
     const chkInp = document.getElementById('checkoutPromoInput');
     if (chkInp) chkInp.value = '';
-    showToast('Промокод удалён (действует стандартная скидка 20%)');
+    showToast('Промокод удалён');
   };
 
   const toggleCardXRay = (productId, event) => {
@@ -1770,9 +1972,8 @@
         <div class="product-card-sub">${p.subtitle || p.shortDescr || ''}</div>
         <div class="product-card-price">
           <div class="price-primary-row">
-            <span class="price-current">${hasPriceRange ? 'от ' : ''}${formatPrice(discountedUnitPrice(p.price, 20))}</span>
-            <span class="old-price">${formatPrice(p.price)}</span>
-            <span class="card-discount-pill"><span class="discount-pill-tag">−20%</span></span>
+            <span class="price-current">${hasPriceRange ? 'от ' : ''}${formatPrice(discountedUnitPrice(p.price, Number(state.siteDiscountPercent) || 0))}</span>
+            ${(Number(state.siteDiscountPercent) || 0) > 0 ? `<span class="old-price">${formatPrice(p.price)}</span><span class="card-discount-pill"><span class="discount-pill-tag">−${Number(state.siteDiscountPercent)}%</span></span>` : ''}
           </div>
         </div>
         <div class="card-stock-indicator ${stockBadgeInfo.cls}">
@@ -2177,7 +2378,9 @@
                 </div>
                 <div class="qv-comparison-info">
                   <div class="qv-comparison-price"><strong>${size} × 9 × 23 см</strong>
-                    ${variant?.price ? `<span><del aria-label="Цена до акции ${formatPrice(variant.price)}">${formatPrice(variant.price)}</del> <strong>${formatPrice(discountedUnitPrice(variant.price))}</strong></span>` : ''}
+                    ${variant?.price ? ((Number(state.siteDiscountPercent) || 0) > 0
+                      ? `<span><del aria-label="Цена до акции ${formatPrice(variant.price)}">${formatPrice(variant.price)}</del> <strong>${formatPrice(discountedUnitPrice(variant.price, Number(state.siteDiscountPercent)))}</strong></span>`
+                      : `<span><strong>${formatPrice(variant.price)}</strong></span>`) : ''}
                   </div>
                   <p>${useCase}</p>
                   <button type="button" class="btn-secondary qv-compare-select" data-size="${length}">Выбрать ${length}</button>
@@ -2228,9 +2431,9 @@
           </div>
 
           <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
-            <span id="qvPriceCurrent" style="font-family:var(--font-mono);font-size:1.85rem;font-weight:800;letter-spacing:-0.02em;color:var(--text-main);">${formatPrice(discountedUnitPrice(product.price, 20))}</span>
-            <span id="qvPriceOld" style="font-family:var(--font-mono);font-size:1.1rem;color:var(--text-subtle);text-decoration:line-through;">${formatPrice(product.price)}</span>
-            <span id="qvDiscountBadge" style="background:rgba(16,185,129,0.12);color:#10b981;font-size:0.75rem;font-weight:700;padding:3px 8px;border-radius:4px;border:1px solid rgba(16,185,129,0.3);">Акция −20%</span>
+            <span id="qvPriceCurrent" style="font-family:var(--font-mono);font-size:1.85rem;font-weight:800;letter-spacing:-0.02em;color:var(--text-main);">${formatPrice(discountedUnitPrice(product.price, Number(state.siteDiscountPercent) || 0))}</span>
+            ${(Number(state.siteDiscountPercent) || 0) > 0 ? `<span id="qvPriceOld" style="font-family:var(--font-mono);font-size:1.1rem;color:var(--text-subtle);text-decoration:line-through;">${formatPrice(product.price)}</span>
+            <span id="qvDiscountBadge" style="background:rgba(16,185,129,0.12);color:#10b981;font-size:0.75rem;font-weight:700;padding:3px 8px;border-radius:4px;border:1px solid rgba(16,185,129,0.3);">Акция −${Number(state.siteDiscountPercent)}%</span>` : ''}
           </div>
 
           <p style="font-size:0.9375rem;line-height:1.65;color:var(--text-main);margin-bottom:20px;">${product.category === 'boards' ? 'Полка для монитора высотой 9 см. Держатели для устройств можно закрепить в верхнем и нижнем пазах T-Track.' : (product.fullDescr || product.shortDescr || '')}</p>
@@ -2307,8 +2510,9 @@
           const curEl = document.getElementById('qvPriceCurrent');
           const oldEl = document.getElementById('qvPriceOld');
           const optPrice = product.optionPrices[val];
+          const sitePct = Number(state.siteDiscountPercent) || 0;
           if (curEl) {
-            curEl.textContent = formatPrice(discountedUnitPrice(optPrice, 20));
+            curEl.textContent = formatPrice(discountedUnitPrice(optPrice, sitePct));
             curEl.classList.remove('price-pulse');
             void curEl.offsetWidth;
             curEl.classList.add('price-pulse');
@@ -4315,7 +4519,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.875rem;">
             <span style="color:var(--text-muted);">${safeTitle} × ${safeQty}${i.option && i.option !== 'Стандарт' ? `<small class="checkout-item-option">${escapeHTML(i.option)}</small>` : ''}</span>
             <span style="font-weight:600;">
-              <span style="text-decoration:line-through;color:var(--text-muted);font-size:0.8rem;margin-right:6px;opacity:0.75;">${formatPrice(safeTotal)}</span>
+              ${discountedTotal < safeTotal ? `<span style="text-decoration:line-through;color:var(--text-muted);font-size:0.8rem;margin-right:6px;opacity:0.75;">${formatPrice(safeTotal)}</span>` : ''}
               <span>${formatPrice(discountedTotal)}</span>
             </span>
           </div>
@@ -4735,6 +4939,118 @@
   };
 
   // --- 1-CLICK QUICK BUY ---
+  const resolveQuickBuyBasePrice = (product, chosenOption) => {
+    let basePrice = Number(product?.price) || 19999;
+    if (chosenOption && chosenOption !== 'Стандарт') {
+      if (product?.skus?.[chosenOption]?.price) {
+        basePrice = Number(product.skus[chosenOption].price) || basePrice;
+      } else if (product?.optionPrices?.[chosenOption]) {
+        basePrice = Number(product.optionPrices[chosenOption]) || basePrice;
+      }
+    }
+    return basePrice;
+  };
+
+  const renderQuickBuySummary = (product, chosenOption, promoMeta = null) => {
+    const summaryEl = document.getElementById('quickBuyProductSummary');
+    if (!summaryEl || !product) return;
+    summaryEl.setAttribute('data-prod-id', product.id);
+    summaryEl.setAttribute('data-prod-opt', chosenOption);
+    const safeTitle = escapeHTML(product.title);
+    const safeOpt = escapeHTML(chosenOption !== 'Стандарт' ? `(${chosenOption})` : '');
+    const basePrice = resolveQuickBuyBasePrice(product, chosenOption);
+    const sitePct = Number(state.siteDiscountPercent) || 0;
+    const minSub = Number(promoMeta?.minSubtotal) || 0;
+    const promoUnmet = Boolean(promoMeta && minSub > 0 && basePrice < minSub);
+    const promoPct = (promoMeta && !promoUnmet) ? (Number(promoMeta.discount) || 0) : 0;
+    const discountedPrice = discountedUnitPrice(basePrice, sitePct, promoPct);
+    const badgeLabel = GEEKNOOK_DATA?.formatDiscountBadge
+      ? GEEKNOOK_DATA.formatDiscountBadge(sitePct, promoPct)
+      : (promoPct > 0 ? `−${promoPct}%` : (sitePct > 0 ? `−${sitePct}%` : ''));
+    const hasDiscount = discountedPrice < basePrice;
+
+    summaryEl.innerHTML = `
+      <img class="quick-buy-prod-img" src="${toAssetUrl(product.images && product.images[0])}" alt="${safeTitle}" onerror="this.onerror=null;this.src=toAssetUrl('images/tild6138-3463-4138-b133-323262633039__2.jpg')" />
+      <div>
+        <div class="quick-buy-prod-title">${safeTitle} ${safeOpt}</div>
+        <div class="quick-buy-prod-price" style="display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
+          ${hasDiscount ? `<span style="text-decoration:line-through;color:var(--text-muted);font-size:0.9rem;opacity:0.75;">${formatPrice(basePrice)}</span>` : ''}
+          <span style="color:var(--text-main);font-weight:800;">${formatPrice(discountedPrice)}</span>
+          ${hasDiscount && badgeLabel ? `<span class="cart-item-discount-badge" style="background:rgba(16,185,129,0.15);color:#10b981;font-size:0.75rem;padding:2px 6px;border-radius:4px;font-weight:700;">${badgeLabel}</span>` : ''}
+        </div>
+      </div>
+    `;
+
+    const qbStatus = document.getElementById('quickBuyPromoStatus');
+    if (qbStatus) {
+      if (promoUnmet) {
+        qbStatus.textContent = `Промокод ${promoMeta.code} (−${promoMeta.discount}%) действует от ${formatPrice(minSub)}.`;
+        qbStatus.className = 'promo-status-msg';
+        qbStatus.style.display = 'block';
+      } else if (promoMeta && promoPct > 0) {
+        qbStatus.textContent = `✓ Промокод ${promoMeta.code} (−${promoPct}%) применён`;
+        qbStatus.className = 'promo-status-msg is-success';
+        qbStatus.style.display = 'block';
+      } else {
+        qbStatus.style.display = 'none';
+        qbStatus.textContent = '';
+      }
+    }
+  };
+
+  const applyQuickBuyPromo = async () => {
+    const product = state.quickBuyProduct;
+    const option = state.quickBuyProductOption || 'Стандарт';
+    const basePrice = resolveQuickBuyBasePrice(product, option);
+    const input = document.getElementById('quickBuyPromo');
+    const code = input ? input.value.trim().toUpperCase() : '';
+    const qbStatus = document.getElementById('quickBuyPromoStatus');
+
+    if (!code) {
+      state.quickBuyPromoData = null;
+      renderQuickBuySummary(product, option, null);
+      if (qbStatus) { qbStatus.style.display = 'none'; qbStatus.textContent = ''; }
+      return false;
+    }
+
+    let resolved = null;
+    if (PROMO_CODES[code]) {
+      const p = PROMO_CODES[code];
+      const minSub = Number(p.minSubtotal) || 0;
+      if (minSub > 0 && basePrice < minSub) {
+        const msg = `Промокод ${code} действует от ${formatPrice(minSub)}`;
+        if (qbStatus) { qbStatus.textContent = msg; qbStatus.className = 'promo-status-msg is-error'; qbStatus.style.display = 'block'; }
+        showToast(msg, 'error');
+        return false;
+      }
+      resolved = { code, discount: p.discount, label: p.label || `${code} (−${p.discount}%)`, minSubtotal: minSub, source: 'local' };
+    } else if (typeof GEEKNOOK_DATA?.stock?.validatePromo === 'function') {
+      const res = await GEEKNOOK_DATA.stock.validatePromo(code, basePrice);
+      if (res && res.ok) {
+        resolved = { code: res.code, discount: res.discountPct, label: res.label, minSubtotal: Number(res.minSubtotal) || 0, source: 'server' };
+      } else {
+        const errMsg = res?.error || 'Неверный промокод';
+        state.quickBuyPromoData = null;
+        renderQuickBuySummary(product, option, null);
+        if (qbStatus) { qbStatus.textContent = errMsg; qbStatus.className = 'promo-status-msg is-error'; qbStatus.style.display = 'block'; }
+        showToast(errMsg, 'error');
+        return false;
+      }
+    }
+
+    if (!resolved) {
+      state.quickBuyPromoData = null;
+      if (qbStatus) { qbStatus.textContent = 'Неверный промокод'; qbStatus.className = 'promo-status-msg is-error'; qbStatus.style.display = 'block'; }
+      showToast('Неверный промокод', 'error');
+      return false;
+    }
+
+    state.quickBuyPromoData = resolved;
+    renderQuickBuySummary(product, option, resolved);
+    showToast(`Промокод ${resolved.code} (−${resolved.discount}%) применён`, 'success');
+    return true;
+  };
+
   const openQuickBuy = (productId) => {
     if (window.geekNookCdekPicker && typeof window.geekNookCdekPicker.preload === 'function') {
       window.geekNookCdekPicker.preload();
@@ -4755,37 +5071,13 @@
     chosenOption = state.quickBuyProductOption;
     if (!checkQuickBuyStock()) return;
 
-    const summaryEl = document.getElementById('quickBuyProductSummary');
-    if (summaryEl) {
-      summaryEl.setAttribute('data-prod-id', product.id);
-      summaryEl.setAttribute('data-prod-opt', chosenOption);
-      const safeTitle = escapeHTML(product.title);
-      const safeOpt = escapeHTML(chosenOption !== 'Стандарт' ? `(${chosenOption})` : '');
-      let basePrice = product.price;
-      if (chosenOption !== 'Стандарт' && product.optionPrices && product.optionPrices[chosenOption]) {
-        basePrice = product.optionPrices[chosenOption];
-      }
-      const sitePct = state.siteDiscountPercent || 20;
-      const promoPct = (state.activePromoCode && PROMO_CODES[state.activePromoCode]) ? PROMO_CODES[state.activePromoCode].discount : 0;
-      const discountedPrice = discountedUnitPrice(basePrice, sitePct, promoPct);
-      const badgeLabel = promoPct > 0 ? `-${sitePct}% + -${promoPct}%` : `-${sitePct}%`;
-
-      summaryEl.innerHTML = `
-        <img class="quick-buy-prod-img" src="${toAssetUrl(product.images && product.images[0])}" alt="${safeTitle}" onerror="this.onerror=null;this.src=toAssetUrl('images/tild6138-3463-4138-b133-323262633039__2.jpg')" />
-        <div>
-          <div class="quick-buy-prod-title">${safeTitle} ${safeOpt}</div>
-          <div class="quick-buy-prod-price" style="display:flex;align-items:center;gap:8px;margin-top:4px;">
-            <span style="text-decoration:line-through;color:var(--text-muted);font-size:0.9rem;opacity:0.75;">${formatPrice(basePrice)}</span>
-            <span style="color:var(--text-main);font-weight:800;">${formatPrice(discountedPrice)}</span>
-            <span class="cart-item-discount-badge" style="background:rgba(16,185,129,0.15);color:#10b981;font-size:0.75rem;padding:2px 6px;border-radius:4px;font-weight:700;">${badgeLabel}</span>
-          </div>
-        </div>
-      `;
-    }
+    const activePromoMeta = getActivePromoData();
+    state.quickBuyPromoData = activePromoMeta;
+    renderQuickBuySummary(product, chosenOption, activePromoMeta);
 
     const qPromoInput = document.getElementById('quickBuyPromo');
     if (qPromoInput) {
-      qPromoInput.value = state.activePromoCode || '';
+      qPromoInput.value = activePromoMeta ? activePromoMeta.code : '';
     }
 
     const qbSubmitBtn = document.querySelector('#quickBuyModal button[type="submit"]');
@@ -4920,7 +5212,9 @@
     state.cart = [];
     state.promoDiscountPercent = 0;
     state.activePromoCode = '';
+    state.activePromoData = null;
     safeStorage.removeItem('geeknook_promo');
+    safeStorage.removeItem('geeknook_promo_meta');
     clearSelectedPvz();
     saveCart();
   }
@@ -5178,31 +5472,56 @@
       qbSubmitBtn.innerHTML = '<span style="display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.6s linear infinite;margin-right:8px;vertical-align:middle;"></span><span>Оформляем заказ...</span>';
     }
 
-    let basePrice = prod.price;
     let option = state.quickBuyProductOption;
     if (!option) {
       const summaryEl = document.getElementById('quickBuyProductSummary');
       option = summaryEl?.getAttribute('data-prod-opt') || 'Стандарт';
       state.quickBuyProductOption = option;
     }
-    if (option !== 'Стандарт' && prod.optionPrices && prod.optionPrices[option]) {
-      basePrice = prod.optionPrices[option];
-    }
+    const basePrice = resolveQuickBuyBasePrice(prod, option);
 
     const promoInput = document.getElementById('quickBuyPromo');
     let promoCodeVal = promoInput ? promoInput.value.trim().toUpperCase() : '';
     let promoPct = 0;
     let appliedPromo = '';
 
-    if (promoCodeVal && PROMO_CODES[promoCodeVal]) {
-      promoPct = PROMO_CODES[promoCodeVal].discount;
-      appliedPromo = promoCodeVal;
-    } else if (!promoCodeVal && state.activePromoCode && PROMO_CODES[state.activePromoCode]) {
-      promoPct = PROMO_CODES[state.activePromoCode].discount;
-      appliedPromo = state.activePromoCode;
+    if (promoCodeVal) {
+      if (PROMO_CODES[promoCodeVal]) {
+        const minSub = Number(PROMO_CODES[promoCodeVal].minSubtotal) || 0;
+        if (minSub > 0 && basePrice < minSub) {
+          showToast(`Промокод ${promoCodeVal} действует от ${formatPrice(minSub)}`, 'error');
+          if (qbSubmitBtn) { qbSubmitBtn.disabled = false; qbSubmitBtn.innerHTML = 'Подтвердить заказ в 1 клик'; }
+          return;
+        }
+        promoPct = PROMO_CODES[promoCodeVal].discount;
+        appliedPromo = promoCodeVal;
+      } else if (state.quickBuyPromoData && state.quickBuyPromoData.code === promoCodeVal) {
+        const minSub = Number(state.quickBuyPromoData.minSubtotal) || 0;
+        if (minSub > 0 && basePrice < minSub) {
+          showToast(`Промокод ${promoCodeVal} действует от ${formatPrice(minSub)}`, 'error');
+          if (qbSubmitBtn) { qbSubmitBtn.disabled = false; qbSubmitBtn.innerHTML = 'Подтвердить заказ в 1 клик'; }
+          return;
+        }
+        promoPct = Number(state.quickBuyPromoData.discount) || 0;
+        appliedPromo = promoCodeVal;
+      } else if (typeof GEEKNOOK_DATA?.stock?.validatePromo === 'function') {
+        const res = await GEEKNOOK_DATA.stock.validatePromo(promoCodeVal, basePrice);
+        if (!res || !res.ok) {
+          showToast(res?.error || 'Неверный или недействительный промокод', 'error');
+          if (qbSubmitBtn) { qbSubmitBtn.disabled = false; qbSubmitBtn.innerHTML = 'Подтвердить заказ в 1 клик'; }
+          return;
+        }
+        promoPct = Number(res.discountPct) || 0;
+        appliedPromo = res.code;
+        state.quickBuyPromoData = { code: res.code, discount: promoPct, minSubtotal: Number(res.minSubtotal) || 0, source: 'server' };
+      } else {
+        showToast('Неверный промокод', 'error');
+        if (qbSubmitBtn) { qbSubmitBtn.disabled = false; qbSubmitBtn.innerHTML = 'Подтвердить заказ в 1 клик'; }
+        return;
+      }
     }
 
-    const sitePct = state.siteDiscountPercent || 20;
+    const sitePct = Number(state.siteDiscountPercent) || 0;
     const finalPrice = discountedUnitPrice(basePrice, sitePct, promoPct);
     const discountAmount = Math.max(0, basePrice - finalPrice);
 
@@ -5241,8 +5560,9 @@
 
     const detailsEl = document.getElementById('successOrderDetails');
     if (detailsEl) {
+      const promoDesc = describeCartPromotion(sitePct, promoPct, appliedPromo, discountAmount);
       const promoHtml = discountAmount > 0
-        ? `<div style="margin-bottom:8px;color:#10b981;"><strong>Скидка (${appliedPromo ? `−${sitePct}% и ещё −${promoPct}% от акционной цены по ${appliedPromo}` : `−${sitePct}%`}):</strong> -${formatPrice(discountAmount)}</div>`
+        ? `<div style="margin-bottom:8px;color:#10b981;"><strong>Скидка (${promoDesc}):</strong> -${formatPrice(discountAmount)}</div>`
         : '';
 
       detailsEl.innerHTML = `
@@ -9474,6 +9794,350 @@
         }
       });
     }
+
+    const qInp = document.getElementById('quickBuyPromo');
+    if (qInp && !qInp.dataset.listenerAttached) {
+      qInp.dataset.listenerAttached = 'true';
+      qInp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyQuickBuyPromo();
+        }
+      });
+    }
+  };
+
+  // --- SNAKE MINI-GAME (5% PROMO REWARD) ---
+  const scrollToSnakeGame = () => {
+    closeCartDrawer();
+    const sec = document.getElementById('snake-challenge');
+    if (sec) {
+      sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => document.getElementById('gnSnakeCanvas')?.focus({ preventScroll: true }), 450);
+    }
+  };
+
+  const applySnakePromo = async () => {
+    const ok = await applyPromoCode('SNAKE5');
+    if (ok && state.cart.length > 0) {
+      openCartDrawer();
+    }
+  };
+
+  const initSnakeChallenge = () => {
+    const canvas = document.getElementById('gnSnakeCanvas');
+    const wrap = document.getElementById('snakeCanvasWrap');
+    if (!canvas || !wrap) return;
+    if (canvas.dataset.snakeReady === '1') return;
+    canvas.dataset.snakeReady = '1';
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const scoreEl = document.getElementById('snakeScoreVal');
+    const bestEl = document.getElementById('snakeBestVal');
+    const badgeEl = document.getElementById('snakeStatusBadge');
+    const rewardPanel = document.getElementById('snakeRewardPanel');
+    const startBtn = document.getElementById('snakeStartBtn');
+    const overlay = document.getElementById('snakeOverlayMsg');
+    const overlayTitle = document.getElementById('snakeOverlayTitle');
+    const overlaySub = document.getElementById('snakeOverlaySub');
+    const overlayBtn = document.getElementById('snakeOverlayBtn');
+
+    const GRID = 16;
+    const TARGET_SCORE = 5;
+    const STEP_MS = 145;
+
+    let canvasCssSize = 320;
+    let cellSize = 20;
+    let snake = [];
+    let dir = { x: 1, y: 0 };
+    let dirQueue = [];
+    let food = { x: 10, y: 8 };
+    let score = 0;
+    let bestScore = parseInt(safeStorage.getItem('geeknook_snake_best') || '0', 10) || 0;
+    let wonBefore = safeStorage.getItem('geeknook_snake_won') === '1';
+    let status = 'idle'; // idle | running | paused | won | lost
+    let inViewport = true;
+    let rafId = null;
+    let lastTickTs = 0;
+
+    const syncRewardUI = () => {
+      if (bestEl) bestEl.textContent = String(bestScore);
+      if (wonBefore) {
+        if (badgeEl) badgeEl.textContent = 'SNAKE5 (−5%)';
+        if (rewardPanel) rewardPanel.hidden = false;
+      } else {
+        if (badgeEl) badgeEl.textContent = 'Закрыта';
+      }
+    };
+
+    const resizeCanvas = () => {
+      const w = wrap.clientWidth || 320;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasCssSize = w;
+      cellSize = w / GRID;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(w * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    };
+
+    const spawnFood = () => {
+      const free = [];
+      for (let y = 0; y < GRID; y++) {
+        for (let x = 0; x < GRID; x++) {
+          if (!snake.some(seg => seg.x === x && seg.y === y)) {
+            free.push({ x, y });
+          }
+        }
+      }
+      food = free.length ? free[Math.floor(Math.random() * free.length)] : { x: 0, y: 0 };
+    };
+
+    const resetRound = () => {
+      snake = [
+        { x: 5, y: 8 },
+        { x: 4, y: 8 },
+        { x: 3, y: 8 }
+      ];
+      dir = { x: 1, y: 0 };
+      dirQueue = [];
+      score = 0;
+      if (scoreEl) scoreEl.textContent = '0';
+      spawnFood();
+    };
+
+    const showOverlay = (title, sub, btnText) => {
+      if (overlayTitle) overlayTitle.textContent = title;
+      if (overlaySub) overlaySub.textContent = sub;
+      if (overlayBtn) overlayBtn.textContent = btnText;
+      if (overlay) overlay.hidden = false;
+    };
+
+    const hideOverlay = () => {
+      if (overlay) overlay.hidden = true;
+    };
+
+    const draw = () => {
+      ctx.fillStyle = '#090b0e';
+      ctx.fillRect(0, 0, canvasCssSize, canvasCssSize);
+
+      // Subtle CAD grid lines (no shadowBlur for crisp 60fps mobile perf)
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 1; i < GRID; i++) {
+        const pos = Math.round(i * cellSize) + 0.5;
+        ctx.moveTo(pos, 0);
+        ctx.lineTo(pos, canvasCssSize);
+        ctx.moveTo(0, pos);
+        ctx.lineTo(canvasCssSize, pos);
+      }
+      ctx.stroke();
+
+      // Target module (warm amber square)
+      const pad = Math.max(2, cellSize * 0.16);
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(food.x * cellSize + pad, food.y * cellSize + pad, cellSize - pad * 2, cellSize - pad * 2);
+      ctx.fillStyle = '#fbbf24';
+      const innerPad = Math.max(4, cellSize * 0.34);
+      ctx.fillRect(food.x * cellSize + innerPad, food.y * cellSize + innerPad, Math.max(2, cellSize - innerPad * 2), Math.max(2, cellSize - innerPad * 2));
+
+      // Snake segments
+      for (let i = snake.length - 1; i >= 0; i--) {
+        const seg = snake[i];
+        const segPad = Math.max(1.5, cellSize * 0.1);
+        ctx.fillStyle = i === 0 ? '#2b70f0' : (i % 2 === 0 ? '#4f8df7' : '#3566c9');
+        ctx.fillRect(
+          seg.x * cellSize + segPad,
+          seg.y * cellSize + segPad,
+          cellSize - segPad * 2,
+          cellSize - segPad * 2
+        );
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const startGame = () => {
+      resetRound();
+      status = 'running';
+      lastTickTs = performance.now();
+      hideOverlay();
+      if (startBtn) startBtn.textContent = 'Сбросить';
+      window.geekNookAnalytics?.reachGoal?.('GAME_START', { game: 'snake' });
+      try { soundEngine?.play?.('click'); } catch (_) {}
+      draw();
+      canvas.focus({ preventScroll: true });
+      stopLoop();
+      rafId = requestAnimationFrame(loop);
+    };
+
+    const finishGame = (didWin) => {
+      stopLoop();
+      status = didWin ? 'won' : 'lost';
+      if (score > bestScore) {
+        bestScore = score;
+        safeStorage.setItem('geeknook_snake_best', String(bestScore));
+      }
+      if (didWin) {
+        wonBefore = true;
+        safeStorage.setItem('geeknook_snake_won', '1');
+        window.geekNookAnalytics?.reachGoal?.('GAME_WIN', { game: 'snake', score });
+        try { soundEngine?.play?.('success'); } catch (_) {}
+        syncRewardUI();
+        showOverlay('Промокод SNAKE5 открыт', 'Скидка 5% разблокирована. Нажмите кнопку слева или под экраном.', 'Сыграть ещё');
+      } else {
+        syncRewardUI();
+        showOverlay('Столкновение', `Собрано модулей: ${score} из ${TARGET_SCORE}. Попробуйте ещё раз.`, 'Повторить');
+      }
+      if (startBtn) startBtn.textContent = 'Начать игру';
+    };
+
+    const step = () => {
+      if (dirQueue.length) {
+        dir = dirQueue.shift();
+      }
+      const next = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+      const hitWall = next.x < 0 || next.y < 0 || next.x >= GRID || next.y >= GRID;
+      const eating = next.x === food.x && next.y === food.y;
+      const bodyToCheck = eating ? snake : snake.slice(0, -1);
+      const hitSelf = bodyToCheck.some(seg => seg.x === next.x && seg.y === next.y);
+      if (hitWall || hitSelf) {
+        finishGame(false);
+        return;
+      }
+      snake.unshift(next);
+      if (eating) {
+        score += 1;
+        if (scoreEl) scoreEl.textContent = String(score);
+        if (score > bestScore) {
+          bestScore = score;
+          if (bestEl) bestEl.textContent = String(bestScore);
+          safeStorage.setItem('geeknook_snake_best', String(bestScore));
+        }
+        try { soundEngine?.play?.('snap'); } catch (_) {}
+        if (score >= TARGET_SCORE) {
+          draw();
+          finishGame(true);
+          return;
+        }
+        spawnFood();
+      } else {
+        snake.pop();
+      }
+    };
+
+    const loop = (ts) => {
+      if (status !== 'running' || !inViewport) {
+        rafId = null;
+        return;
+      }
+      if (ts - lastTickTs >= STEP_MS) {
+        lastTickTs = ts;
+        step();
+        draw();
+      }
+      if (status === 'running' && inViewport) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const queueDirection = (nextName) => {
+      const map = {
+        up: { x: 0, y: -1 },
+        down: { x: 0, y: 1 },
+        left: { x: -1, y: 0 },
+        right: { x: 1, y: 0 }
+      };
+      const candidate = map[nextName];
+      if (!candidate) return;
+      if (status !== 'running') {
+        startGame();
+      }
+      const prev = dirQueue.length ? dirQueue[dirQueue.length - 1] : dir;
+      if (candidate.x === -prev.x && candidate.y === -prev.y) return;
+      if (candidate.x === prev.x && candidate.y === prev.y) return;
+      if (dirQueue.length < 2) dirQueue.push(candidate);
+    };
+
+    const onKeyDown = (e) => {
+      const k = e.key;
+      const lower = String(k || '').toLowerCase();
+      let mapped = '';
+      if (k === 'ArrowUp' || lower === 'w' || lower === 'ц') mapped = 'up';
+      else if (k === 'ArrowDown' || lower === 's' || lower === 'ы') mapped = 'down';
+      else if (k === 'ArrowLeft' || lower === 'a' || lower === 'ф') mapped = 'left';
+      else if (k === 'ArrowRight' || lower === 'd' || lower === 'в') mapped = 'right';
+      if (!mapped) return;
+      const activeEl = document.activeElement;
+      const focusedHere = wrap.contains(activeEl) || document.getElementById('snakeConsoleCard')?.contains(activeEl);
+      if (status === 'running' || focusedHere) {
+        e.preventDefault();
+        queueDirection(mapped);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown, { passive: false });
+
+    wrap.querySelectorAll('[data-dir]').forEach(() => {});
+    document.querySelectorAll('.snake-dpad-btn[data-dir]').forEach(btn => {
+      btn.addEventListener('click', () => queueDirection(btn.getAttribute('data-dir')));
+    });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    wrap.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches[0]) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    wrap.addEventListener('touchmove', (e) => {
+      if (status === 'running') e.preventDefault();
+    }, { passive: false });
+    wrap.addEventListener('touchend', (e) => {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        queueDirection(dx > 0 ? 'right' : 'left');
+      } else {
+        queueDirection(dy > 0 ? 'down' : 'up');
+      }
+    }, { passive: true });
+
+    if (startBtn) startBtn.addEventListener('click', startGame);
+    if (overlayBtn) overlayBtn.addEventListener('click', startGame);
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          inViewport = entry.isIntersecting;
+          if (inViewport && status === 'running' && rafId === null) {
+            lastTickTs = performance.now();
+            rafId = requestAnimationFrame(loop);
+          } else if (!inViewport) {
+            stopLoop();
+          }
+        });
+      }, { threshold: 0.15 });
+      obs.observe(wrap);
+    }
+
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+    resetRound();
+    syncRewardUI();
+    resizeCanvas();
   };
 
   // --- COOKIE CONSENT BANNER (152-ФЗ) ---
@@ -9601,6 +10265,7 @@
     initSetupMatcher();
     initPhoneMasks();
     initPromoListeners();
+    initSnakeChallenge();
     initCookieConsent();
 
     initHeaderScroll();
@@ -10328,6 +10993,9 @@
     closeMobileNav,
     applyPromoCode,
     applyCheckoutPromo,
+    applyQuickBuyPromo,
+    applySnakePromo,
+    scrollToSnakeGame,
     removePromoCode,
     updateCheckoutPromoUI,
     openQuickView,

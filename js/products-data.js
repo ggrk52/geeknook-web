@@ -2622,8 +2622,8 @@ const legacyAliases = [
     title: "Cable Manager Mini",
     subtitle: "Компактный держатель кабелей",
     category: "accessories",
-    price: 1599,
-    oldPrice: 1999,
+    price: 1999,
+    oldPrice: 2500,
     sku: "GN-ACC-011",
     part: "202404213",
     barcode: "460042888822",
@@ -3736,6 +3736,57 @@ for (const addon of GEEKNOOK_DATA.configurator.addons) {
     renderCategoryBadge,
     checkAvailability,
     commitOrder,
+    validatePromo: async (code, subtotal = null) => {
+      const clean = String(code || '').trim().toUpperCase();
+      if (!clean) return { ok: false, error: 'Введите промокод' };
+      const local = GEEKNOOK_DATA.getPromoInfo ? GEEKNOOK_DATA.getPromoInfo(clean) : null;
+      if (local) {
+        const minSub = Number(local.minSubtotal) || 0;
+        if (subtotal !== null && minSub > 0 && Number(subtotal) < minSub) {
+          return { ok: false, minSubtotal: minSub, error: `Промокод ${local.code} действует от ${minSub} ₽` };
+        }
+        return {
+          ok: true,
+          source: 'local',
+          code: local.code,
+          discountPct: local.discount,
+          minSubtotal: minSub,
+          label: local.label || `${local.code} (−${local.discount}%)`
+        };
+      }
+      const endpoint = getApiEndpoint();
+      if (!endpoint || typeof fetch !== 'function') {
+        return { ok: false, error: 'Неверный промокод' };
+      }
+      try {
+        const res = await fetchWithTimeout(`${endpoint}/promo/validate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'promo_validate',
+            code: clean,
+            ...(subtotal !== null && subtotal !== undefined ? { subtotal: Math.max(0, Math.round(Number(subtotal) || 0)) } : {})
+          })
+        }, 6000);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) {
+          return { ok: false, error: data.error || 'Неверный или недействительный промокод', minSubtotal: data.minSubtotal || 0 };
+        }
+        return {
+          ok: true,
+          source: 'server',
+          code: data.code || clean,
+          discountPct: Number(data.discountPct) || 0,
+          minSubtotal: Number(data.minSubtotal) || 0,
+          expiresAt: data.expiresAt || null,
+          maxUses: data.maxUses || 0,
+          uses: data.uses || 0,
+          label: data.label || `${data.code || clean} (−${Number(data.discountPct) || 0}%)`
+        };
+      } catch (_) {
+        return { ok: false, error: 'Не удалось проверить промокод. Попробуйте ещё раз.' };
+      }
+    },
     hasOrderReceipt,
     applyAllToCatalog,
     syncWithServer,
@@ -3765,14 +3816,15 @@ for (const addon of GEEKNOOK_DATA.configurator.addons) {
 })();
 
 // --- SHARED SITE DISCOUNT & ADDITIVE PROMO CODES ---
-GEEKNOOK_DATA.SITE_DISCOUNT_PERCENT = 20;
+GEEKNOOK_DATA.SITE_DISCOUNT_PERCENT = 0;
 GEEKNOOK_DATA.PROMO_CODES = {
   'DEVTOOLS10': { discount: 10, label: 'DEVTOOLS10 (−10%)', description: 'Инженерная скидка разработчика' },
   'GEEK10': { discount: 10, label: 'GEEK10 (−10%)', description: 'Приветственная скидка GeekNook' },
   'ДАША': { discount: 10, label: 'ДАША (−10%)', description: 'Специальный промокод команды' },
   'DASHA': { discount: 10, label: 'DASHA (−10%)', description: 'Специальный промокод команды' },
   'FOCUS15': { discount: 15, label: 'FOCUS15 (−15%)', description: 'Дополнительная скидка 15%' },
-  'WELCOME5': { discount: 5, label: 'WELCOME5 (−5%)', description: 'Приветственный бонус 5%' }
+  'WELCOME5': { discount: 5, label: 'WELCOME5 (−5%)', description: 'Приветственный бонус 5%' },
+  'SNAKE5': { discount: 5, label: 'SNAKE5 (−5%)', description: 'Награда за игру «Змейка» на сайте' }
 };
 
 GEEKNOOK_DATA.getPromoInfo = (code) => {
@@ -3786,14 +3838,17 @@ GEEKNOOK_DATA.calcDiscountedUnitPrice = (basePrice, sitePercent = GEEKNOOK_DATA.
   const price = Number(basePrice) || 0;
   const sitePct = Math.max(0, Math.min(90, Number(sitePercent) || 0));
   const promoPct = Math.max(0, Math.min(90, Number(promoPercent) || 0));
-  const afterSite = Math.round(price * (100 - sitePct) / 100);
+  const afterSite = sitePct > 0 ? Math.round(price * (100 - sitePct) / 100) : Math.round(price);
   return promoPct > 0 ? Math.round(afterSite * (100 - promoPct) / 100) : afterSite;
 };
 
 GEEKNOOK_DATA.formatDiscountBadge = (sitePercent = GEEKNOOK_DATA.SITE_DISCOUNT_PERCENT, promoPercent = 0) => {
   const sitePct = Math.max(0, Number(sitePercent) || 0);
   const promoPct = Math.max(0, Number(promoPercent) || 0);
-  return promoPct > 0 ? `−${sitePct}% и ещё −${promoPct}% от акционной цены` : `-${sitePct}%`;
+  if (sitePct > 0 && promoPct > 0) return `−${sitePct}% и ещё −${promoPct}% от акционной цены`;
+  if (sitePct > 0) return `-${sitePct}%`;
+  if (promoPct > 0) return `−${promoPct}%`;
+  return '';
 };
 
 if (typeof window !== 'undefined') {

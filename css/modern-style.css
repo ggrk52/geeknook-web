@@ -15116,3 +15116,332 @@ textarea.input-error {
 @media (max-width: 540px) {
   .qv-stand-comparison { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Promo status feedback & Snake game trigger inside cart/checkout */
+.promo-hint-row {
+  margin-top: 6px;
+}
+
+.promo-game-trigger {
+  background: transparent;
+  border: none;
+  padding: 6px 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.promo-status-msg {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.08);
+  color: var(--text-main);
+}
+
+.promo-status-msg.is-error {
+  border-color: rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.08);
+  color: #ef4444;
+}
+
+.promo-status-msg.is-success {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+}
+
+/* Desk-Break Snake Challenge Section */
+.snake-challenge-section {
+  padding-block: 64px;
+  border-top: 1px solid var(--border);
+}
+
+.snake-challenge-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 36px;
+  align-items: center;
+}
+
+.snake-copy-col {
+  min-width: 0;
+}
+
+.snake-lead {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 12px 0 20px;
+  max-width: 52ch;
+}
+
+.snake-telemetry-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.snake-stat-cell {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  min-width: 0;
+}
+
+.snake-stat-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.snake-stat-val {
+  display: block;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.snake-reward-panel {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.08);
+  margin-bottom: 16px;
+}
+
+.snake-reward-head {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #10b981;
+  margin-bottom: 10px;
+}
+
+.snake-reward-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.snake-reward-code {
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-main);
+}
+
+.snake-apply-btn {
+  width: auto;
+  min-height: 44px;
+  padding: 10px 18px;
+}
+
+.snake-controls-hint {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.snake-controls-hint kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  margin: 0 1px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-main);
+}
+
+.snake-console-col {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.snake-console-card {
+  width: 100%;
+  max-width: 368px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #0e1114;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  box-sizing: border-box;
+}
+
+.snake-console-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.snake-console-id {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.65);
+  letter-spacing: 0.04em;
+}
+
+.snake-start-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #1b222c;
+  color: #f8fafc;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.snake-start-btn:hover {
+  border-color: var(--primary);
+  background: #232c39;
+}
+
+.snake-canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #090b0e;
+  touch-action: none;
+}
+
+#gnSnakeCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+.snake-overlay-msg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  background: rgba(9, 11, 14, 0.84);
+}
+
+.snake-overlay-msg[hidden] {
+  display: none !important;
+}
+
+.snake-overlay-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 8px;
+}
+
+.snake-overlay-sub {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 16px;
+  max-width: 26ch;
+}
+
+.snake-overlay-btn {
+  min-height: 44px;
+  min-width: 132px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.snake-dpad {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.snake-dpad-row {
+  display: flex;
+  gap: 8px;
+}
+
+.snake-dpad-btn {
+  width: 52px;
+  height: 48px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #161b22;
+  color: #f8fafc;
+  font-size: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.snake-dpad-btn:active {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+@media (max-width: 899px) {
+  .snake-challenge-section {
+    padding-block: 44px;
+  }
+  .snake-challenge-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 380px) {
+  .snake-telemetry-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .snake-stat-cell {
+    padding: 10px;
+  }
+  .snake-console-card {
+    padding: 12px;
+  }
+}

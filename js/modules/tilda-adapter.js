@@ -279,15 +279,29 @@
 
       const savedPromo = (typeof localStorage !== 'undefined' ? localStorage.getItem('geeknook_promo') : '') || '';
       const rawPromoCode = (window.geekNookApp?.state?.activePromoCode || savedPromo).trim().toUpperCase();
-      const promoInfo = window.GEEKNOOK_DATA?.getPromoInfo?.(rawPromoCode);
-      const promoCode = promoInfo ? promoInfo.code : '';
-      const promoDiscount = promoInfo ? promoInfo.discount : 0;
+      let promoInfo = window.GEEKNOOK_DATA?.getPromoInfo?.(rawPromoCode);
+      if (!promoInfo && rawPromoCode) {
+        const appMeta = window.geekNookApp?.state?.activePromoData;
+        if (appMeta && appMeta.code === rawPromoCode && Number(appMeta.discount) > 0) {
+          promoInfo = appMeta;
+        } else if (typeof localStorage !== 'undefined') {
+          try {
+            const stored = JSON.parse(localStorage.getItem('geeknook_promo_meta') || 'null');
+            if (stored && stored.code === rawPromoCode && Number(stored.discount) > 0) promoInfo = stored;
+          } catch (_) {}
+        }
+      }
+      const rawSubtotal = cartItems.reduce((sum, i) => sum + ((Number(i.price) || 0) * (i.quantity || 1)), 0);
+      const minSubtotal = Number(promoInfo?.minSubtotal) || 0;
+      const promoEligible = Boolean(promoInfo && (minSubtotal <= 0 || rawSubtotal >= minSubtotal));
+      const promoCode = promoEligible ? promoInfo.code : '';
+      const promoDiscount = promoEligible ? (Number(promoInfo.discount) || 0) : 0;
       const siteDiscount = (typeof window.geekNookApp?.state?.siteDiscountPercent === 'number')
         ? window.geekNookApp.state.siteDiscountPercent
-        : (window.GEEKNOOK_DATA?.SITE_DISCOUNT_PERCENT ?? 20);
+        : (window.GEEKNOOK_DATA?.SITE_DISCOUNT_PERCENT ?? 0);
       const badgeStr = window.GEEKNOOK_DATA?.formatDiscountBadge
         ? window.GEEKNOOK_DATA.formatDiscountBadge(siteDiscount, promoDiscount)
-        : (promoDiscount > 0 ? `-${siteDiscount}% + -${promoDiscount}%` : `-${siteDiscount}%`);
+        : (promoDiscount > 0 ? `−${promoDiscount}%` : (siteDiscount > 0 ? `-${siteDiscount}%` : ''));
 
       let subTotal = 0;
 
@@ -301,11 +315,13 @@
         const calcPrice = window.GEEKNOOK_DATA?.calcDiscountedUnitPrice;
         const unitPrice = typeof calcPrice === 'function'
           ? calcPrice(itemCatalogPrice, siteDiscount, promoDiscount)
-          : Math.round(Math.round(itemCatalogPrice * (100 - siteDiscount) / 100) * (100 - promoDiscount) / 100);
+          : Math.round((siteDiscount > 0 ? Math.round(itemCatalogPrice * (100 - siteDiscount) / 100) : itemCatalogPrice) * (100 - promoDiscount) / 100);
 
         const itemOpts = mapped ? [...(mapped.options || [])] : [];
-        itemOpts.push({ option: 'РРЦ', name: 'РРЦ', variant: `${itemCatalogPrice} ₽` });
-        itemOpts.push({ option: 'Скидка на сайте', name: 'Скидка', variant: badgeStr });
+        if (siteDiscount > 0 || promoDiscount > 0) {
+          itemOpts.push({ option: 'РРЦ', name: 'РРЦ', variant: `${itemCatalogPrice} ₽` });
+          if (badgeStr) itemOpts.push({ option: 'Скидка на сайте', name: 'Скидка', variant: badgeStr });
+        }
         if (promoCode && promoDiscount > 0) {
           itemOpts.push({ option: 'Промокод', name: 'Промокод', variant: `${promoCode} (-${promoDiscount}%)` });
         }
@@ -831,21 +847,42 @@
 
         const promoInput = document.getElementById('quickBuyPromo');
         const promoCodeVal = promoInput ? promoInput.value.trim().toUpperCase() : '';
-        const activePromo = window.geekNookApp?.state?.activePromoCode;
-        const promoInfo = window.GEEKNOOK_DATA?.getPromoInfo?.(promoCodeVal || activePromo);
-        const promoPct = promoInfo ? promoInfo.discount : 0;
+        let promoInfo = null;
+        if (promoCodeVal) {
+          promoInfo = window.GEEKNOOK_DATA?.getPromoInfo?.(promoCodeVal);
+          if (!promoInfo && window.geekNookApp?.state?.quickBuyPromoData?.code === promoCodeVal) {
+            promoInfo = window.geekNookApp.state.quickBuyPromoData;
+          }
+          if (!promoInfo && typeof window.GEEKNOOK_DATA?.stock?.validatePromo === 'function') {
+            const res = await window.GEEKNOOK_DATA.stock.validatePromo(promoCodeVal, basePrice);
+            if (!res || !res.ok) {
+              alert(res?.error || 'Неверный или недействительный промокод');
+              return false;
+            }
+            promoInfo = { code: res.code, discount: res.discountPct, minSubtotal: Number(res.minSubtotal) || 0 };
+          } else if (!promoInfo) {
+            alert('Неверный промокод');
+            return false;
+          }
+          const minSub = Number(promoInfo.minSubtotal) || 0;
+          if (minSub > 0 && basePrice < minSub) {
+            alert(`Промокод ${promoInfo.code} действует от ${minSub} ₽`);
+            return false;
+          }
+        }
+        const promoPct = promoInfo ? (Number(promoInfo.discount) || 0) : 0;
         const appliedPromo = promoInfo ? promoInfo.code : '';
 
         const siteDiscount = (typeof window.geekNookApp?.state?.siteDiscountPercent === 'number')
           ? window.geekNookApp.state.siteDiscountPercent
-          : (window.GEEKNOOK_DATA?.SITE_DISCOUNT_PERCENT ?? 20);
+          : (window.GEEKNOOK_DATA?.SITE_DISCOUNT_PERCENT ?? 0);
         const discountPct = siteDiscount;
         const badgeStr = window.GEEKNOOK_DATA?.formatDiscountBadge
           ? window.GEEKNOOK_DATA.formatDiscountBadge(siteDiscount, promoPct)
-          : (promoPct > 0 ? `-${siteDiscount}% + -${promoPct}%` : `-${siteDiscount}%`);
+          : (promoPct > 0 ? `−${promoPct}%` : (siteDiscount > 0 ? `-${siteDiscount}%` : ''));
         const finalPrice = window.GEEKNOOK_DATA?.calcDiscountedUnitPrice
           ? window.GEEKNOOK_DATA.calcDiscountedUnitPrice(basePrice, siteDiscount, promoPct)
-          : Math.round(Math.round(basePrice * (100 - siteDiscount) / 100) * (100 - promoPct) / 100);
+          : Math.round((siteDiscount > 0 ? Math.round(basePrice * (100 - siteDiscount) / 100) : basePrice) * (100 - promoPct) / 100);
         const discountAmount = Math.max(0, basePrice - finalPrice);
         const optText = (opt && opt !== 'Стандарт') ? ` (${opt})` : '';
         const fullProdTitle = `${prod.title}${optText}`;
@@ -866,8 +903,10 @@
           const mapped = mapProductToTilda(prod.id, opt);
           const itemCatalogPrice = (mapped && mapped.price) ? mapped.price : basePrice;
           const itemOpts = mapped ? [...(mapped.options || [])] : [];
-          itemOpts.push({ option: 'РРЦ', name: 'РРЦ', variant: `${itemCatalogPrice} ₽` });
-          itemOpts.push({ option: 'Скидка на сайте', name: 'Скидка', variant: badgeStr });
+          if (siteDiscount > 0 || promoPct > 0) {
+            itemOpts.push({ option: 'РРЦ', name: 'РРЦ', variant: `${itemCatalogPrice} ₽` });
+            if (badgeStr) itemOpts.push({ option: 'Скидка на сайте', name: 'Скидка', variant: badgeStr });
+          }
           if (appliedPromo) itemOpts.push({ option: 'Промокод', name: 'Промокод', variant: `${appliedPromo} (-${promoPct}%)` });
 
           const tildaProduct = {
@@ -1446,7 +1485,13 @@
       promoWrap.style.cssText = 'margin: 14px 0; padding: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; font-family: "Onest", sans-serif;';
 
       const savedCode = (localStorage.getItem('geeknook_promo') || '').trim().toUpperCase();
-      const savedPromoInfo = window.GEEKNOOK_DATA?.getPromoInfo?.(savedCode);
+      let savedPromoInfo = window.GEEKNOOK_DATA?.getPromoInfo?.(savedCode);
+      if (!savedPromoInfo && savedCode) {
+        try {
+          const stored = JSON.parse(localStorage.getItem('geeknook_promo_meta') || 'null');
+          if (stored && stored.code === savedCode && Number(stored.discount) > 0) savedPromoInfo = stored;
+        } catch (_) {}
+      }
       const isApplied = Boolean(savedPromoInfo);
 
       promoWrap.innerHTML = `
@@ -1489,15 +1534,28 @@
         });
       }
 
-      function applyCode() {
+      async function applyCode() {
         const val = (input.value || '').trim().toUpperCase();
-        const found = window.GEEKNOOK_DATA?.getPromoInfo?.(val);
-        if (found) {
-          localStorage.setItem('geeknook_promo', found.code);
+        if (!val) { alert('Введите промокод'); return; }
+        let found = window.GEEKNOOK_DATA?.getPromoInfo?.(val);
+        let meta = found ? { code: found.code, discount: found.discount, label: found.label, minSubtotal: Number(found.minSubtotal) || 0, source: 'local' } : null;
+        const subtotal = (window.geekNookApp?.state?.cart || []).reduce((s, i) => s + ((Number(i.price) || 0) * (parseInt(i.quantity, 10) || 1)), 0);
+        if (!meta && typeof window.GEEKNOOK_DATA?.stock?.validatePromo === 'function') {
+          const res = await window.GEEKNOOK_DATA.stock.validatePromo(val, subtotal > 0 ? subtotal : null);
+          if (!res || !res.ok) {
+            alert(res?.error || 'Неверный промокод');
+            return;
+          }
+          meta = { code: res.code, discount: res.discountPct, label: res.label, minSubtotal: Number(res.minSubtotal) || 0, source: 'server' };
+        }
+        if (meta) {
+          localStorage.setItem('geeknook_promo', meta.code);
+          localStorage.setItem('geeknook_promo_meta', JSON.stringify(meta));
           row.style.display = 'none';
           appliedBox.style.display = 'flex';
-          appliedText.textContent = `✓ ${found.code} (-${found.discount}%)`;
-          syncTildaOrderComment(found.code, found.discount);
+          appliedText.textContent = `✓ ${meta.code} (-${meta.discount}%)`;
+          syncTildaOrderComment(meta.code, meta.discount);
+          syncTildaInMemory();
         } else {
           alert('Неверный промокод');
         }
@@ -1513,10 +1571,12 @@
 
       removeBtn.addEventListener('click', function() {
         localStorage.removeItem('geeknook_promo');
+        localStorage.removeItem('geeknook_promo_meta');
         row.style.display = 'flex';
         appliedBox.style.display = 'none';
         input.value = '';
         syncTildaOrderComment('', 0);
+        syncTildaInMemory();
       });
 
       if (isApplied) {

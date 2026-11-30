@@ -103,8 +103,6 @@ test.describe('Adversarial Interactive Stress-Testing (Challenger 2)', () => {
     const chip85 = modal.locator('.option-chip[data-val="85 см"]');
     const chip116 = modal.locator('.option-chip[data-val="116 см"]');
     const curPrice = modal.locator('#qvPriceCurrent');
-    const oldPrice = modal.locator('#qvPriceOld');
-    const discBadge = modal.locator('#qvDiscountBadge');
     const dimsEl = modal.locator('.qv-verified-dimensions');
     const artEl = modal.locator('.qv-verified-article');
 
@@ -119,22 +117,13 @@ test.describe('Adversarial Interactive Stress-Testing (Challenger 2)', () => {
       await chip116.click();
 
       const price116 = await curPrice.innerText();
-      const old116 = await oldPrice.innerText();
-      const disc116 = await discBadge.innerText();
       const dims116 = await dimsEl.innerText();
       const art116 = await artEl.innerText();
 
       expect(price116).not.toContain('NaN');
       expect(price116).not.toContain('undefined');
-      expect(norm(price116)).toContain('19 999');
+      expect(norm(price116)).toContain('24 999');
       expect(price116).toContain('₽');
-
-      expect(old116).not.toContain('NaN');
-      expect(norm(old116)).toContain('24 999');
-      expect(old116).toContain('₽');
-
-      expect(disc116).not.toContain('NaN');
-      expect(norm(disc116)).toContain('−20%');
 
       expect(dims116).toContain('116');
       expect(art116).toBe('202404202');
@@ -143,22 +132,13 @@ test.describe('Adversarial Interactive Stress-Testing (Challenger 2)', () => {
       await chip85.click();
 
       const price85 = await curPrice.innerText();
-      const old85 = await oldPrice.innerText();
-      const disc85 = await discBadge.innerText();
       const dims85 = await dimsEl.innerText();
       const art85 = await artEl.innerText();
 
       expect(price85).not.toContain('NaN');
       expect(price85).not.toContain('undefined');
-      expect(norm(price85)).toContain('15 999');
+      expect(norm(price85)).toContain('19 999');
       expect(price85).toContain('₽');
-
-      expect(old85).not.toContain('NaN');
-      expect(norm(old85)).toContain('19 999');
-      expect(old85).toContain('₽');
-
-      expect(disc85).not.toContain('NaN');
-      expect(norm(disc85)).toContain('−20%');
 
       expect(dims85).toContain('85');
       expect(art85).toBe('202404201');

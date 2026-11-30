@@ -9,13 +9,14 @@ test.beforeEach(async ({ page }) => {
 test('Focus Station selection and checkout emit each funnel event once on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('#focus-station-walnut .price-current')).toContainText('15 999');
+  await expect(page.locator('#focus-station-walnut .price-current')).toContainText('19 999');
+  await expect(page.locator('#focus-station-walnut .old-price')).toHaveCount(0);
   await page.locator('#focus-station-walnut .btn-card-details').click();
   const modal = page.locator('#quickViewModal');
   await expect(modal.locator('.qv-live-stock-badge')).toContainText('В наличии •');
   await expect(modal.locator('.qv-trust-badges')).toContainText('Гарантия 6 месяцев');
   await expect(modal.locator('.qv-order-terms')).toContainText('Осмотрите товар до оплаты');
-  await expect(modal.locator('.qv-fit-guide')).toContainText('выбираются отдельно');
+  await expect(modal.locator('.qv-fit-guide').last()).toContainText('выбираются отдельно');
   await modal.getByRole('button', { name: 'Фото 2:', exact: false }).press('Enter');
   await expect(modal.getByRole('button', { name: 'Фото 2:', exact: false })).toHaveAttribute('aria-pressed', 'true');
   await modal.locator('.option-chip[data-val="116 см"]').click();
@@ -23,11 +24,10 @@ test('Focus Station selection and checkout emit each funnel event once on mobile
   await modal.getByRole('button', { name: 'Добавить в корзину', exact: true }).click();
   await page.locator('#siteHeader').getByRole('button', { name: 'Корзина', exact: true }).click();
   await expect(page.locator('#cartSubtotal')).toContainText('24 999');
-  await expect(page.locator('#cartDiscountLabel')).toHaveText('Акция −20%');
-  await expect(page.locator('#cartDiscount')).toContainText('5 000');
+  await expect(page.locator('#cartDiscountRow')).toBeHidden();
   await page.getByRole('button', { name: 'Перейти к оформлению' }).click();
   await expect(page.locator('#checkoutItemsSummary')).toContainText('116 см');
-  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('19 999');
+  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('24 999');
   await expect(page.locator('#checkoutShippingVal')).toContainText('Бесплатно');
   const events = await page.evaluate(() => window.dataLayer.map(item => item.event));
   for (const name of ['VIEW_PRODUCT', 'ADD_TO_CART', 'BEGIN_CHECKOUT']) {
@@ -89,33 +89,72 @@ test('unavailable variant disables purchase and totals match Tilda for multiple 
     window.geekNookApp.closeModal('quickViewModal');
     window.geekNookApp.openCheckout();
   });
-  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('5 997');
-  expect(await page.evaluate(() => window.tcart.amount)).toBe(5997);
+  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('7 497');
+  expect(await page.evaluate(() => window.tcart.amount)).toBe(7497);
 });
 
-test('20% site discount stacks sequentially with promo codes across cart, checkout and Tilda', async ({ page }) => {
+test('RRP totals work with Snake 5% promo and server-validated personal 25% promo (>= 7000 RUB)', async ({ page }) => {
+  await page.route(/geeknook-stock.*workers\.dev\/promo\/validate/i, async route => {
+    const body = route.request().postDataJSON();
+    if (body?.code === 'GN-25-TEST') {
+      if ((body.subtotal || 0) < 7000) {
+        return route.fulfill({ status: 422, json: { ok: false, error: 'Промокод GN-25-TEST действует от 7 000 ₽', minSubtotal: 7000 } });
+      }
+      return route.fulfill({ json: { ok: true, code: 'GN-25-TEST', discountPct: 25, minSubtotal: 7000, label: 'GN-25-TEST (−25%)' } });
+    }
+    return route.fulfill({ status: 404, json: { ok: false, error: 'Промокод не найден' } });
+  });
+
   await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.geekNookApp && window.GEEKNOOK_DATA);
 
   await page.evaluate(() => {
     window.tcart = { products: [] };
-    window.geekNookApp.addToCart('focus-station-walnut', '116 см', false);
+    window.geekNookApp.addToCart('desk-mat-light', '80 × 40 см', false);
     window.geekNookApp.openCartDrawer();
   });
 
-  // Base 20% off 24 999 -> 19 999
-  await expect(page.locator('#cartDiscountLabel')).toHaveText('Акция −20%');
-  await expect(page.locator('#cartGrandTotal')).toContainText('19 999');
+  // Clean RRP 1 499 ₽ without 20% sitewide markdown
+  await expect(page.locator('#cartDiscountRow')).toBeHidden();
+  await expect(page.locator('#cartGrandTotal')).toContainText('1 499');
 
-  // Apply GEEK10 (-10% extra on top of 19 999 -> 17 999)
-  await page.locator('#promoInput').fill('GEEK10');
+  // Personal 25% code rejected below 7000 RUB
+  await page.locator('#promoInput').fill('GN-25-TEST');
   await page.getByRole('button', { name: 'Применить', exact: true }).click();
+  await expect(page.locator('#cartPromoStatus')).toContainText('7 000');
 
-  await expect(page.locator('#cartDiscountLabel')).toContainText('Акция −20% (−5 000 ₽), GEEK10 — ещё 10% от акционной цены (−2 000 ₽)');
-  await expect(page.locator('#cartGrandTotal')).toContainText('17 999');
-  expect(await page.evaluate(() => window.tcart.amount)).toBe(17999);
+  // Earn & apply Snake 5% promo -> 1 499 -> 1 424
+  await page.evaluate(() => window.geekNookApp.applySnakePromo());
+  await expect(page.locator('#cartDiscountLabel')).toContainText('SNAKE5 (−5%)');
+  await expect(page.locator('#cartGrandTotal')).toContainText('1 424');
+  expect(await page.evaluate(() => window.tcart.amount)).toBe(1424);
+
+  // Replace with 24 999 stand and apply personal 25% promo -> 18 749
+  await page.evaluate(() => {
+    window.geekNookApp.removePromoCode();
+    window.geekNookApp.removeCartItem(0);
+    window.geekNookApp.addToCart('focus-station-walnut', '116 см', false);
+  });
+  await page.locator('#promoInput').fill('GN-25-TEST');
+  await page.getByRole('button', { name: 'Применить', exact: true }).click();
+  await expect(page.locator('#cartDiscountLabel')).toContainText('GN-25-TEST (−25%)');
+  await expect(page.locator('#cartGrandTotal')).toContainText('18 749');
+  expect(await page.evaluate(() => window.tcart.amount)).toBe(18749);
 
   await page.getByRole('button', { name: 'Перейти к оформлению' }).click();
-  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('17 999');
-  await expect(page.locator('#checkoutDiscountLabel')).toContainText('GEEK10');
+  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('18 749');
+  await expect(page.locator('#checkoutDiscountLabel')).toContainText('GN-25-TEST');
+});
+
+test('Snake challenge renders on desktop and 320px mobile without overflow and starts gameplay cleanly', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+  const snakeSection = page.locator('#snake-challenge');
+  await snakeSection.scrollIntoViewIfNeeded();
+  await expect(page.locator('#gnSnakeCanvas')).toBeVisible();
+  await page.locator('#snakeOverlayBtn').click();
+  await expect(page.locator('#snakeOverlayMsg')).toBeHidden();
+  await page.locator('.snake-dpad-btn[data-dir="up"]').click();
+  const hasNoOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  expect(hasNoOverflow).toBe(true);
 });

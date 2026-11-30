@@ -102,6 +102,48 @@ function sanitizePositiveInt(val, fallback = 0) {
   return Number.isFinite(n) ? Math.max(0, n) : fallback;
 }
 
+function normalizePromoCode(raw) {
+  const clean = String(raw || '').trim().toUpperCase();
+  return /^[A-Z0-9А-ЯЁ_-]{3,32}$/u.test(clean) ? clean : '';
+}
+
+function formatRubPlain(n) {
+  return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+}
+
+function validatePromoRecord(promo, subtotal = null, nowMs = Date.now()) {
+  if (!promo) return { ok: false, status: 404, error: 'Промокод не найден' };
+  if (promo.expiresAt) {
+    const expMs = Date.parse(promo.expiresAt);
+    if (Number.isFinite(expMs) && nowMs > expMs) {
+      return { ok: false, status: 410, error: 'Срок действия промокода истёк' };
+    }
+  }
+  if ((promo.maxUses || 0) > 0 && (promo.uses || 0) >= promo.maxUses) {
+    return { ok: false, status: 410, error: 'Лимит использований промокода исчерпан' };
+  }
+  const minSubtotal = sanitizePositiveInt(promo.minSubtotal, 0);
+  if (subtotal !== null && subtotal !== undefined && minSubtotal > 0 && Number(subtotal) < minSubtotal) {
+    return {
+      ok: false,
+      status: 422,
+      minSubtotal,
+      error: `Промокод ${promo.code} действует от ${formatRubPlain(minSubtotal)}`
+    };
+  }
+  return {
+    ok: true,
+    status: 200,
+    code: promo.code,
+    discountPct: sanitizePositiveInt(promo.discountPct, 0),
+    minSubtotal,
+    expiresAt: promo.expiresAt || null,
+    maxUses: sanitizePositiveInt(promo.maxUses, 0),
+    uses: sanitizePositiveInt(promo.uses, 0),
+    label: `${promo.code} (−${sanitizePositiveInt(promo.discountPct, 0)}%)`
+  };
+}
+
 function normalizeSeedItem(raw) {
   const code = String(raw?.code || '').trim();
   if (!/^\d{1,32}$/.test(code)) return null;
@@ -176,6 +218,9 @@ function toAdminView(state) {
       stock
     };
   }
+  const promos = Object.values(state.promos || {}).sort((a, b) =>
+    String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
+  );
   return {
     ok: true,
     success: true,
@@ -187,6 +232,7 @@ function toAdminView(state) {
     snapshotHash: state.snapshotHash || '',
     updatedAt: state.updatedAt || '',
     items,
+    promos,
     recentMovements: Array.isArray(state.movements) ? state.movements.slice(0, 50) : []
   };
 }
@@ -222,8 +268,10 @@ export class StockLedgerDO {
         deductions: {},
         committedOrders: [],
         movements: [],
+        promos: {},
         rateLimits: {}
       };
+      if (!this.state.promos) this.state.promos = {};
     });
   }
 
@@ -287,7 +335,7 @@ export class StockLedgerDO {
     const url = new URL(request.url);
     if (url.hostname === 'geeknook-internal.invalid' && url.pathname === '/review-webhook') {
       const { orderNumber, reason } = await request.json();
-      if (!/^GN-[A-Z0-9_-]{4,43}$/i.test(orderNumber) || !['catalog', 'shortage', 'conflict', 'invalid'].includes(reason)) {
+      if (!/^GN-[A-Z0-9_-]{4,43}$/i.test(orderNumber) || !['catalog', 'shortage', 'conflict', 'invalid', 'promo'].includes(reason)) {
         return new Response(null, { status: 400 });
       }
       const key = 'review:' + orderNumber;
@@ -333,9 +381,36 @@ export class StockLedgerDO {
         path.endsWith('/admin/seed') ? 'seed' :
           path.endsWith('/admin/adjust') ? 'adjust' :
             path.endsWith('/admin/reset') ? 'reset' :
-              path.endsWith('/commit') ? 'commit' :
-                path.endsWith('/check') ? 'check' : '')
+              path.endsWith('/admin/promos') ? 'promo_create' :
+                path.endsWith('/promo/validate') ? 'promo_validate' :
+                  path.endsWith('/commit') ? 'commit' :
+                    path.endsWith('/check') ? 'check' : '')
     );
+
+    if (action === 'promo_validate') {
+      const cleanCode = normalizePromoCode(body.code || '');
+      if (!cleanCode) {
+        return jsonResponse({ ok: false, error: 'Введите корректный промокод' }, 400, origin, this.env);
+      }
+      const promo = this.state.promos?.[cleanCode];
+      const checkSubtotal = (body.subtotal !== undefined && body.subtotal !== null && body.subtotal !== '')
+        ? sanitizePositiveInt(body.subtotal, 0)
+        : null;
+      const verdict = validatePromoRecord(promo, checkSubtotal);
+      if (!verdict.ok) {
+        return jsonResponse({ ok: false, error: verdict.error, minSubtotal: verdict.minSubtotal || 0 }, verdict.status || 400, origin, this.env);
+      }
+      return jsonResponse({
+        ok: true,
+        code: verdict.code,
+        discountPct: verdict.discountPct,
+        minSubtotal: verdict.minSubtotal,
+        expiresAt: verdict.expiresAt,
+        maxUses: verdict.maxUses,
+        uses: verdict.uses,
+        label: verdict.label
+      }, 200, origin, this.env);
+    }
 
     if (action === 'check') {
       const { counts, overLimitCode } = aggregateRequestedItems(body.items, maxQty);
@@ -428,9 +503,25 @@ export class StockLedgerDO {
       }
 
       const movementItems = [];
+      let orderCatalogSubtotal = 0;
       for (const [code, qty] of counts.entries()) {
         this.state.deductions[code] = sanitizePositiveInt(this.state.deductions[code]) + qty;
+        orderCatalogSubtotal += sanitizePositiveInt(this.state.items?.[code]?.price) * qty;
         movementItems.push({ code, qty });
+      }
+      let promoConflict = false;
+      const cleanPromoCode = normalizePromoCode(body.promoCode || '');
+      let appliedPromoMeta = '';
+      if (cleanPromoCode && this.state.promos?.[cleanPromoCode]) {
+        const promo = this.state.promos[cleanPromoCode];
+        const verdict = validatePromoRecord(promo, orderCatalogSubtotal);
+        if (verdict.ok) {
+          promo.uses = sanitizePositiveInt(promo.uses) + 1;
+          promo.lastUsedAt = new Date().toISOString();
+          appliedPromoMeta = cleanPromoCode;
+        } else {
+          promoConflict = true;
+        }
       }
       this.state.committedOrders.push(orderNumber);
       if (this.state.committedOrders.length > 500) {
@@ -440,6 +531,7 @@ export class StockLedgerDO {
         timestamp: new Date().toISOString(),
         orderNumber,
         type: body.orderType === 'quick_buy' ? 'quick_buy' : 'cart',
+        ...(appliedPromoMeta ? { promoCode: appliedPromoMeta } : {}),
         items: movementItems
       });
       if (this.state.movements.length > 50) {
@@ -456,11 +548,19 @@ export class StockLedgerDO {
         this.state.revision = (this.state.revision || 0) + 1;
         this.state.updatedAt = new Date().toISOString();
         await this.ctx.storage.put({ ledger: this.state, [receiptKey]: { signature } });
-        await this.ctx.storage.delete('review:' + orderNumber);
+        if (promoConflict) {
+          await this.ctx.storage.put('review:' + orderNumber, {
+            orderNumber,
+            reason: 'promo',
+            receivedAt: new Date().toISOString()
+          });
+        } else {
+          await this.ctx.storage.delete('review:' + orderNumber);
+        }
       } else {
         await this.persist();
       }
-      return jsonResponse({ ok: true, committed: true, ...toPublicView(this.state, publicCap) }, 200, origin, this.env);
+      return jsonResponse({ ok: true, committed: true, promoConflict, ...toPublicView(this.state, publicCap) }, 200, origin, this.env);
     }
 
     // Admin routes strictly enforce server secret STOCK_ADMIN_KEY
@@ -481,6 +581,55 @@ export class StockLedgerDO {
     }
     if (action === 'admin_list') {
       return jsonResponse(await this.adminView(), 200, origin, this.env);
+    }
+
+    if (action === 'promo_create') {
+      const code = normalizePromoCode(body.code || '');
+      if (!code) {
+        return jsonResponse({ ok: false, error: 'Код должен содержать 3–32 символа (буквы, цифры, -, _)' }, 400, origin, this.env);
+      }
+      const discountPct = sanitizePositiveInt(body.discountPct, 20);
+      if (discountPct < 1 || discountPct > 50) {
+        return jsonResponse({ ok: false, error: 'Скидка должна быть от 1% до 50%' }, 400, origin, this.env);
+      }
+      const minSubtotal = sanitizePositiveInt(body.minSubtotal ?? 7000, 7000);
+      const maxUses = body.maxUses === 0 ? 0 : Math.max(1, sanitizePositiveInt(body.maxUses ?? 1, 1));
+      let expiresAt = null;
+      if (body.expiresAt) {
+        const ms = Date.parse(String(body.expiresAt));
+        if (!Number.isFinite(ms)) {
+          return jsonResponse({ ok: false, error: 'Некорректная дата окончания срока' }, 400, origin, this.env);
+        }
+        expiresAt = new Date(ms).toISOString();
+      } else if (body.daysValid !== undefined && body.daysValid !== null && Number(body.daysValid) > 0) {
+        const days = Math.min(365, Math.max(1, sanitizePositiveInt(body.daysValid, 30)));
+        expiresAt = new Date(Date.now() + days * 86400_000).toISOString();
+      }
+      this.state.promos = this.state.promos || {};
+      const existing = this.state.promos[code];
+      this.state.promos[code] = {
+        code,
+        discountPct,
+        minSubtotal,
+        maxUses,
+        uses: sanitizePositiveInt(existing?.uses, 0),
+        expiresAt,
+        note: String(body.note || '').trim().slice(0, 120),
+        createdAt: existing?.createdAt || new Date().toISOString(),
+        lastUsedAt: existing?.lastUsedAt || null
+      };
+      await this.persist();
+      return jsonResponse({ ok: true, created: this.state.promos[code], ...await this.adminView() }, 200, origin, this.env);
+    }
+
+    if (action === 'promo_delete') {
+      const code = normalizePromoCode(body.code || '');
+      if (!code || !this.state.promos?.[code]) {
+        return jsonResponse({ ok: false, error: 'Промокод не найден' }, 404, origin, this.env);
+      }
+      delete this.state.promos[code];
+      await this.persist();
+      return jsonResponse({ ok: true, deleted: code, ...await this.adminView() }, 200, origin, this.env);
     }
 
     if (['seed', 'restore_import', 'reset'].includes(action) && Object.keys(this.state.items).length &&
@@ -677,12 +826,16 @@ async function verifyTildaWebhook(request, env, secret) {
       await recordReview('catalog');
       return new Response('Order could not be matched to stock', { status: 422 });
     }
+    const rawComment = String(payload.Comment || payload.comment || payload.comments || '');
+    const commentMatch = rawComment.match(/\[ПРОМОКОД:\s*([A-Z0-9А-ЯЁ_-]{3,32})/iu);
+    const promoCode = normalizePromoCode(payload.promo_code || payload.promocode || payment?.promo_code || commentMatch?.[1] || '');
     const result = await ledger.fetch(new Request('https://geeknook-internal.invalid/webhook-commit', {
       method: 'POST',
       body: JSON.stringify({
         action: 'commit',
         orderNumber,
         orderType: orderNumber.startsWith('GN-1C-') ? 'quick_buy' : 'cart',
+        promoCode,
         items: stockLines.flatMap(line => line.codes.map(code => ({ code, quantity: line.quantity })))
       })
     }));

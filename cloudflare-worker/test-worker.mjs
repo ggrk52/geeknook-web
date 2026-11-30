@@ -225,4 +225,77 @@ if (isMain) {
   assert.equal((await getAdmin()).unresolvedOrders[0].reason, 'shortage');
   console.log('TILDA_WEBHOOK_TESTS_PASSED');
   console.log('STOCK_IMPORT_RESTORE_AND_REVIEW_TESTS_PASSED');
+
+  // Personal promo code lifecycle: create (25%, >= 7000 RUB, 1 use), validate, consume via webhook, reject reuse
+  await admin('resolve_review', { orderNumber: 'GN-999992' });
+  const seed2 = await admin('seed', {
+    items: [
+      { code: '202404205', stock: 10, price: 19999 },
+      { code: '20240408', stock: 10, price: 1499 }
+    ],
+    expectedRevision: (await getAdmin()).revision
+  });
+  assert.equal(seed2.status, 200);
+  const createdPromoRes = await admin('promo_create', {
+    code: 'GN-PHOTO-25A',
+    discountPct: 25,
+    minSubtotal: 7000,
+    daysValid: 30,
+    maxUses: 1,
+    note: 'Фотоотзыв на GN-100'
+  });
+  assert.equal(createdPromoRes.status, 200);
+  const createdPromoData = await createdPromoRes.json();
+  assert.equal(createdPromoData.promos[0].code, 'GN-PHOTO-25A');
+
+  // Fails when subtotal < 7000
+  const lowSubtotalRes = await send('/promo/validate', { code: 'gn-photo-25a', subtotal: 1499 });
+  assert.equal(lowSubtotalRes.status, 422);
+
+  // Passes when subtotal >= 7000
+  const okSubtotalRes = await send('/promo/validate', { code: 'GN-PHOTO-25A', subtotal: 19999 });
+  assert.equal(okSubtotalRes.status, 200);
+  const okPromo = await okSubtotalRes.json();
+  assert.equal(okPromo.discountPct, 25);
+  assert.equal(okPromo.minSubtotal, 7000);
+
+  // Consumed by Tilda webhook order >= 7000
+  const promoOrder = {
+    'Номер_заказа_сайта': 'GN-PROMO-01',
+    Comment: 'Доставка в ПВЗ [ПРОМОКОД: GN-PHOTO-25A (-25%)]',
+    products: [{ sku: '1000830016', quantity: 1 }]
+  };
+  assert.equal((await send('/webhooks/tilda/' + secret, promoOrder)).status, 200);
+  const afterPromo = await getAdmin();
+  assert.equal(afterPromo.promos[0].uses, 1);
+  assert.equal(afterPromo.recentMovements[0].promoCode, 'GN-PHOTO-25A');
+
+  // Second validate rejects because maxUses (1) reached
+  const exhaustedRes = await send('/promo/validate', { code: 'GN-PHOTO-25A', subtotal: 19999 });
+  assert.equal(exhaustedRes.status, 410);
+
+  // Reused code in tampered Tilda payload still deducts stock but flags review reason='promo'
+  const tamperedOrder = {
+    'Номер_заказа_сайта': 'GN-PROMO-02',
+    Comment: '[ПРОМОКОД: GN-PHOTO-25A (-25%)]',
+    products: [{ sku: '1000830016', quantity: 1 }]
+  };
+  assert.equal((await send('/webhooks/tilda/' + secret, tamperedOrder)).status, 200);
+  const reviewState = await getAdmin();
+  assert.equal(reviewState.items['202404205'].stock, 8);
+  assert.equal(reviewState.unresolvedOrders[0].orderNumber, 'GN-PROMO-02');
+  assert.equal(reviewState.unresolvedOrders[0].reason, 'promo');
+
+  // Expired promo code rejects with 410
+  await admin('promo_create', {
+    code: 'GN-EXPIRED',
+    discountPct: 20,
+    minSubtotal: 7000,
+    expiresAt: '2020-01-01T00:00:00.000Z',
+    maxUses: 1
+  });
+  assert.equal((await send('/promo/validate', { code: 'GN-EXPIRED', subtotal: 19999 })).status, 410);
+  assert.equal((await admin('promo_delete', { code: 'GN-EXPIRED' })).status, 200);
+
+  console.log('PROMO_CODE_WORKER_TESTS_PASSED');
 }
