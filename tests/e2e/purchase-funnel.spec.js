@@ -42,7 +42,10 @@ test('Focus Station selection and checkout emit each funnel event once on mobile
   await choose116.focus();
   await page.keyboard.press('Enter');
   await expect(comparison).not.toHaveAttribute('open', '');
-  await expect(modal.locator('.option-chip.active[data-val="116 см"]')).toBeFocused();
+  const lengthOptions = modal.getByRole('group', { name: 'Размер основания:', exact: true });
+  const selectedLength = lengthOptions.getByRole('button', { name: /116 см/, pressed: true });
+  await expect(selectedLength).toBeFocused();
+  await expect(lengthOptions.getByRole('button', { name: /85 см/, pressed: false })).toBeVisible();
   await expect(modal.locator('.specs-table')).toBeVisible();
   await modal.getByRole('button', { name: 'Добавить в корзину', exact: true }).click();
   const openCart = page.locator('#siteHeader').getByRole('button', { name: 'Корзина', exact: true });

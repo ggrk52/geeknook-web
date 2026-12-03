@@ -126,6 +126,20 @@ test('main catalog checkout sends mat details to Tilda and the email fallback', 
   expect(await page.evaluate(() => window.testTildaOrders?.length || 0)).toBe(0);
   await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('1 499');
   await expect(page.locator('#checkoutShippingVal')).toContainText('Бесплатно');
+  const pickupPoint = { code: 'MSK2181', city: 'Москва', address: 'Тестовый пункт карты' };
+  const estimate = page.locator('#checkoutPvzBadgeCalc');
+  await page.route('**/api/cdek-calc.php?*', route => route.fulfill({
+    json: { success: true, delivery_sum: 500, period_min: 'неизвестно', period_max: 7 }
+  }), { times: 1 });
+  await page.evaluate(point => window.geekNookApp.applySelectedPvz(point), pickupPoint);
+  await expect(estimate).toContainText('Предварительная оценка доставки');
+
+  await page.route('**/api/cdek-calc.php?*', route => route.fulfill({
+    json: { success: true, delivery_sum: 0, period_min: 5, period_max: 5 }
+  }), { times: 1 });
+  await page.evaluate(point => window.geekNookApp.applySelectedPvz(point), pickupPoint);
+  await expect(estimate).toHaveText('Срок доставки СДЭК: 5 раб. дн. (доставка бесплатно)');
+
   const quoteStarted = page.waitForRequest(/\/api\/cdek-calc\.php/);
   let deliverQuote;
   const quotePending = new Promise(resolve => { deliverQuote = resolve; });
@@ -133,9 +147,7 @@ test('main catalog checkout sends mat details to Tilda and the email fallback', 
     await quotePending;
     await route.fulfill({ json: { success: true, delivery_sum: 500, period_min: 7, period_max: 7 } });
   });
-  await page.evaluate(() => window.geekNookApp.applySelectedPvz({
-    code: 'MSK2181', city: 'Москва', address: 'Тестовый пункт карты'
-  }));
+  await page.evaluate(point => window.geekNookApp.applySelectedPvz(point), pickupPoint);
   await quoteStarted;
   await expect(page.locator('#checkoutPvzBadge')).toBeVisible();
   await page.locator('#checkoutAddressInput').fill('MSK2499 ТЕСТ НЕ ОТПРАВЛЯТЬ');

@@ -2353,44 +2353,27 @@
       const st = GEEKNOOK_DATA.getVariant(product.id, optLabel)?.stock;
       return st === 0 ? ' <span style="opacity:0.65;font-size:0.75em;">(нет)</span>' : "";
     };
-    let optionsHtml = "";
-    if (product.options && product.options.lengths) {
-      optionsHtml = `
-      <div style="margin-bottom:18px;">
-        <div style="font-size:0.8125rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">Размер основания:</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${product.options.lengths.map((len, idx) => `
-            <button type="button" class="option-chip ${idx === 0 ? "active" : ""}" data-val="${len}" style="padding:8px 16px;border-radius:6px;border:1px solid var(--border);font-size:0.875rem;font-weight:600;cursor:pointer;transition:all var(--transition-fast);">
-              ${len} ${len.includes("85") ? "(Компакт)" : "(Простор)"}${renderChipStockTag(len)}
-            </button>
-          `).join("")}
-        </div>
+    const optionGroups = [
+      { values: product.options?.lengths, label: "Размер основания", showLengthHint: true },
+      { values: product.options?.sizes, label: "Размер коврика" },
+      { values: product.options?.variants, label: "Вариант исполнения" }
+    ];
+    const optionGroup = optionGroups.find((group) => group.values?.length);
+    const optionsHtml = optionGroup ? `
+    <div style="margin-bottom:18px;">
+      <div id="qvOptionGroupLabel" style="font-size:0.8125rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">${optionGroup.label}:</div>
+      <div role="group" aria-labelledby="qvOptionGroupLabel" style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${optionGroup.values.map((option, index) => {
+      const hint = optionGroup.showLengthHint ? option.includes("85") ? " (Компакт)" : " (Простор)" : "";
+      return `<button type="button" class="option-chip ${index === 0 ? "active" : ""}"
+                   data-val="${escapeHTML(option)}" aria-pressed="${index === 0}"
+                   style="padding:8px 16px;border-radius:6px;border:1px solid var(--border);font-size:0.875rem;font-weight:600;cursor:pointer;transition:all var(--transition-fast);">
+                   ${escapeHTML(option)}${hint}${renderChipStockTag(option)}</button>`;
+    }).join("")}
       </div>
-    `;
-    } else if (product.options && product.options.sizes) {
-      optionsHtml = `
-      <div style="margin-bottom:18px;">
-        <div style="font-size:0.8125rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">Размер коврика:</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${product.options.sizes.map((sz, idx) => `
-            <button type="button" class="option-chip ${idx === 0 ? "active" : ""}" data-val="${sz}" style="padding:8px 16px;border-radius:6px;border:1px solid var(--border);font-size:0.875rem;font-weight:600;cursor:pointer;transition:all var(--transition-fast);">${sz}${renderChipStockTag(sz)}</button>
-          `).join("")}
-        </div>
-      </div>
-    `;
-    } else if (product.options && product.options.variants) {
-      optionsHtml = `
-      <div style="margin-bottom:18px;">
-        <div style="font-size:0.8125rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">Вариант исполнения:</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${product.options.variants.map((vr, idx) => `
-            <button type="button" class="option-chip ${idx === 0 ? "active" : ""}" data-val="${vr}" style="padding:8px 16px;border-radius:6px;border:1px solid var(--border);font-size:0.875rem;font-weight:600;cursor:pointer;transition:all var(--transition-fast);">${vr}${renderChipStockTag(vr)}</button>
-          `).join("")}
-        </div>
-      </div>
-    `;
-    }
-    const defaultOption = (product.options?.lengths || product.options?.sizes || product.options?.variants || [])[0];
+    </div>
+  ` : "";
+    const defaultOption = optionGroup?.values[0];
     const verifiedDefault = product.catalogVariants?.find((v) => v.option === defaultOption) || product.catalogVariants?.[0];
     const verifiedRows = verifiedDefault ? `
     <tr><td>Артикул</td><td class="qv-verified-article">${escapeHTML(verifiedDefault.article)}</td></tr>
@@ -2536,8 +2519,10 @@
     });
     content.querySelectorAll(".option-chip").forEach((btn) => {
       btn.addEventListener("click", () => {
-        btn.parentElement.querySelectorAll(".option-chip").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
+        btn.parentElement.querySelectorAll(".option-chip").forEach((chip) => {
+          chip.classList.toggle("active", chip === btn);
+          chip.setAttribute("aria-pressed", String(chip === btn));
+        });
         const val = btn.getAttribute("data-val");
         if (!val) return;
         showVariantStock(val);
@@ -4093,15 +4078,14 @@
       if (res.ok) {
         const json = await res.json();
         if (activeCdekQuote !== controller) return;
-        if (json.success && json.delivery_sum) {
+        const { delivery_sum: deliverySum, period_min: minDays = 1, period_max: maxDays = 3 } = json ?? {};
+        if (json?.success === true && Number.isFinite(deliverySum) && deliverySum >= 0 && Number.isSafeInteger(minDays) && Number.isSafeInteger(maxDays) && minDays >= 0 && maxDays >= minDays) {
           state.cdekDelivery.calculated = true;
           state.cdekDelivery.calculating = false;
-          state.cdekDelivery.cost = Math.round(json.delivery_sum);
-          state.cdekDelivery.periodMin = json.period_min || 1;
-          state.cdekDelivery.periodMax = json.period_max || 3;
-          const minP = json.period_min || 1;
-          const maxP = json.period_max || 3;
-          state.cdekDelivery.daysText = minP === maxP ? `${minP} раб. дн.` : `${minP}–${maxP} раб. дня`;
+          state.cdekDelivery.cost = Math.round(deliverySum);
+          state.cdekDelivery.periodMin = minDays;
+          state.cdekDelivery.periodMax = maxDays;
+          state.cdekDelivery.daysText = minDays === maxDays ? `${minDays} раб. дн.` : `${minDays}–${maxDays} раб. дня`;
           applied = true;
         }
       }
@@ -4122,7 +4106,10 @@
       state.cdekDelivery.daysText = est.daysText;
     }
     if (badgeCalc) {
-      badgeCalc.innerHTML = `🚚 ${applied ? "Срок доставки СДЭК" : "Предварительная оценка доставки"}: <strong>${state.cdekDelivery.daysText}</strong> (доставка бесплатно)`;
+      const days = document.createElement("strong");
+      days.textContent = state.cdekDelivery.daysText;
+      const label = applied ? "Срок доставки СДЭК" : "Предварительная оценка доставки";
+      badgeCalc.replaceChildren(`${label}: `, days, " (доставка бесплатно)");
       badgeCalc.style.color = "#10b981";
     }
     updateCheckoutPromoUI();
@@ -4612,7 +4599,7 @@
     if (detailsEl) {
       const promoInfoHtml = discountAmount > 0 ? `<div style="margin-bottom:8px;color:#10b981;"><strong>Скидка (${activePromo ? describeCartPromotion(sitePercent, promoPercent, activePromo, discountAmount) : `−${sitePercent}%`}):</strong> -${formatPrice(discountAmount)}</div>` : "";
       const pvzInfoHtml = state.selectedPvz ? `<div style="margin-bottom:8px;color:#60a5fa;"><strong>Пункт выдачи СДЭК:</strong> [${escapeHTML(state.selectedPvz.code)}] ${escapeHTML(state.selectedPvz.address)} (${escapeHTML(state.selectedPvz.city)})</div>` : "";
-      const deliveryInfoHtml = `<div style="margin-bottom:8px;"><strong>Доставка${state.cdekDelivery?.estimated && !isFreeShipping ? " (предварительно)" : ""}:</strong> ${isFreeShipping ? '<span style="color:#10b981;">0 ₽ (Бесплатно)</span>' : formatPrice(shippingCost)} ${state.cdekDelivery && state.cdekDelivery.daysText ? `(Срок: ${state.cdekDelivery.daysText})` : ""}</div>`;
+      const deliveryInfoHtml = `<div style="margin-bottom:8px;"><strong>Доставка${state.cdekDelivery?.estimated && !isFreeShipping ? " (предварительно)" : ""}:</strong> ${isFreeShipping ? '<span style="color:#10b981;">0 ₽ (Бесплатно)</span>' : formatPrice(shippingCost)} ${state.cdekDelivery && state.cdekDelivery.daysText ? `(Срок: ${escapeHTML(state.cdekDelivery.daysText)})` : ""}</div>`;
       detailsEl.innerHTML = `
       <div style="margin-bottom:8px;"><strong>Номер заказа:</strong> #${orderNumber}</div>
       <div style="margin-bottom:8px;"><strong>Получатель:</strong> ${safeName} (${safePhone})</div>

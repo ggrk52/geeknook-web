@@ -917,15 +917,15 @@ export const calculateCdekDelivery = async (city) => {
     if (res.ok) {
       const json = await res.json();
       if (activeCdekQuote !== controller) return;
-      if (json.success && json.delivery_sum) {
+      const { delivery_sum: deliverySum, period_min: minDays = 1, period_max: maxDays = 3 } = json ?? {};
+      if (json?.success === true && Number.isFinite(deliverySum) && deliverySum >= 0 &&
+          Number.isSafeInteger(minDays) && Number.isSafeInteger(maxDays) && minDays >= 0 && maxDays >= minDays) {
         state.cdekDelivery.calculated = true;
         state.cdekDelivery.calculating = false;
-        state.cdekDelivery.cost = Math.round(json.delivery_sum);
-        state.cdekDelivery.periodMin = json.period_min || 1;
-        state.cdekDelivery.periodMax = json.period_max || 3;
-        const minP = json.period_min || 1;
-        const maxP = json.period_max || 3;
-        state.cdekDelivery.daysText = minP === maxP ? `${minP} раб. дн.` : `${minP}–${maxP} раб. дня`;
+        state.cdekDelivery.cost = Math.round(deliverySum);
+        state.cdekDelivery.periodMin = minDays;
+        state.cdekDelivery.periodMax = maxDays;
+        state.cdekDelivery.daysText = minDays === maxDays ? `${minDays} раб. дн.` : `${minDays}–${maxDays} раб. дня`;
         applied = true;
       }
     }
@@ -949,7 +949,10 @@ export const calculateCdekDelivery = async (city) => {
   }
 
   if (badgeCalc) {
-    badgeCalc.innerHTML = `🚚 ${applied ? 'Срок доставки СДЭК' : 'Предварительная оценка доставки'}: <strong>${state.cdekDelivery.daysText}</strong> (доставка бесплатно)`;
+    const days = document.createElement('strong');
+    days.textContent = state.cdekDelivery.daysText;
+    const label = applied ? 'Срок доставки СДЭК' : 'Предварительная оценка доставки';
+    badgeCalc.replaceChildren(`${label}: `, days, ' (доставка бесплатно)');
     badgeCalc.style.color = '#10b981';
   }
 
@@ -1518,7 +1521,7 @@ export const handleCheckoutSubmit = withActionLock(async (e) => {
       ? `<div style="margin-bottom:8px;color:#60a5fa;"><strong>Пункт выдачи СДЭК:</strong> [${escapeHTML(state.selectedPvz.code)}] ${escapeHTML(state.selectedPvz.address)} (${escapeHTML(state.selectedPvz.city)})</div>`
       : '';
 
-    const deliveryInfoHtml = `<div style="margin-bottom:8px;"><strong>Доставка${state.cdekDelivery?.estimated && !isFreeShipping ? ' (предварительно)' : ''}:</strong> ${isFreeShipping ? '<span style="color:#10b981;">0 ₽ (Бесплатно)</span>' : formatPrice(shippingCost)} ${state.cdekDelivery && state.cdekDelivery.daysText ? `(Срок: ${state.cdekDelivery.daysText})` : ''}</div>`;
+    const deliveryInfoHtml = `<div style="margin-bottom:8px;"><strong>Доставка${state.cdekDelivery?.estimated && !isFreeShipping ? ' (предварительно)' : ''}:</strong> ${isFreeShipping ? '<span style="color:#10b981;">0 ₽ (Бесплатно)</span>' : formatPrice(shippingCost)} ${state.cdekDelivery && state.cdekDelivery.daysText ? `(Срок: ${escapeHTML(state.cdekDelivery.daysText)})` : ''}</div>`;
 
     detailsEl.innerHTML = `
       <div style="margin-bottom:8px;"><strong>Номер заказа:</strong> #${orderNumber}</div>
