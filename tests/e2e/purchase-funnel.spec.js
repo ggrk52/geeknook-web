@@ -66,6 +66,14 @@ test('Focus Station selection and checkout emit each funnel event once on mobile
   await page.keyboard.press('Enter');
   const map = page.getByRole('dialog', { name: /Пункты выдачи СДЭК/ });
   await expect(map.getByRole('button', { name: 'Закрыть окно' })).toBeFocused();
+  const listMode = map.getByRole('button', { name: /Список/ });
+  await expect(listMode).toHaveAttribute('aria-pressed', 'true');
+  await expect(map.locator('#cdekListPanel')).toBeVisible();
+  expect((await listMode.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await map.getByRole('button', { name: 'Карта', exact: true }).click();
+  await expect(map.getByText('Карта недоступна. Выберите пункт в списке.')).toBeVisible();
+  await listMode.click();
+  await expect(listMode).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Tab');
   expect(await map.evaluate(element => element.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Escape');

@@ -237,7 +237,7 @@
       }
       .cdek-tab-btn {
         flex: 1;
-        min-height: 40px;
+        min-height: 44px;
         background: none;
         border: none;
         border-radius: 8px;
@@ -593,8 +593,8 @@
         </div>
 
         <div class="cdek-mobile-tabs" id="cdekMobileTabs">
-          <button type="button" class="cdek-tab-btn active" data-tab="map">🗺️ Карта ПВЗ</button>
-          <button type="button" class="cdek-tab-btn" data-tab="list">📋 Список (<span id="cdekPointsCount">0</span>)</button>
+          <button type="button" class="cdek-tab-btn active" data-tab="map" aria-controls="cdekMapPanel" aria-pressed="true">Карта</button>
+          <button type="button" class="cdek-tab-btn" data-tab="list" aria-controls="cdekListPanel" aria-pressed="false">Список (<span id="cdekPointsCount">0</span>)</button>
         </div>
 
         <div class="cdek-modal-body">
@@ -632,26 +632,35 @@
     return modal;
   }
 
-  // Load Leaflet dynamically on demand
-  function ensureLeafletLoaded(callback) {
-    if (window.L && typeof window.L.map === 'function') {
-      state.isLeafletReady = true;
-      if (callback) callback();
-      return;
+  function setViewTab(tab) {
+    state.activeTab = tab;
+    document.querySelectorAll('#cdekMobileTabs .cdek-tab-btn').forEach(button => {
+      const active = button.dataset.tab === tab;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    document.getElementById('cdekMapPanel')?.classList.toggle('mobile-visible', tab === 'map');
+    document.getElementById('cdekListPanel')?.classList.toggle('mobile-visible', tab === 'list');
+    if (tab === 'map' && state.leafletMap) {
+      setTimeout(() => state.leafletMap.invalidateSize(), 100);
     }
+  }
 
-    if (state.isLeafletLoading) {
-      const checkInterval = setInterval(function() {
-        if (window.L && typeof window.L.map === 'function') {
-          clearInterval(checkInterval);
-          state.isLeafletReady = true;
-          if (callback) callback();
-        }
-      }, 100);
+  // Load once per attempt. Reopening while the request runs shares the same outcome.
+  function ensureLeafletLoaded() {
+    if (typeof window.L?.map === 'function') {
+      state.isLeafletReady = true;
+      initMap();
       return;
     }
+    if (state.isLeafletLoading) return;
 
     state.isLeafletLoading = true;
+    const loader = document.getElementById('cdekMapLoading');
+    const spinner = loader?.querySelector('.cdek-spinner');
+    const status = loader?.querySelector('span');
+    if (status) status.textContent = 'Загрузка интерактивной карты…';
+    if (spinner) spinner.hidden = false;
 
     // Inject CSS with SRI verification
     if (!document.getElementById('leafletCss')) {
@@ -670,16 +679,25 @@
     script.integrity = 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH';
     script.crossOrigin = 'anonymous';
     script.async = true;
-    script.onload = function() {
-      state.isLeafletReady = true;
+    const finish = loaded => {
+      clearTimeout(timeout);
+      script.onload = null;
+      script.onerror = null;
       state.isLeafletLoading = false;
-      if (callback) callback();
+      state.isLeafletReady = loaded && typeof window.L?.map === 'function';
+      if (state.isLeafletReady) {
+        if (state.isOpen) initMap();
+        return;
+      }
+
+      script.remove();
+      if (spinner) spinner.hidden = true;
+      if (status) status.textContent = 'Карта недоступна. Выберите пункт в списке.';
+      if (state.isOpen) setViewTab('list');
     };
-    script.onerror = function() {
-      state.isLeafletLoading = false;
-      console.warn('[GeekNook CDEK] Failed to load Leaflet library, fallback to list view.');
-      if (callback) callback();
-    };
+    const timeout = setTimeout(() => finish(false), 8000);
+    script.onload = () => finish(true);
+    script.onerror = () => finish(false);
     document.head.appendChild(script);
   }
 
@@ -1076,9 +1094,7 @@
     renderPoints();
 
     // Ensure Leaflet is loaded and map initialized
-    ensureLeafletLoaded(() => {
-      initMap();
-    });
+    ensureLeafletLoaded();
 
     // Analytics goal
     if (window.geekNookAnalytics && typeof window.geekNookAnalytics.trackCdekMapClick === 'function') {
@@ -1168,32 +1184,9 @@
     // Mobile tabs (Map vs List)
     const mobileTabs = document.getElementById('cdekMobileTabs');
     if (mobileTabs) {
-      mobileTabs.addEventListener('click', (e) => {
-        const tabBtn = e.target.closest('.cdek-tab-btn');
-        if (tabBtn) {
-          const tab = tabBtn.getAttribute('data-tab');
-          if (tab) {
-            state.activeTab = tab;
-            mobileTabs.querySelectorAll('.cdek-tab-btn').forEach(b => b.classList.remove('active'));
-            tabBtn.classList.add('active');
-
-            const mapPanel = document.getElementById('cdekMapPanel');
-            const listPanel = document.getElementById('cdekListPanel');
-
-            if (mapPanel && listPanel) {
-              if (tab === 'map') {
-                mapPanel.classList.add('mobile-visible');
-                listPanel.classList.remove('mobile-visible');
-                if (state.leafletMap) {
-                  setTimeout(() => state.leafletMap.invalidateSize(), 100);
-                }
-              } else {
-                mapPanel.classList.remove('mobile-visible');
-                listPanel.classList.add('mobile-visible');
-              }
-            }
-          }
-        }
+      mobileTabs.addEventListener('click', event => {
+        const tab = event.target.closest('.cdek-tab-btn')?.dataset.tab;
+        if (tab === 'map' || tab === 'list') setViewTab(tab);
       });
     }
   }
