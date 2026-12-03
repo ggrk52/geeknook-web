@@ -90,11 +90,18 @@ export function ensureThreeLoaded(callback) {
 // --- DEFENSIVE MODAL & SCROLL-LOCK MANAGER ---
 export const modalManager = {
   activeModals: new Set(),
+  openerByModal: new Map(),
   open(modalId) {
     const modal = document.getElementById(modalId);
     if (!modal) {
       console.warn(`[ModalManager] Modal not found: #${modalId}`);
       return;
+    }
+    if (!this.activeModals.has(modalId)) {
+      const opener = document.activeElement;
+      if (opener instanceof HTMLElement && !modal.contains(opener)) {
+        this.openerByModal.set(modalId, opener);
+      }
     }
     modal.classList.add('active');
     this.activeModals.add(modalId);
@@ -114,6 +121,9 @@ export const modalManager = {
   },
   close(modalId) {
     const modal = document.getElementById(modalId);
+    const opener = this.openerByModal.get(modalId);
+    this.openerByModal.delete(modalId);
+    const shouldRestore = modal?.contains(document.activeElement) || document.activeElement === document.body;
     if (modal) {
       modal.classList.remove('active');
       if (document.activeElement && modal.contains(document.activeElement)) {
@@ -122,12 +132,16 @@ export const modalManager = {
     }
     this.activeModals.delete(modalId);
     this.syncOverflow();
+    if (shouldRestore && opener?.isConnected) opener.focus({ preventScroll: true });
 
     if (modalId === 'configuratorModal' && app.focusStation3DStudio && app.focusStation3DStudio.stop) {
       app.focusStation3DStudio.stop();
     }
   },
   closeAll() {
+    const opener = [...this.openerByModal.values()].find(element =>
+      element.isConnected && !element.closest('.modal-backdrop, .cart-drawer-overlay, .mobile-nav-overlay')
+    );
     if (document.activeElement && document.activeElement.blur) {
       document.activeElement.blur();
     }
@@ -135,10 +149,38 @@ export const modalManager = {
       m.classList.remove('active');
     });
     this.activeModals.clear();
+    this.openerByModal.clear();
     this.syncOverflow();
+    opener?.focus({ preventScroll: true });
 
     if (app.focusStation3DStudio && app.focusStation3DStudio.stop) {
       app.focusStation3DStudio.stop();
+    }
+  },
+  keepTabInside(event) {
+    const modal = [...this.activeModals].reverse()
+      .map(id => document.getElementById(id))
+      .find(element => element?.classList.contains('active') && element.matches('[aria-modal="true"]'));
+    if (!modal) return;
+
+    const focusable = [...modal.querySelectorAll('a[href], button, input, select, textarea, summary, iframe, [tabindex]')]
+      .filter(element => {
+        if (element.matches(':disabled, input[type="hidden"]') || element.closest('[inert]')) return false;
+        const summary = element.matches('details > summary:first-of-type');
+        if (element.tabIndex < 0 && (!summary || element.hasAttribute('tabindex'))) return false;
+        for (let parent = element.parentElement; parent && parent !== modal; parent = parent.parentElement) {
+          if (parent.matches('details:not([open])') && !parent.querySelector(':scope > summary')?.contains(element)) return false;
+        }
+        return element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible';
+      });
+    if (!focusable.length) return;
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const current = document.activeElement;
+    if (!modal.contains(current) || current === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
     }
   },
   syncOverflow() {

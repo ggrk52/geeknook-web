@@ -1199,7 +1199,9 @@
         shortage: 'Недостаточный остаток',
         conflict: 'Конфликт заказа или количества',
         invalid: 'Ошибка подтверждения',
-        promo: 'Условия промокода не выполнены'
+        promo: 'Условия промокода не выполнены',
+        missing_amount: 'Тильда не передала сумму заказа',
+        price_mismatch: 'Сумма заказа ниже ожидаемой'
       };
       for (const review of adminPayload.unresolvedOrders || []) {
         const row = document.createElement('div');

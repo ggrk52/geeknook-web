@@ -113,6 +113,35 @@ function extractAdminKey(request, body = {}) {
   return typeof body.adminKey === 'string' ? body.adminKey.trim() : '';
 }
 
+const MAX_STOCK_REQUEST_BYTES = 1024 * 1024;
+const MAX_TILDA_WEBHOOK_BYTES = 64 * 1024;
+
+async function readBoundedBody(request, limit) {
+  if (Number(request.headers.get('Content-Length')) > limit) {
+    await request.body?.cancel();
+    return null;
+  }
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let text = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return text + decoder.decode();
+      bytes += value.byteLength;
+      if (bytes > limit) {
+        await reader.cancel();
+        return null;
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 function sanitizePositiveInt(val, fallback = 0) {
   const n = parseInt(val, 10);
   return Number.isFinite(n) ? Math.max(0, n) : fallback;
@@ -383,11 +412,16 @@ export class StockLedgerDO {
       return jsonResponse({ ok: false, error: 'Method Not Allowed' }, 405, origin, this.env);
     }
 
-    let body = {};
+    let body;
     try {
-      body = await request.json();
+      const raw = await readBoundedBody(request, MAX_STOCK_REQUEST_BYTES);
+      if (raw === null) return jsonResponse({ ok: false, error: 'Request body too large' }, 413, origin, this.env);
+      body = JSON.parse(raw);
     } catch (_) {
       return jsonResponse({ ok: false, error: 'Invalid JSON' }, 400, origin, this.env);
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return jsonResponse({ ok: false, error: 'Expected a JSON object' }, 400, origin, this.env);
     }
 
     const path = url.pathname.replace(/\/+$/, '') || '/';
@@ -559,6 +593,7 @@ export class StockLedgerDO {
       const reportedAmount = sanitizePositiveInt(body.reportedAmount, 0);
       const minExpectedTotal = Math.max(0, Math.round(expectedTotal * (1 - Math.min(appliedPromoPct, 50) / 100)) - 1000);
       const priceMismatch = Boolean(trusted && reportedAmount > 0 && expectedTotal > 0 && reportedAmount < minExpectedTotal);
+      const missingAmount = trusted && reportedAmount === 0;
 
       this.state.committedOrders.push(orderNumber);
       if (this.state.committedOrders.length > 500) {
@@ -584,17 +619,19 @@ export class StockLedgerDO {
       if (trusted) {
         this.state.revision = (this.state.revision || 0) + 1;
         this.state.updatedAt = new Date().toISOString();
-        await this.ctx.storage.put({ ledger: this.state, [receiptKey]: { signature } });
-        if (promoConflict || priceMismatch) {
-          await this.ctx.storage.put('review:' + orderNumber, {
+        const entries = { ledger: this.state, [receiptKey]: { signature } };
+        const reviewKey = 'review:' + orderNumber;
+        const reason = promoConflict ? 'promo' : missingAmount ? 'missing_amount' : priceMismatch ? 'price_mismatch' : null;
+        if (reason) {
+          entries[reviewKey] = {
             orderNumber,
-            reason: promoConflict ? 'promo' : 'price_mismatch',
+            reason,
             ...(priceMismatch ? { reportedAmount, expectedTotal } : {}),
             receivedAt: new Date().toISOString()
-          });
-        } else {
-          await this.ctx.storage.delete('review:' + orderNumber);
+          };
         }
+        await this.ctx.storage.put(entries);
+        if (!reason) await this.ctx.storage.delete(reviewKey);
       } else {
         await this.persist();
       }
@@ -783,24 +820,9 @@ async function verifyTildaWebhook(request, env, secret) {
   if (request.method !== 'POST') {
     return new Response(null, { status: 405, headers: { Allow: 'GET, POST', 'Cache-Control': 'no-store' } });
   }
-  // Bound body reads even when the sender omits Content-Length.
-  const reader = request.body?.getReader();
-  const decoder = new TextDecoder();
-  let size = 0;
-  let raw = '';
-  if (reader) {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > 65536) {
-        await reader.cancel();
-        raw = '';
-        break;
-      }
-      raw += decoder.decode(value, { stream: true });
-    }
-    raw += decoder.decode();
+  const raw = await readBoundedBody(request, MAX_TILDA_WEBHOOK_BYTES);
+  if (raw === null) {
+    return new Response('Request body too large', { status: 413, headers: { 'Cache-Control': 'no-store' } });
   }
   const parseJson = value => {
     if (typeof value !== 'string') return value;
@@ -835,7 +857,7 @@ async function verifyTildaWebhook(request, env, secret) {
     const receipt = {
       receivedAt: new Date().toISOString(),
       kind: payload.test === 'test' && !productCount ? 'setup' : 'submission',
-      bodyFormat: size > 65536 ? 'too_large' : json && typeof json === 'object' ? 'json' :
+      bodyFormat: json && typeof json === 'object' ? 'json' :
         request.headers.get('Content-Type')?.includes('application/x-www-form-urlencoded') ? 'form' : 'unknown',
       products: productCount,
       matchedProducts: stockLines.filter(Boolean).length,

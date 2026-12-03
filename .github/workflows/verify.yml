@@ -1,0 +1,30 @@
+name: Verify GeekNook
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: git diff --exit-code -- js/modern-app.js js/modern-app.min.js css/modern-style.min.css
+      - run: npm run test:worker
+      - run: npx --no-install playwright install --with-deps chrome
+      - run: npm test -- --workers=1 --reporter=line

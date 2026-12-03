@@ -209,6 +209,8 @@ const init = () => {
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       modalManager.closeAll();
+    } else if (e.key === 'Tab' && !e.defaultPrevented) {
+      modalManager.keepTabInside(e);
     }
   });
 

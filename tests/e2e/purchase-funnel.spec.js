@@ -11,7 +11,22 @@ test('Focus Station selection and checkout emit each funnel event once on mobile
   await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#focus-station-walnut .price-current')).toContainText('19 999');
   await expect(page.locator('#focus-station-walnut .old-price')).toHaveCount(0);
-  await page.locator('#focus-station-walnut .btn-card-details').click();
+  const openDetails = page.locator('#focus-station-walnut .btn-card-details');
+  await openDetails.focus();
+  await page.keyboard.press('Enter');
+  const closeDetails = page.locator('#quickViewModal .btn-close-modal');
+  await expect(closeDetails).toBeVisible();
+  await closeDetails.focus();
+  await expect(closeDetails).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  const dialog = page.locator('#quickViewModal');
+  expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press('Tab');
+  await expect(closeDetails).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(openDetails).toBeFocused();
+  const firstViewEvents = await page.evaluate(() => window.dataLayer.length);
+  await page.keyboard.press('Enter');
   const modal = page.locator('#quickViewModal');
   await expect(modal.locator('.qv-live-stock-badge')).toContainText('В наличии •');
   await expect(modal.locator('.qv-trust-badges')).toContainText('Гарантия 6 месяцев');
@@ -19,7 +34,15 @@ test('Focus Station selection and checkout emit each funnel event once on mobile
   await expect(modal.locator('.qv-fit-guide').last()).toContainText('выбираются отдельно');
   await modal.getByRole('button', { name: 'Фото 2:', exact: false }).press('Enter');
   await expect(modal.getByRole('button', { name: 'Фото 2:', exact: false })).toHaveAttribute('aria-pressed', 'true');
-  await modal.locator('.option-chip[data-val="116 см"]').click();
+  const comparison = modal.locator('.qv-size-guide');
+  await comparison.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  const choose116 = comparison.getByRole('button', { name: 'Выбрать 116 см', exact: true });
+  await expect(choose116).toBeVisible();
+  await choose116.focus();
+  await page.keyboard.press('Enter');
+  await expect(comparison).not.toHaveAttribute('open', '');
+  await expect(modal.locator('.option-chip.active[data-val="116 см"]')).toBeFocused();
   await expect(modal.locator('.specs-table')).toBeVisible();
   await modal.getByRole('button', { name: 'Добавить в корзину', exact: true }).click();
   await page.locator('#siteHeader').getByRole('button', { name: 'Корзина', exact: true }).click();
@@ -29,7 +52,7 @@ test('Focus Station selection and checkout emit each funnel event once on mobile
   await expect(page.locator('#checkoutItemsSummary')).toContainText('116 см');
   await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('24 999');
   await expect(page.locator('#checkoutShippingVal')).toContainText('Бесплатно');
-  const events = await page.evaluate(() => window.dataLayer.map(item => item.event));
+  const events = await page.evaluate(start => window.dataLayer.slice(start).map(item => item.event), firstViewEvents);
   for (const name of ['VIEW_PRODUCT', 'ADD_TO_CART', 'BEGIN_CHECKOUT']) {
     expect(events.filter(event => event === name), name).toHaveLength(1);
   }
