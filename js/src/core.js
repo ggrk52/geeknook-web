@@ -91,7 +91,7 @@ export function ensureThreeLoaded(callback) {
 export const modalManager = {
   activeModals: new Set(),
   openerByModal: new Map(),
-  open(modalId) {
+  open(modalId, { initialFocus } = {}) {
     const modal = document.getElementById(modalId);
     if (!modal) {
       console.warn(`[ModalManager] Modal not found: #${modalId}`);
@@ -106,6 +106,14 @@ export const modalManager = {
     modal.classList.add('active');
     this.activeModals.add(modalId);
     this.syncOverflow();
+
+    if (initialFocus) {
+      // Visibility changes after the drawer's first rendered transition frame.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if ([...this.activeModals].at(-1) !== modalId || modal.contains(document.activeElement)) return;
+        modal.querySelector(initialFocus)?.focus({ preventScroll: true });
+      }));
+    }
 
     if (modalId === 'configuratorModal') {
       const wrap3d = document.getElementById('config3dViewport');
@@ -160,7 +168,9 @@ export const modalManager = {
   keepTabInside(event) {
     const modal = [...this.activeModals].reverse()
       .map(id => document.getElementById(id))
-      .find(element => element?.classList.contains('active') && element.matches('[aria-modal="true"]'));
+      .filter(element => element?.classList.contains('active'))
+      .map(element => element.matches('[aria-modal="true"]') ? element : element.querySelector('[aria-modal="true"]'))
+      .find(Boolean);
     if (!modal) return;
 
     const focusable = [...modal.querySelectorAll('a[href], button, input, select, textarea, summary, iframe, [tabindex]')]

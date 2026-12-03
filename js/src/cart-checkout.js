@@ -783,8 +783,7 @@ export const openCartDrawer = () => {
   }
   const drawer = document.getElementById('cartDrawerOverlay');
   if (drawer) {
-    drawer.classList.add('active');
-    modalManager.syncOverflow();
+    modalManager.open(drawer.id, { initialFocus: '.mobile-close-btn' });
   }
   if (window.geekNookAnalytics && typeof window.geekNookAnalytics.trackCartOpen === 'function') {
     window.geekNookAnalytics.trackCartOpen();
@@ -794,8 +793,7 @@ export const openCartDrawer = () => {
 export const closeCartDrawer = () => {
   const drawer = document.getElementById('cartDrawerOverlay');
   if (drawer) {
-    drawer.classList.remove('active');
-    modalManager.syncOverflow();
+    modalManager.close(drawer.id);
   }
   try {
     if (window.location.hash === '#cart' || (window.location.search && window.location.search.includes('openCart=1'))) {
@@ -812,8 +810,7 @@ export const closeCartDrawer = () => {
 export const openMobileNav = () => {
   const nav = document.getElementById('mobileNavOverlay');
   if (nav) {
-    nav.classList.add('active');
-    modalManager.syncOverflow();
+    modalManager.open(nav.id, { initialFocus: '.mobile-close-btn' });
     soundEngine.updateButtonUI();
     const mobileCartBadge = document.getElementById('mobileNavCartCount');
     if (mobileCartBadge) {
@@ -825,8 +822,7 @@ export const openMobileNav = () => {
 export const closeMobileNav = () => {
   const nav = document.getElementById('mobileNavOverlay');
   if (nav) {
-    nav.classList.remove('active');
-    modalManager.syncOverflow();
+    modalManager.close(nav.id);
   }
 };
 

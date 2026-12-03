@@ -548,6 +548,7 @@
     modal.className = 'modal-backdrop';
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Пункты выдачи СДЭК');
     modal.id = 'cdekMapModal';
     modal.style.setProperty('z-index', '2147483647', 'important');
     modal.style.setProperty('position', 'fixed', 'important');
@@ -1058,8 +1059,12 @@
     document.body.appendChild(modal);
     modal.style.setProperty('z-index', '2147483647', 'important');
     modal.style.setProperty('position', 'fixed', 'important');
-    modal.classList.add('active');
-    document.body.classList.add('modal-open');
+    if (window.geekNookApp?.openModal) {
+      window.geekNookApp.openModal(modal.id, { initialFocus: '.btn-close-modal' });
+    } else {
+      modal.classList.add('active');
+      document.body.classList.add('modal-open');
+    }
 
     // Reset search
     state.searchQuery = '';
@@ -1085,7 +1090,11 @@
   function closeModal() {
     state.isOpen = false;
     const modal = document.getElementById('cdekMapModal');
-    if (modal) modal.classList.remove('active');
+    if (modal && window.geekNookApp?.closeModal) {
+      window.geekNookApp.closeModal(modal.id);
+    } else {
+      modal?.classList.remove('active');
+    }
     const otherModals = document.querySelectorAll('.modal-backdrop.active:not(#cdekMapModal)');
     if (otherModals.length === 0 && !document.querySelector('.t706__cartwin_showed')) {
       document.body.classList.remove('modal-open');

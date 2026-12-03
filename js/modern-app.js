@@ -79,7 +79,7 @@
   var modalManager = {
     activeModals: /* @__PURE__ */ new Set(),
     openerByModal: /* @__PURE__ */ new Map(),
-    open(modalId) {
+    open(modalId, { initialFocus } = {}) {
       const modal = document.getElementById(modalId);
       if (!modal) {
         console.warn(`[ModalManager] Modal not found: #${modalId}`);
@@ -94,6 +94,12 @@
       modal.classList.add("active");
       this.activeModals.add(modalId);
       this.syncOverflow();
+      if (initialFocus) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if ([...this.activeModals].at(-1) !== modalId || modal.contains(document.activeElement)) return;
+          modal.querySelector(initialFocus)?.focus({ preventScroll: true });
+        }));
+      }
       if (modalId === "configuratorModal") {
         const wrap3d = document.getElementById("config3dViewport");
         if (wrap3d && wrap3d.style.display !== "none") {
@@ -143,7 +149,7 @@
       }
     },
     keepTabInside(event) {
-      const modal = [...this.activeModals].reverse().map((id) => document.getElementById(id)).find((element) => element?.classList.contains("active") && element.matches('[aria-modal="true"]'));
+      const modal = [...this.activeModals].reverse().map((id) => document.getElementById(id)).filter((element) => element?.classList.contains("active")).map((element) => element.matches('[aria-modal="true"]') ? element : element.querySelector('[aria-modal="true"]')).find(Boolean);
       if (!modal) return;
       const focusable = [...modal.querySelectorAll("a[href], button, input, select, textarea, summary, iframe, [tabindex]")].filter((element) => {
         if (element.matches(':disabled, input[type="hidden"]') || element.closest("[inert]")) return false;
@@ -2818,8 +2824,8 @@
   `;
     modalManager.open("articleModal");
   };
-  var openModal = (modalId) => {
-    modalManager.open(modalId);
+  var openModal = (modalId, options) => {
+    modalManager.open(modalId, options);
   };
   var closeModal = (modalId) => {
     modalManager.close(modalId);
@@ -3962,8 +3968,7 @@
     }
     const drawer = document.getElementById("cartDrawerOverlay");
     if (drawer) {
-      drawer.classList.add("active");
-      modalManager.syncOverflow();
+      modalManager.open(drawer.id, { initialFocus: ".mobile-close-btn" });
     }
     if (window.geekNookAnalytics && typeof window.geekNookAnalytics.trackCartOpen === "function") {
       window.geekNookAnalytics.trackCartOpen();
@@ -3972,8 +3977,7 @@
   var closeCartDrawer = () => {
     const drawer = document.getElementById("cartDrawerOverlay");
     if (drawer) {
-      drawer.classList.remove("active");
-      modalManager.syncOverflow();
+      modalManager.close(drawer.id);
     }
     try {
       if (window.location.hash === "#cart" || window.location.search && window.location.search.includes("openCart=1")) {
@@ -3990,8 +3994,7 @@
   var openMobileNav = () => {
     const nav = document.getElementById("mobileNavOverlay");
     if (nav) {
-      nav.classList.add("active");
-      modalManager.syncOverflow();
+      modalManager.open(nav.id, { initialFocus: ".mobile-close-btn" });
       soundEngine.updateButtonUI();
       const mobileCartBadge = document.getElementById("mobileNavCartCount");
       if (mobileCartBadge) {
@@ -4002,8 +4005,7 @@
   var closeMobileNav = () => {
     const nav = document.getElementById("mobileNavOverlay");
     if (nav) {
-      nav.classList.remove("active");
-      modalManager.syncOverflow();
+      modalManager.close(nav.id);
     }
   };
   var CDEK_KNOWN_CITIES = {
@@ -9324,8 +9326,12 @@ Secret developer promo code: %cDEVTOOLS10%c (10% off in cart)`,
       }
     });
     window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        modalManager.closeAll();
+      if (e.key === "Escape" && !e.defaultPrevented) {
+        const current = [...modalManager.activeModals].at(-1);
+        if (current === "cdekMapModal") closeCdekMap();
+        else if (current === "cartDrawerOverlay") closeCartDrawer();
+        else if (current === "mobileNavOverlay") closeMobileNav();
+        else modalManager.closeAll();
       } else if (e.key === "Tab" && !e.defaultPrevented) {
         modalManager.keepTabInside(e);
       }

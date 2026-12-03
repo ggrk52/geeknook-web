@@ -2443,10 +2443,10 @@
 
   <!-- Slide-over Cart Drawer -->
   <div class="cart-drawer-overlay" id="cartDrawerOverlay" onclick="if(event.target===this) window.geekNookApp.closeCartDrawer()">
-    <div class="cart-drawer">
+    <div class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle">
       <div class="cart-header">
         <div style="display:flex;align-items:center;gap:12px;">
-          <h3>Корзина</h3>
+          <h3 id="cartDrawerTitle">Корзина</h3>
           <button class="btn-clear-cart" onclick="window.geekNookApp.clearCart()" title="Очистить корзину">Очистить всё</button>
         </div>
         <button class="mobile-icon-btn mobile-close-btn" onclick="window.geekNookApp.closeCartDrawer()" aria-label="Закрыть корзину">✕</button>

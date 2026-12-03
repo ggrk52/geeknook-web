@@ -972,8 +972,8 @@ export const openArticle = (articleId) => {
   modalManager.open('articleModal');
 };
 
-export const openModal = (modalId) => {
-  modalManager.open(modalId);
+export const openModal = (modalId, options) => {
+  modalManager.open(modalId, options);
 };
 
 export const closeModal = (modalId) => {
