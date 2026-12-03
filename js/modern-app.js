@@ -2366,8 +2366,7 @@
         ${optionGroup.values.map((option, index) => {
       const hint = optionGroup.showLengthHint ? option.includes("85") ? " (Компакт)" : " (Простор)" : "";
       return `<button type="button" class="option-chip ${index === 0 ? "active" : ""}"
-                   data-val="${escapeHTML(option)}" aria-pressed="${index === 0}"
-                   style="padding:8px 16px;border-radius:6px;border:1px solid var(--border);font-size:0.875rem;font-weight:600;cursor:pointer;transition:all var(--transition-fast);">
+                   data-val="${escapeHTML(option)}" aria-pressed="${index === 0}">
                    ${escapeHTML(option)}${hint}${renderChipStockTag(option)}</button>`;
     }).join("")}
       </div>

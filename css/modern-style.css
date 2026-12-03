@@ -2175,7 +2175,7 @@ textarea:focus-visible {
   gap: 8px;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #10b981;
+  color: #087454;
   margin-bottom: 14px;
   padding: 6px 10px;
   background: rgba(16, 185, 129, 0.08);
@@ -15122,6 +15122,31 @@ body:has(.modal-backdrop.active) .cookie-consent-banner {
 .qv-fit-guide { padding: 16px 0; border-block: 1px solid var(--border); margin-bottom: 16px; }
 .qv-purchase-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
 .qv-purchase-actions > button { flex: 1; min-width: 140px; min-height: 48px; justify-content: center; }
+:is(.qv-purchase-actions, .cart-footer, #checkoutForm, #quickBuyModal) .btn-checkout {
+  background: var(--primary-hover);
+  box-shadow: none;
+}
+:is(.qv-purchase-actions, .cart-footer, #checkoutForm, #quickBuyModal) .btn-checkout:hover:not(:disabled) {
+  background: #164a9f;
+}
+#quickViewModal .option-chip {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-main);
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+#quickViewModal .option-chip[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary-surface);
+}
+#quickViewModal .option-chip:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
 .quick-thumb { flex-shrink: 0; }
 .quick-thumb img { width: 100%; height: 100%; object-fit: contain; }
 .quick-gallery-thumbs { overflow-x: auto; padding-block: 4px; }
