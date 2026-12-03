@@ -126,6 +126,9 @@
         flex-shrink: 0;
         margin-bottom: 12px;
       }
+      .cdek-modal-card .modal-title { color: #f1f3f5; }
+      .cdek-modal-card .modal-subtitle { color: #b7c1d0; }
+
       .cdek-badge {
         display: inline-flex;
         align-items: center;
@@ -221,11 +224,10 @@
         border-color: rgba(255, 255, 255, 0.2);
       }
       .cdek-city-pill.active {
-        background: #2b70f0;
-        border-color: #2b70f0;
+        background: #1b5bc9;
+        border-color: #1b5bc9;
         color: #ffffff;
         font-weight: 600;
-        box-shadow: 0 2px 8px rgba(43, 112, 240, 0.35);
       }
       .cdek-mobile-tabs {
         display: none;
@@ -248,9 +250,8 @@
         transition: all 0.2s;
       }
       .cdek-tab-btn.active {
-        background: #2b70f0;
+        background: #1b5bc9;
         color: #fff;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
       }
       .cdek-modal-body {
         flex: 1;
