@@ -2025,66 +2025,31 @@
   };
   var initHeroVideo = () => {
     const video = document.querySelector(".hero-video-bg");
-    if (!video) return;
-    const isMobile = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.innerWidth < 768 || "connection" in navigator && (navigator.connection.saveData || navigator.connection.effectiveType === "2g" || navigator.connection.effectiveType === "3g");
-    if (isMobile) {
-      video.removeAttribute("autoplay");
-      video.preload = "none";
-      return;
-    }
-    video.muted = true;
-    video.defaultMuted = true;
-    video.autoplay = true;
-    video.loop = true;
-    video.setAttribute("muted", "");
-    video.setAttribute("playsinline", "");
-    video.setAttribute("webkit-playsinline", "true");
-    video.setAttribute("autoplay", "");
-    const source = video.querySelector("source");
-    if (source) {
-      const rawSrc = source.getAttribute("data-src") || source.getAttribute("src");
-      if (rawSrc && typeof window.getGeekNookAssetUrl === "function") {
-        const resolved = window.getGeekNookAssetUrl(rawSrc);
-        source.src = resolved;
-        video.src = resolved;
-      } else if (rawSrc && !video.src) {
-        video.src = source.src || rawSrc;
-      }
-    }
-    const startPlay = () => {
-      try {
-        video.load();
-      } catch (e) {
-      }
-      const tryPlay = () => {
-        const playPromise = video.play();
-        if (playPromise !== void 0) {
-          playPromise.catch(() => {
-            const unlockPlay = () => {
-              video.play().catch(() => {
-              });
-              ["click", "touchstart", "scroll", "keydown", "pointerdown"].forEach((ev) => {
-                window.removeEventListener(ev, unlockPlay);
-              });
-            };
-            ["click", "touchstart", "scroll", "keydown", "pointerdown"].forEach((ev) => {
-              window.addEventListener(ev, unlockPlay, { once: true, passive: true });
-            });
+    if (!video || video.hasAttribute("src") || video.dataset.startScheduled) return;
+    const start = () => {
+      const connection = navigator.connection;
+      if (window.innerWidth < 768 || window.matchMedia("(prefers-reduced-motion: reduce)").matches || connection?.saveData || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType)) return;
+      const source = video.querySelector("source");
+      const url = source?.getAttribute("data-src") || source?.getAttribute("src");
+      if (!url) return;
+      video.muted = true;
+      video.src = window.getGeekNookAssetUrl?.(url) || url;
+      video.play().catch((error) => {
+        if (error.name !== "NotAllowedError") return;
+        const listeners = new AbortController();
+        const retryPlay = () => {
+          listeners.abort();
+          video.play().catch(() => {
           });
+        };
+        for (const event of ["pointerdown", "keydown"]) {
+          window.addEventListener(event, retryPlay, { once: true, signal: listeners.signal });
         }
-      };
-      if (video.readyState >= 2) {
-        tryPlay();
-      } else {
-        video.addEventListener("canplay", tryPlay, { once: true });
-        tryPlay();
-      }
+      });
     };
-    if (document.readyState === "complete") {
-      setTimeout(startPlay, 100);
-    } else {
-      window.addEventListener("load", () => setTimeout(startPlay, 100), { once: true });
-    }
+    video.dataset.startScheduled = "true";
+    if (document.readyState === "complete") setTimeout(start, 100);
+    else window.addEventListener("load", () => setTimeout(start, 100), { once: true });
   };
 
   // js/src/catalog-modals.js
@@ -4494,8 +4459,12 @@
       deliverySelect.value = "СДЭК — пункт самовывоза";
     }
     const addrErr = document.getElementById("checkoutAddressError");
-    if (addrInput) addrInput.classList.remove("input-error");
-    if (addrErr) addrErr.style.display = "none";
+    addrInput?.classList.remove("input-error");
+    addrInput?.removeAttribute("aria-invalid");
+    if (addrErr) {
+      addrErr.textContent = "";
+      addrErr.style.display = "none";
+    }
     calculateCdekDelivery(point.city);
     showToast(`✓ Выбран ПВЗ СДЭК: ${point.code} (${point.city})`, "success");
   };
@@ -4541,22 +4510,23 @@
     const phoneErrEl = document.getElementById("checkoutPhoneError");
     const emailErrEl = document.getElementById("checkoutEmailError");
     const addressErrEl = document.getElementById("checkoutAddressError");
-    if (nameInput) nameInput.classList.remove("input-error");
-    if (phoneInput) phoneInput.classList.remove("input-error");
-    if (emailInput) emailInput.classList.remove("input-error");
-    if (addressInput) addressInput.classList.remove("input-error");
-    if (nameErrEl) nameErrEl.style.display = "none";
-    if (phoneErrEl) phoneErrEl.style.display = "none";
-    if (emailErrEl) emailErrEl.style.display = "none";
-    if (addressErrEl) addressErrEl.style.display = "none";
     const consentInput = document.getElementById("checkoutConsentCheckbox");
     const consentErrEl = document.getElementById("checkoutConsentError");
-    if (consentErrEl) consentErrEl.style.display = "none";
+    for (const input of [nameInput, phoneInput, emailInput, addressInput, consentInput]) {
+      input?.classList.remove("input-error");
+      input?.removeAttribute("aria-invalid");
+    }
+    for (const error of [nameErrEl, phoneErrEl, emailErrEl, addressErrEl, consentErrEl]) {
+      if (!error) continue;
+      error.textContent = "";
+      error.style.display = "none";
+    }
     if (consentInput && !consentInput.checked) {
       if (consentErrEl) {
         consentErrEl.textContent = "Пожалуйста, подтвердите согласие на обработку персональных данных (152-ФЗ)";
         consentErrEl.style.display = "block";
       }
+      consentInput.setAttribute("aria-invalid", "true");
       consentInput.focus();
       showToast("Подтвердите согласие на обработку персональных данных", "error");
       return;
@@ -4566,12 +4536,13 @@
     if (nameWords.length < 2) {
       if (nameInput) {
         nameInput.classList.add("input-error");
-        nameInput.focus();
+        nameInput.setAttribute("aria-invalid", "true");
       }
       if (nameErrEl) {
         nameErrEl.textContent = "Пожалуйста, укажите Имя и Фамилию для получения в СДЭК";
         nameErrEl.style.display = "block";
       }
+      nameInput?.focus();
       showToast("Укажите Имя и Фамилию для получения в СДЭК", "error");
       return;
     }
@@ -4581,12 +4552,13 @@
     if (phoneDigits.length !== 10) {
       if (phoneInput) {
         phoneInput.classList.add("input-error");
-        phoneInput.focus();
+        phoneInput.setAttribute("aria-invalid", "true");
       }
       if (phoneErrEl) {
         phoneErrEl.textContent = "Введите полный номер телефона: +7 (XXX) XXX-XX-XX";
         phoneErrEl.style.display = "block";
       }
+      phoneInput?.focus();
       showToast("Введите полный номер телефона (10 цифр)", "error");
       return;
     }
@@ -4595,12 +4567,13 @@
     if (!rawEmail || !emailRegex.test(rawEmail)) {
       if (emailInput) {
         emailInput.classList.add("input-error");
-        emailInput.focus();
+        emailInput.setAttribute("aria-invalid", "true");
       }
       if (emailErrEl) {
         emailErrEl.textContent = "Пожалуйста, укажите корректный email (например, name@example.com)";
         emailErrEl.style.display = "block";
       }
+      emailInput?.focus();
       showToast("Укажите корректный email для отправки чека", "error");
       return;
     }
@@ -4608,12 +4581,13 @@
     if (!rawAddress && !state.selectedPvz) {
       if (addressInput) {
         addressInput.classList.add("input-error");
-        addressInput.focus();
+        addressInput.setAttribute("aria-invalid", "true");
       }
       if (addressErrEl) {
         addressErrEl.textContent = "Пожалуйста, выберите пункт выдачи СДЭК на карте или укажите код ПВЗ";
         addressErrEl.style.display = "block";
       }
+      addressInput?.focus();
       showToast("Выберите пункт выдачи СДЭК для доставки", "error");
       return;
     }

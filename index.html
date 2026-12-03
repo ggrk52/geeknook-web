@@ -286,7 +286,7 @@
 
   <section class="hero-section storefront-hero" id="hero" aria-labelledby="heroTitle">
     <video class="hero-video-bg" loop muted playsinline preload="none" poster="images/focus-station-workspace.webp" aria-hidden="true">
-      <source src="images/vide3931-3032-4530-a435-623531616661_______-converted.webm" type="video/webm" />
+      <source data-src="images/vide3931-3032-4530-a435-623531616661_______-converted.webm" type="video/webm" />
     </video>
     <div class="storefront-video-overlay" aria-hidden="true"></div>
     <div class="container storefront-hero-grid">
@@ -2746,17 +2746,17 @@
           <div class="checkout-form-col">
             <div class="checkout-field-group">
               <label for="checkoutName" class="checkout-field-label">Имя и фамилия получателя *</label>
-              <input type="text" id="checkoutName" name="name" class="checkout-input ym-disable-keys" data-metrika-no-record placeholder="Константин Иванов" autocomplete="name" required />
+              <input type="text" id="checkoutName" aria-describedby="checkoutNameError" name="name" class="checkout-input ym-disable-keys" data-metrika-no-record placeholder="Константин Иванов" autocomplete="name" required />
               <div class="field-error-msg" id="checkoutNameError" style="display:none;color:#ef4444;font-size:0.75rem;margin-top:4px;font-weight:500;"></div>
             </div>
             <div class="checkout-field-group">
               <label for="checkoutPhone" class="checkout-field-label">Номер телефона *</label>
-              <input type="tel" id="checkoutPhone" name="phone" class="checkout-input ym-disable-keys" data-metrika-no-record placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" required />
+              <input type="tel" id="checkoutPhone" aria-describedby="checkoutPhoneError" name="phone" class="checkout-input ym-disable-keys" data-metrika-no-record placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" required />
               <div class="field-error-msg" id="checkoutPhoneError" style="display:none;color:#ef4444;font-size:0.75rem;margin-top:4px;font-weight:500;"></div>
             </div>
             <div class="checkout-field-group">
               <label for="checkoutEmail" class="checkout-field-label">Электронная почта *</label>
-              <input type="email" id="checkoutEmail" name="email" class="checkout-input ym-disable-keys" data-metrika-no-record placeholder="konstantin@example.com" autocomplete="email" required />
+              <input type="email" id="checkoutEmail" aria-describedby="checkoutEmailError" name="email" class="checkout-input ym-disable-keys" data-metrika-no-record placeholder="konstantin@example.com" autocomplete="email" required />
               <div class="field-error-msg" id="checkoutEmailError" style="display:none;color:#ef4444;font-size:0.75rem;margin-top:4px;font-weight:500;"></div>
             </div>
             <div class="checkout-field-group">
@@ -2767,7 +2767,7 @@
                   <span>Выбрать ПВЗ на карте</span>
                 </button>
               </div>
-              <input type="text" id="checkoutAddressInput" name="address" class="checkout-input ym-disable-keys" data-metrika-no-record placeholder="Код ПВЗ СДЭК (или выберите пункт на карте)" required />
+              <input type="text" id="checkoutAddressInput" aria-describedby="checkoutAddressError" name="address" class="checkout-input ym-disable-keys" data-metrika-no-record placeholder="Код ПВЗ СДЭК (или выберите пункт на карте)" required />
               <div class="field-error-msg" id="checkoutAddressError" style="display:none;color:#ef4444;font-size:0.75rem;margin-top:4px;font-weight:500;"></div>
               <div id="checkoutPvzBadge" class="checkout-pvz-selected-badge" style="display:none;">
                 <div class="checkout-pvz-badge-content">
@@ -2843,7 +2843,7 @@
 
             <div class="checkout-consent-row">
               <label class="checkout-consent-label" for="checkoutConsentCheckbox">
-                <input type="checkbox" id="checkoutConsentCheckbox" name="consent" class="checkout-consent-checkbox" required />
+                <input type="checkbox" id="checkoutConsentCheckbox" aria-describedby="checkoutConsentError" name="consent" class="checkout-consent-checkbox" required />
                 <span>Я даю <a href="https://geeknook.ru/legal#privacy" target="_blank" rel="noopener" onclick="window.geekNookApp.openLegalModal('privacy'); return false;">согласие на обработку персональных данных</a> (152-ФЗ) и принимаю условия <a href="https://geeknook.ru/legal#offer" target="_blank" rel="noopener" onclick="window.geekNookApp.openLegalModal('offer'); return false;">Публичной оферты</a></span>
               </label>
               <div class="field-error-msg" id="checkoutConsentError" style="display:none;color:#ef4444;font-size:0.75rem;margin-top:4px;font-weight:500;"></div>
