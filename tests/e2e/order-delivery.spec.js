@@ -110,7 +110,26 @@ test('main catalog checkout sends mat details to Tilda and the email fallback', 
   await page.locator('#checkoutPhone').fill('+79990000000');
   await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('1 499');
   await expect(page.locator('#checkoutShippingVal')).toContainText('Бесплатно');
+  const quoteStarted = page.waitForRequest(/\/api\/cdek-calc\.php/);
+  let deliverQuote;
+  const quotePending = new Promise(resolve => { deliverQuote = resolve; });
+  await page.route('**/api/cdek-calc.php?*', async route => {
+    await quotePending;
+    await route.fulfill({ json: { success: true, delivery_sum: 500, period_min: 7, period_max: 7 } });
+  });
+  await page.evaluate(() => window.geekNookApp.applySelectedPvz({
+    code: 'MSK2181', city: 'Москва', address: 'Тестовый пункт карты'
+  }));
+  await quoteStarted;
+  await expect(page.locator('#checkoutPvzBadge')).toBeVisible();
   await page.locator('#checkoutAddressInput').fill('MSK2499 ТЕСТ НЕ ОТПРАВЛЯТЬ');
+  await expect(page.locator('#checkoutPvzBadge')).toBeHidden();
+  const deliveryAfterEdit = await page.evaluate(() => ({
+    point: window.geekNookApp.state.selectedPvz,
+    days: window.geekNookApp.state.cdekDelivery.daysText
+  }));
+  expect(deliveryAfterEdit).toEqual({ point: null, days: '' });
+  deliverQuote();
   await page.locator('#checkoutConsentCheckbox').check();
   await page.locator('#checkoutForm').getByRole('button', { name: 'Подтвердить заказ' }).click();
 

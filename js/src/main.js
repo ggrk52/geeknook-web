@@ -8,6 +8,10 @@ import { acceptCookies, applyMatcherToConfigurator, applySnakePromo, closeComman
 
 // --- INITIALIZE APPLICATION ---
 const init = () => {
+  document.getElementById('checkoutAddressInput')?.addEventListener('input', () => {
+    if (state.selectedPvz) clearSelectedPvz({ preserveAddress: true });
+  });
+
   // 0. Enforce sticky discipline across all viewports & platforms
   try {
     document.documentElement.style.setProperty('overflow-x', 'clip', 'important');

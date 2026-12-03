@@ -889,8 +889,13 @@ export const estimateCdekDelivery = (cityName) => {
   return { cost: 550, periodMin: 2, periodMax: 4, daysText: '2–4 раб. дня' };
 };
 
-export const calculateCdekDelivery = async (city, pvzCode) => {
+let activeCdekQuote;
+
+export const calculateCdekDelivery = async (city) => {
   if (!city) return;
+  activeCdekQuote?.abort();
+  const controller = new AbortController();
+  activeCdekQuote = controller;
   state.cdekDelivery.calculating = true;
   state.cdekDelivery.city = city;
 
@@ -908,15 +913,14 @@ export const calculateCdekDelivery = async (city, pvzCode) => {
   const cityCode = CDEK_KNOWN_CITIES[cleanCity.toLowerCase()] || 0;
 
   let applied = false;
+  const timeoutId = setTimeout(() => controller.abort(), 3500);
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500);
     const apiBase = (window.GEEKNOOK_API_BASE_URL || '').replace(/\/$/, '');
     const url = `${apiBase}/api/cdek-calc.php?to_city=${encodeURIComponent(cleanCity)}${cityCode ? `&to_code=${cityCode}` : ''}`;
     const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(timeoutId);
     if (res.ok) {
       const json = await res.json();
+      if (activeCdekQuote !== controller) return;
       if (json.success && json.delivery_sum) {
         state.cdekDelivery.calculated = true;
         state.cdekDelivery.calculating = false;
@@ -931,8 +935,12 @@ export const calculateCdekDelivery = async (city, pvzCode) => {
     }
   } catch (e) {
     // Graceful fallback to calibrated calculation
+  } finally {
+    clearTimeout(timeoutId);
   }
 
+  if (activeCdekQuote !== controller) return;
+  activeCdekQuote = null;
   state.cdekDelivery.estimated = !applied;
   if (!applied) {
     const est = estimateCdekDelivery(cleanCity);
@@ -1340,12 +1348,15 @@ export const applySelectedPvz = (point) => {
   if (addrErr) addrErr.style.display = 'none';
 
   // Calculate live delivery cost & timeline
-  calculateCdekDelivery(point.city, point.code);
+  calculateCdekDelivery(point.city);
 
   showToast(`✓ Выбран ПВЗ СДЭК: ${point.code} (${point.city})`, 'success');
 };
 
-export const clearSelectedPvz = () => {
+export const clearSelectedPvz = ({ preserveAddress = false } = {}) => {
+  const quote = activeCdekQuote;
+  activeCdekQuote = null;
+  quote?.abort();
   state.selectedPvz = null;
   state.cdekDelivery = {
     calculated: false,
@@ -1357,7 +1368,7 @@ export const clearSelectedPvz = () => {
     city: ''
   };
   const addrInput = document.getElementById('checkoutAddressInput') || document.querySelector('#checkoutModal input[name="address"]');
-  if (addrInput) addrInput.value = '';
+  if (addrInput && !preserveAddress) addrInput.value = '';
   const badge = document.getElementById('checkoutPvzBadge');
   if (badge) badge.style.display = 'none';
   const badgeCalc = document.getElementById('checkoutPvzBadgeCalc');
