@@ -105,14 +105,62 @@ test('main catalog checkout sends mat details to Tilda and the email fallback', 
   await page.locator('#siteHeader').getByRole('button', { name: 'Корзина', exact: true }).click();
   await page.getByRole('button', { name: 'Перейти к оформлению' }).click();
   await expect(page.locator('#checkoutItemsSummary')).toContainText('Desk Mat Light');
-  await page.locator('#checkoutName').fill('Тест Тестов');
-  await page.locator('#checkoutEmail').fill('test@example.com');
-  await page.locator('#checkoutPhone').fill('+79990000000');
+  const checkout = page.locator('#checkoutForm');
+  const submit = checkout.getByRole('button', { name: 'Подтвердить заказ' });
+  const name = checkout.getByLabel('Имя и фамилия получателя', { exact: false });
+  await checkout.locator('#checkoutConsentCheckbox').check();
+  await name.fill('Тест');
+  await submit.click();
+  await expect(name).toBeFocused();
+  await expect(name).toHaveAttribute('aria-invalid', 'true');
+  await expect(name).toHaveAccessibleDescription(/имя и фамилию/i);
+  await name.fill('Тест Тестов');
+  await checkout.locator('#checkoutEmail').fill('test@example.com');
+  await checkout.locator('#checkoutPhone').fill('+79990000000');
+  await submit.click();
+  const address = checkout.getByLabel('Пункт выдачи СДЭК', { exact: false });
+  await expect(address).toBeFocused();
+  await expect(address).toHaveAccessibleDescription(/выберите пункт/i);
+  await expect(name).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(name).toHaveAccessibleDescription('');
+  expect(await page.evaluate(() => window.testTildaOrders?.length || 0)).toBe(0);
   await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('1 499');
   await expect(page.locator('#checkoutShippingVal')).toContainText('Бесплатно');
+  const pickupPoint = { code: 'MSK2181', city: 'Москва', address: 'Тестовый пункт карты' };
+  const estimate = page.locator('#checkoutPvzBadgeCalc');
+  await page.route('**/api/cdek-calc.php?*', route => route.fulfill({
+    json: { success: true, delivery_sum: 500, period_min: 'неизвестно', period_max: 7 }
+  }), { times: 1 });
+  await page.evaluate(point => window.geekNookApp.applySelectedPvz(point), pickupPoint);
+  await expect(estimate).toContainText('Предварительная оценка доставки');
+
+  await page.route('**/api/cdek-calc.php?*', route => route.fulfill({
+    json: { success: true, delivery_sum: 0, period_min: 5, period_max: 5 }
+  }), { times: 1 });
+  await page.evaluate(point => window.geekNookApp.applySelectedPvz(point), pickupPoint);
+  await expect(estimate).toHaveText('Срок доставки СДЭК: 5 раб. дн. (доставка бесплатно)');
+
+  const quoteStarted = page.waitForRequest(/\/api\/cdek-calc\.php/);
+  let deliverQuote;
+  const quotePending = new Promise(resolve => { deliverQuote = resolve; });
+  await page.route('**/api/cdek-calc.php?*', async route => {
+    await quotePending;
+    await route.fulfill({ json: { success: true, delivery_sum: 500, period_min: 7, period_max: 7 } });
+  });
+  await page.evaluate(point => window.geekNookApp.applySelectedPvz(point), pickupPoint);
+  await quoteStarted;
+  await expect(page.locator('#checkoutPvzBadge')).toBeVisible();
   await page.locator('#checkoutAddressInput').fill('MSK2499 ТЕСТ НЕ ОТПРАВЛЯТЬ');
-  await page.locator('#checkoutConsentCheckbox').check();
-  await page.locator('#checkoutForm').getByRole('button', { name: 'Подтвердить заказ' }).click();
+  await expect(page.locator('#checkoutPvzBadge')).toBeHidden();
+  const deliveryAfterEdit = await page.evaluate(() => ({
+    point: window.geekNookApp.state.selectedPvz,
+    days: window.geekNookApp.state.cdekDelivery.daysText
+  }));
+  expect(deliveryAfterEdit).toEqual({ point: null, days: '' });
+  deliverQuote();
+  await expect(address).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(address).toHaveAccessibleDescription('');
+  await submit.click();
 
   await expect(page.locator('#successModal')).toHaveClass(/active/);
   const tildaOrders = await page.evaluate(() => window.testTildaOrders);

@@ -78,15 +78,28 @@
   }
   var modalManager = {
     activeModals: /* @__PURE__ */ new Set(),
-    open(modalId) {
+    openerByModal: /* @__PURE__ */ new Map(),
+    open(modalId, { initialFocus } = {}) {
       const modal = document.getElementById(modalId);
       if (!modal) {
         console.warn(`[ModalManager] Modal not found: #${modalId}`);
         return;
       }
+      if (!this.activeModals.has(modalId)) {
+        const opener = document.activeElement;
+        if (opener instanceof HTMLElement && !modal.contains(opener)) {
+          this.openerByModal.set(modalId, opener);
+        }
+      }
       modal.classList.add("active");
       this.activeModals.add(modalId);
       this.syncOverflow();
+      if (initialFocus) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if ([...this.activeModals].at(-1) !== modalId || modal.contains(document.activeElement)) return;
+          modal.querySelector(initialFocus)?.focus({ preventScroll: true });
+        }));
+      }
       if (modalId === "configuratorModal") {
         const wrap3d = document.getElementById("config3dViewport");
         if (wrap3d && wrap3d.style.display !== "none") {
@@ -101,6 +114,9 @@
     },
     close(modalId) {
       const modal = document.getElementById(modalId);
+      const opener = this.openerByModal.get(modalId);
+      this.openerByModal.delete(modalId);
+      const shouldRestore = modal?.contains(document.activeElement) || document.activeElement === document.body;
       if (modal) {
         modal.classList.remove("active");
         if (document.activeElement && modal.contains(document.activeElement)) {
@@ -109,11 +125,15 @@
       }
       this.activeModals.delete(modalId);
       this.syncOverflow();
+      if (shouldRestore && opener?.isConnected) opener.focus({ preventScroll: true });
       if (modalId === "configuratorModal" && app.focusStation3DStudio && app.focusStation3DStudio.stop) {
         app.focusStation3DStudio.stop();
       }
     },
     closeAll() {
+      const opener = [...this.openerByModal.values()].find(
+        (element) => element.isConnected && !element.closest(".modal-backdrop, .cart-drawer-overlay, .mobile-nav-overlay")
+      );
       if (document.activeElement && document.activeElement.blur) {
         document.activeElement.blur();
       }
@@ -121,9 +141,32 @@
         m.classList.remove("active");
       });
       this.activeModals.clear();
+      this.openerByModal.clear();
       this.syncOverflow();
+      opener?.focus({ preventScroll: true });
       if (app.focusStation3DStudio && app.focusStation3DStudio.stop) {
         app.focusStation3DStudio.stop();
+      }
+    },
+    keepTabInside(event) {
+      const modal = [...this.activeModals].reverse().map((id) => document.getElementById(id)).filter((element) => element?.classList.contains("active")).map((element) => element.matches('[aria-modal="true"]') ? element : element.querySelector('[aria-modal="true"]')).find(Boolean);
+      if (!modal) return;
+      const focusable = [...modal.querySelectorAll("a[href], button, input, select, textarea, summary, iframe, [tabindex]")].filter((element) => {
+        if (element.matches(':disabled, input[type="hidden"]') || element.closest("[inert]")) return false;
+        const summary = element.matches("details > summary:first-of-type");
+        if (element.tabIndex < 0 && (!summary || element.hasAttribute("tabindex"))) return false;
+        for (let parent = element.parentElement; parent && parent !== modal; parent = parent.parentElement) {
+          if (parent.matches("details:not([open])") && !parent.querySelector(":scope > summary")?.contains(element)) return false;
+        }
+        return element.getClientRects().length > 0 && getComputedStyle(element).visibility === "visible";
+      });
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const current = document.activeElement;
+      if (!modal.contains(current) || current === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
       }
     },
     syncOverflow() {
@@ -1988,66 +2031,31 @@
   };
   var initHeroVideo = () => {
     const video = document.querySelector(".hero-video-bg");
-    if (!video) return;
-    const isMobile = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.innerWidth < 768 || "connection" in navigator && (navigator.connection.saveData || navigator.connection.effectiveType === "2g" || navigator.connection.effectiveType === "3g");
-    if (isMobile) {
-      video.removeAttribute("autoplay");
-      video.preload = "none";
-      return;
-    }
-    video.muted = true;
-    video.defaultMuted = true;
-    video.autoplay = true;
-    video.loop = true;
-    video.setAttribute("muted", "");
-    video.setAttribute("playsinline", "");
-    video.setAttribute("webkit-playsinline", "true");
-    video.setAttribute("autoplay", "");
-    const source = video.querySelector("source");
-    if (source) {
-      const rawSrc = source.getAttribute("data-src") || source.getAttribute("src");
-      if (rawSrc && typeof window.getGeekNookAssetUrl === "function") {
-        const resolved = window.getGeekNookAssetUrl(rawSrc);
-        source.src = resolved;
-        video.src = resolved;
-      } else if (rawSrc && !video.src) {
-        video.src = source.src || rawSrc;
-      }
-    }
-    const startPlay = () => {
-      try {
-        video.load();
-      } catch (e) {
-      }
-      const tryPlay = () => {
-        const playPromise = video.play();
-        if (playPromise !== void 0) {
-          playPromise.catch(() => {
-            const unlockPlay = () => {
-              video.play().catch(() => {
-              });
-              ["click", "touchstart", "scroll", "keydown", "pointerdown"].forEach((ev) => {
-                window.removeEventListener(ev, unlockPlay);
-              });
-            };
-            ["click", "touchstart", "scroll", "keydown", "pointerdown"].forEach((ev) => {
-              window.addEventListener(ev, unlockPlay, { once: true, passive: true });
-            });
+    if (!video || video.hasAttribute("src") || video.dataset.startScheduled) return;
+    const start = () => {
+      const connection = navigator.connection;
+      if (window.innerWidth < 768 || window.matchMedia("(prefers-reduced-motion: reduce)").matches || connection?.saveData || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType)) return;
+      const source = video.querySelector("source");
+      const url = source?.getAttribute("data-src") || source?.getAttribute("src");
+      if (!url) return;
+      video.muted = true;
+      video.src = window.getGeekNookAssetUrl?.(url) || url;
+      video.play().catch((error) => {
+        if (error.name !== "NotAllowedError") return;
+        const listeners = new AbortController();
+        const retryPlay = () => {
+          listeners.abort();
+          video.play().catch(() => {
           });
+        };
+        for (const event of ["pointerdown", "keydown"]) {
+          window.addEventListener(event, retryPlay, { once: true, signal: listeners.signal });
         }
-      };
-      if (video.readyState >= 2) {
-        tryPlay();
-      } else {
-        video.addEventListener("canplay", tryPlay, { once: true });
-        tryPlay();
-      }
+      });
     };
-    if (document.readyState === "complete") {
-      setTimeout(startPlay, 100);
-    } else {
-      window.addEventListener("load", () => setTimeout(startPlay, 100), { once: true });
-    }
+    video.dataset.startScheduled = "true";
+    if (document.readyState === "complete") setTimeout(start, 100);
+    else window.addEventListener("load", () => setTimeout(start, 100), { once: true });
   };
 
   // js/src/catalog-modals.js
@@ -2345,44 +2353,26 @@
       const st = GEEKNOOK_DATA.getVariant(product.id, optLabel)?.stock;
       return st === 0 ? ' <span style="opacity:0.65;font-size:0.75em;">(нет)</span>' : "";
     };
-    let optionsHtml = "";
-    if (product.options && product.options.lengths) {
-      optionsHtml = `
-      <div style="margin-bottom:18px;">
-        <div style="font-size:0.8125rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">Размер основания:</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${product.options.lengths.map((len, idx) => `
-            <button type="button" class="option-chip ${idx === 0 ? "active" : ""}" data-val="${len}" style="padding:8px 16px;border-radius:6px;border:1px solid var(--border);font-size:0.875rem;font-weight:600;cursor:pointer;transition:all var(--transition-fast);">
-              ${len} ${len.includes("85") ? "(Компакт)" : "(Простор)"}${renderChipStockTag(len)}
-            </button>
-          `).join("")}
-        </div>
+    const optionGroups = [
+      { values: product.options?.lengths, label: "Размер основания", showLengthHint: true },
+      { values: product.options?.sizes, label: "Размер коврика" },
+      { values: product.options?.variants, label: "Вариант исполнения" }
+    ];
+    const optionGroup = optionGroups.find((group) => group.values?.length);
+    const optionsHtml = optionGroup ? `
+    <div style="margin-bottom:18px;">
+      <div id="qvOptionGroupLabel" style="font-size:0.8125rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">${optionGroup.label}:</div>
+      <div role="group" aria-labelledby="qvOptionGroupLabel" style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${optionGroup.values.map((option, index) => {
+      const hint = optionGroup.showLengthHint ? option.includes("85") ? " (Компакт)" : " (Простор)" : "";
+      return `<button type="button" class="option-chip ${index === 0 ? "active" : ""}"
+                   data-val="${escapeHTML(option)}" aria-pressed="${index === 0}">
+                   ${escapeHTML(option)}${hint}${renderChipStockTag(option)}</button>`;
+    }).join("")}
       </div>
-    `;
-    } else if (product.options && product.options.sizes) {
-      optionsHtml = `
-      <div style="margin-bottom:18px;">
-        <div style="font-size:0.8125rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">Размер коврика:</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${product.options.sizes.map((sz, idx) => `
-            <button type="button" class="option-chip ${idx === 0 ? "active" : ""}" data-val="${sz}" style="padding:8px 16px;border-radius:6px;border:1px solid var(--border);font-size:0.875rem;font-weight:600;cursor:pointer;transition:all var(--transition-fast);">${sz}${renderChipStockTag(sz)}</button>
-          `).join("")}
-        </div>
-      </div>
-    `;
-    } else if (product.options && product.options.variants) {
-      optionsHtml = `
-      <div style="margin-bottom:18px;">
-        <div style="font-size:0.8125rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">Вариант исполнения:</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${product.options.variants.map((vr, idx) => `
-            <button type="button" class="option-chip ${idx === 0 ? "active" : ""}" data-val="${vr}" style="padding:8px 16px;border-radius:6px;border:1px solid var(--border);font-size:0.875rem;font-weight:600;cursor:pointer;transition:all var(--transition-fast);">${vr}${renderChipStockTag(vr)}</button>
-          `).join("")}
-        </div>
-      </div>
-    `;
-    }
-    const defaultOption = (product.options?.lengths || product.options?.sizes || product.options?.variants || [])[0];
+    </div>
+  ` : "";
+    const defaultOption = optionGroup?.values[0];
     const verifiedDefault = product.catalogVariants?.find((v) => v.option === defaultOption) || product.catalogVariants?.[0];
     const verifiedRows = verifiedDefault ? `
     <tr><td>Артикул</td><td class="qv-verified-article">${escapeHTML(verifiedDefault.article)}</td></tr>
@@ -2528,8 +2518,10 @@
     });
     content.querySelectorAll(".option-chip").forEach((btn) => {
       btn.addEventListener("click", () => {
-        btn.parentElement.querySelectorAll(".option-chip").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
+        btn.parentElement.querySelectorAll(".option-chip").forEach((chip) => {
+          chip.classList.toggle("active", chip === btn);
+          chip.setAttribute("aria-pressed", String(chip === btn));
+        });
         const val = btn.getAttribute("data-val");
         if (!val) return;
         showVariantStock(val);
@@ -2816,8 +2808,8 @@
   `;
     modalManager.open("articleModal");
   };
-  var openModal = (modalId) => {
-    modalManager.open(modalId);
+  var openModal = (modalId, options) => {
+    modalManager.open(modalId, options);
   };
   var closeModal = (modalId) => {
     modalManager.close(modalId);
@@ -3960,8 +3952,7 @@
     }
     const drawer = document.getElementById("cartDrawerOverlay");
     if (drawer) {
-      drawer.classList.add("active");
-      modalManager.syncOverflow();
+      modalManager.open(drawer.id, { initialFocus: ".mobile-close-btn" });
     }
     if (window.geekNookAnalytics && typeof window.geekNookAnalytics.trackCartOpen === "function") {
       window.geekNookAnalytics.trackCartOpen();
@@ -3970,8 +3961,7 @@
   var closeCartDrawer = () => {
     const drawer = document.getElementById("cartDrawerOverlay");
     if (drawer) {
-      drawer.classList.remove("active");
-      modalManager.syncOverflow();
+      modalManager.close(drawer.id);
     }
     try {
       if (window.location.hash === "#cart" || window.location.search && window.location.search.includes("openCart=1")) {
@@ -3988,8 +3978,7 @@
   var openMobileNav = () => {
     const nav = document.getElementById("mobileNavOverlay");
     if (nav) {
-      nav.classList.add("active");
-      modalManager.syncOverflow();
+      modalManager.open(nav.id, { initialFocus: ".mobile-close-btn" });
       soundEngine.updateButtonUI();
       const mobileCartBadge = document.getElementById("mobileNavCartCount");
       if (mobileCartBadge) {
@@ -4000,8 +3989,7 @@
   var closeMobileNav = () => {
     const nav = document.getElementById("mobileNavOverlay");
     if (nav) {
-      nav.classList.remove("active");
-      modalManager.syncOverflow();
+      modalManager.close(nav.id);
     }
   };
   var CDEK_KNOWN_CITIES = {
@@ -4061,8 +4049,12 @@
     }
     return { cost: 550, periodMin: 2, periodMax: 4, daysText: "2–4 раб. дня" };
   };
-  var calculateCdekDelivery = async (city, pvzCode) => {
+  var activeCdekQuote;
+  var calculateCdekDelivery = async (city) => {
     if (!city) return;
+    activeCdekQuote?.abort();
+    const controller = new AbortController();
+    activeCdekQuote = controller;
     state.cdekDelivery.calculating = true;
     state.cdekDelivery.city = city;
     const badgeCalc = document.getElementById("checkoutPvzBadgeCalc");
@@ -4077,29 +4069,31 @@
     const cleanCity = city.trim();
     const cityCode = CDEK_KNOWN_CITIES[cleanCity.toLowerCase()] || 0;
     let applied = false;
+    const timeoutId = setTimeout(() => controller.abort(), 3500);
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3500);
       const apiBase = (window.GEEKNOOK_API_BASE_URL || "").replace(/\/$/, "");
       const url = `${apiBase}/api/cdek-calc.php?to_city=${encodeURIComponent(cleanCity)}${cityCode ? `&to_code=${cityCode}` : ""}`;
       const res = await fetch(url, { signal: controller.signal });
-      clearTimeout(timeoutId);
       if (res.ok) {
         const json = await res.json();
-        if (json.success && json.delivery_sum) {
+        if (activeCdekQuote !== controller) return;
+        const { delivery_sum: deliverySum, period_min: minDays = 1, period_max: maxDays = 3 } = json ?? {};
+        if (json?.success === true && Number.isFinite(deliverySum) && deliverySum >= 0 && Number.isSafeInteger(minDays) && Number.isSafeInteger(maxDays) && minDays >= 0 && maxDays >= minDays) {
           state.cdekDelivery.calculated = true;
           state.cdekDelivery.calculating = false;
-          state.cdekDelivery.cost = Math.round(json.delivery_sum);
-          state.cdekDelivery.periodMin = json.period_min || 1;
-          state.cdekDelivery.periodMax = json.period_max || 3;
-          const minP = json.period_min || 1;
-          const maxP = json.period_max || 3;
-          state.cdekDelivery.daysText = minP === maxP ? `${minP} раб. дн.` : `${minP}–${maxP} раб. дня`;
+          state.cdekDelivery.cost = Math.round(deliverySum);
+          state.cdekDelivery.periodMin = minDays;
+          state.cdekDelivery.periodMax = maxDays;
+          state.cdekDelivery.daysText = minDays === maxDays ? `${minDays} раб. дн.` : `${minDays}–${maxDays} раб. дня`;
           applied = true;
         }
       }
     } catch (e) {
+    } finally {
+      clearTimeout(timeoutId);
     }
+    if (activeCdekQuote !== controller) return;
+    activeCdekQuote = null;
     state.cdekDelivery.estimated = !applied;
     if (!applied) {
       const est = estimateCdekDelivery(cleanCity);
@@ -4111,7 +4105,10 @@
       state.cdekDelivery.daysText = est.daysText;
     }
     if (badgeCalc) {
-      badgeCalc.innerHTML = `🚚 ${applied ? "Срок доставки СДЭК" : "Предварительная оценка доставки"}: <strong>${state.cdekDelivery.daysText}</strong> (доставка бесплатно)`;
+      const days = document.createElement("strong");
+      days.textContent = state.cdekDelivery.daysText;
+      const label = applied ? "Срок доставки СДЭК" : "Предварительная оценка доставки";
+      badgeCalc.replaceChildren(`${label}: `, days, " (доставка бесплатно)");
       badgeCalc.style.color = "#10b981";
     }
     updateCheckoutPromoUI();
@@ -4450,12 +4447,19 @@
       deliverySelect.value = "СДЭК — пункт самовывоза";
     }
     const addrErr = document.getElementById("checkoutAddressError");
-    if (addrInput) addrInput.classList.remove("input-error");
-    if (addrErr) addrErr.style.display = "none";
-    calculateCdekDelivery(point.city, point.code);
+    addrInput?.classList.remove("input-error");
+    addrInput?.removeAttribute("aria-invalid");
+    if (addrErr) {
+      addrErr.textContent = "";
+      addrErr.style.display = "none";
+    }
+    calculateCdekDelivery(point.city);
     showToast(`✓ Выбран ПВЗ СДЭК: ${point.code} (${point.city})`, "success");
   };
-  var clearSelectedPvz = () => {
+  var clearSelectedPvz = ({ preserveAddress = false } = {}) => {
+    const quote = activeCdekQuote;
+    activeCdekQuote = null;
+    quote?.abort();
     state.selectedPvz = null;
     state.cdekDelivery = {
       calculated: false,
@@ -4467,7 +4471,7 @@
       city: ""
     };
     const addrInput = document.getElementById("checkoutAddressInput") || document.querySelector('#checkoutModal input[name="address"]');
-    if (addrInput) addrInput.value = "";
+    if (addrInput && !preserveAddress) addrInput.value = "";
     const badge = document.getElementById("checkoutPvzBadge");
     if (badge) badge.style.display = "none";
     const badgeCalc = document.getElementById("checkoutPvzBadgeCalc");
@@ -4494,22 +4498,23 @@
     const phoneErrEl = document.getElementById("checkoutPhoneError");
     const emailErrEl = document.getElementById("checkoutEmailError");
     const addressErrEl = document.getElementById("checkoutAddressError");
-    if (nameInput) nameInput.classList.remove("input-error");
-    if (phoneInput) phoneInput.classList.remove("input-error");
-    if (emailInput) emailInput.classList.remove("input-error");
-    if (addressInput) addressInput.classList.remove("input-error");
-    if (nameErrEl) nameErrEl.style.display = "none";
-    if (phoneErrEl) phoneErrEl.style.display = "none";
-    if (emailErrEl) emailErrEl.style.display = "none";
-    if (addressErrEl) addressErrEl.style.display = "none";
     const consentInput = document.getElementById("checkoutConsentCheckbox");
     const consentErrEl = document.getElementById("checkoutConsentError");
-    if (consentErrEl) consentErrEl.style.display = "none";
+    for (const input of [nameInput, phoneInput, emailInput, addressInput, consentInput]) {
+      input?.classList.remove("input-error");
+      input?.removeAttribute("aria-invalid");
+    }
+    for (const error of [nameErrEl, phoneErrEl, emailErrEl, addressErrEl, consentErrEl]) {
+      if (!error) continue;
+      error.textContent = "";
+      error.style.display = "none";
+    }
     if (consentInput && !consentInput.checked) {
       if (consentErrEl) {
         consentErrEl.textContent = "Пожалуйста, подтвердите согласие на обработку персональных данных (152-ФЗ)";
         consentErrEl.style.display = "block";
       }
+      consentInput.setAttribute("aria-invalid", "true");
       consentInput.focus();
       showToast("Подтвердите согласие на обработку персональных данных", "error");
       return;
@@ -4519,12 +4524,13 @@
     if (nameWords.length < 2) {
       if (nameInput) {
         nameInput.classList.add("input-error");
-        nameInput.focus();
+        nameInput.setAttribute("aria-invalid", "true");
       }
       if (nameErrEl) {
         nameErrEl.textContent = "Пожалуйста, укажите Имя и Фамилию для получения в СДЭК";
         nameErrEl.style.display = "block";
       }
+      nameInput?.focus();
       showToast("Укажите Имя и Фамилию для получения в СДЭК", "error");
       return;
     }
@@ -4534,12 +4540,13 @@
     if (phoneDigits.length !== 10) {
       if (phoneInput) {
         phoneInput.classList.add("input-error");
-        phoneInput.focus();
+        phoneInput.setAttribute("aria-invalid", "true");
       }
       if (phoneErrEl) {
         phoneErrEl.textContent = "Введите полный номер телефона: +7 (XXX) XXX-XX-XX";
         phoneErrEl.style.display = "block";
       }
+      phoneInput?.focus();
       showToast("Введите полный номер телефона (10 цифр)", "error");
       return;
     }
@@ -4548,12 +4555,13 @@
     if (!rawEmail || !emailRegex.test(rawEmail)) {
       if (emailInput) {
         emailInput.classList.add("input-error");
-        emailInput.focus();
+        emailInput.setAttribute("aria-invalid", "true");
       }
       if (emailErrEl) {
         emailErrEl.textContent = "Пожалуйста, укажите корректный email (например, name@example.com)";
         emailErrEl.style.display = "block";
       }
+      emailInput?.focus();
       showToast("Укажите корректный email для отправки чека", "error");
       return;
     }
@@ -4561,12 +4569,13 @@
     if (!rawAddress && !state.selectedPvz) {
       if (addressInput) {
         addressInput.classList.add("input-error");
-        addressInput.focus();
+        addressInput.setAttribute("aria-invalid", "true");
       }
       if (addressErrEl) {
         addressErrEl.textContent = "Пожалуйста, выберите пункт выдачи СДЭК на карте или укажите код ПВЗ";
         addressErrEl.style.display = "block";
       }
+      addressInput?.focus();
       showToast("Выберите пункт выдачи СДЭК для доставки", "error");
       return;
     }
@@ -4589,7 +4598,7 @@
     if (detailsEl) {
       const promoInfoHtml = discountAmount > 0 ? `<div style="margin-bottom:8px;color:#10b981;"><strong>Скидка (${activePromo ? describeCartPromotion(sitePercent, promoPercent, activePromo, discountAmount) : `−${sitePercent}%`}):</strong> -${formatPrice(discountAmount)}</div>` : "";
       const pvzInfoHtml = state.selectedPvz ? `<div style="margin-bottom:8px;color:#60a5fa;"><strong>Пункт выдачи СДЭК:</strong> [${escapeHTML(state.selectedPvz.code)}] ${escapeHTML(state.selectedPvz.address)} (${escapeHTML(state.selectedPvz.city)})</div>` : "";
-      const deliveryInfoHtml = `<div style="margin-bottom:8px;"><strong>Доставка${state.cdekDelivery?.estimated && !isFreeShipping ? " (предварительно)" : ""}:</strong> ${isFreeShipping ? '<span style="color:#10b981;">0 ₽ (Бесплатно)</span>' : formatPrice(shippingCost)} ${state.cdekDelivery && state.cdekDelivery.daysText ? `(Срок: ${state.cdekDelivery.daysText})` : ""}</div>`;
+      const deliveryInfoHtml = `<div style="margin-bottom:8px;"><strong>Доставка${state.cdekDelivery?.estimated && !isFreeShipping ? " (предварительно)" : ""}:</strong> ${isFreeShipping ? '<span style="color:#10b981;">0 ₽ (Бесплатно)</span>' : formatPrice(shippingCost)} ${state.cdekDelivery && state.cdekDelivery.daysText ? `(Срок: ${escapeHTML(state.cdekDelivery.daysText)})` : ""}</div>`;
       detailsEl.innerHTML = `
       <div style="margin-bottom:8px;"><strong>Номер заказа:</strong> #${orderNumber}</div>
       <div style="margin-bottom:8px;"><strong>Получатель:</strong> ${safeName} (${safePhone})</div>
@@ -9124,6 +9133,9 @@
 
   // js/src/main.js
   var init = () => {
+    document.getElementById("checkoutAddressInput")?.addEventListener("input", () => {
+      if (state.selectedPvz) clearSelectedPvz({ preserveAddress: true });
+    });
     try {
       document.documentElement.style.setProperty("overflow-x", "clip", "important");
       document.body.style.setProperty("overflow-x", "clip", "important");
@@ -9300,8 +9312,14 @@ Secret developer promo code: %cDEVTOOLS10%c (10% off in cart)`,
       }
     });
     window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        modalManager.closeAll();
+      if (e.key === "Escape" && !e.defaultPrevented) {
+        const current = [...modalManager.activeModals].at(-1);
+        if (current === "cdekMapModal") closeCdekMap();
+        else if (current === "cartDrawerOverlay") closeCartDrawer();
+        else if (current === "mobileNavOverlay") closeMobileNav();
+        else modalManager.closeAll();
+      } else if (e.key === "Tab" && !e.defaultPrevented) {
+        modalManager.keepTabInside(e);
       }
     });
     document.addEventListener("click", (e) => {

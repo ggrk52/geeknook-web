@@ -450,24 +450,24 @@
       const emailErrEl = document.getElementById('checkoutEmailError');
       const addressErrEl = document.getElementById('checkoutAddressError');
 
-      if (nameInput) nameInput.classList.remove('input-error');
-      if (phoneInput) phoneInput.classList.remove('input-error');
-      if (emailInput) emailInput.classList.remove('input-error');
-      if (addressInput) addressInput.classList.remove('input-error');
-      if (nameErrEl) nameErrEl.style.display = 'none';
-      if (phoneErrEl) phoneErrEl.style.display = 'none';
-      if (emailErrEl) emailErrEl.style.display = 'none';
-      if (addressErrEl) addressErrEl.style.display = 'none';
-
-      // 0. 152-FZ Personal Data Consent Validation
       const consentInput = document.getElementById('checkoutConsentCheckbox');
       const consentErrEl = document.getElementById('checkoutConsentError');
-      if (consentErrEl) consentErrEl.style.display = 'none';
+      for (const input of [nameInput, phoneInput, emailInput, addressInput, consentInput]) {
+        input?.classList.remove('input-error');
+        input?.removeAttribute('aria-invalid');
+      }
+      for (const error of [nameErrEl, phoneErrEl, emailErrEl, addressErrEl, consentErrEl]) {
+        if (!error) continue;
+        error.textContent = '';
+        error.style.display = 'none';
+      }
+
       if (consentInput && !consentInput.checked) {
         if (consentErrEl) {
           consentErrEl.textContent = 'Пожалуйста, подтвердите согласие на обработку персональных данных (152-ФЗ)';
           consentErrEl.style.display = 'block';
         }
+        consentInput.setAttribute('aria-invalid', 'true');
         consentInput.focus();
         window.geekNookApp.showToast?.('Подтвердите согласие на обработку персональных данных', 'error');
         return false;
@@ -479,12 +479,13 @@
       if (nameWords.length < 2) {
         if (nameInput) {
           nameInput.classList.add('input-error');
-          nameInput.focus();
+          nameInput.setAttribute('aria-invalid', 'true');
         }
         if (nameErrEl) {
           nameErrEl.textContent = 'Пожалуйста, укажите Имя и Фамилию для получения в СДЭК';
           nameErrEl.style.display = 'block';
         }
+        nameInput?.focus();
         if (typeof window.geekNookApp.showToast === 'function') {
           window.geekNookApp.showToast('Укажите Имя и Фамилию для получения в СДЭК', 'error');
         }
@@ -498,12 +499,13 @@
       if (phoneDigits.length !== 10) {
         if (phoneInput) {
           phoneInput.classList.add('input-error');
-          phoneInput.focus();
+          phoneInput.setAttribute('aria-invalid', 'true');
         }
         if (phoneErrEl) {
           phoneErrEl.textContent = 'Введите полный номер телефона: +7 (XXX) XXX-XX-XX';
           phoneErrEl.style.display = 'block';
         }
+        phoneInput?.focus();
         if (typeof window.geekNookApp.showToast === 'function') {
           window.geekNookApp.showToast('Введите полный номер телефона (10 цифр)', 'error');
         }
@@ -516,12 +518,13 @@
       if (!rawEmail || !emailRegex.test(rawEmail)) {
         if (emailInput) {
           emailInput.classList.add('input-error');
-          emailInput.focus();
+          emailInput.setAttribute('aria-invalid', 'true');
         }
         if (emailErrEl) {
           emailErrEl.textContent = 'Пожалуйста, укажите корректный email (например, name@example.com)';
           emailErrEl.style.display = 'block';
         }
+        emailInput?.focus();
         if (typeof window.geekNookApp.showToast === 'function') {
           window.geekNookApp.showToast('Укажите корректный email для отправки чека', 'error');
         }
@@ -534,12 +537,13 @@
       if (!rawAddress && !currentPvz) {
         if (addressInput) {
           addressInput.classList.add('input-error');
-          addressInput.focus();
+          addressInput.setAttribute('aria-invalid', 'true');
         }
         if (addressErrEl) {
           addressErrEl.textContent = 'Пожалуйста, выберите пункт выдачи СДЭК на карте или укажите код ПВЗ';
           addressErrEl.style.display = 'block';
         }
+        addressInput?.focus();
         if (typeof window.geekNookApp.showToast === 'function') {
           window.geekNookApp.showToast('Выберите пункт выдачи СДЭК для доставки', 'error');
         }

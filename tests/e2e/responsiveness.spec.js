@@ -55,32 +55,26 @@ test.describe('R1: Zero-Overflow Audit Across Viewports', () => {
     });
   }
 
-  test('Mobile navigation drawer does not introduce overflow on index.html at 320px', async ({ page }) => {
+  test('Mobile navigation keeps keyboard focus and fits at 320px', async ({ page }) => {
     await setupPageRoutes(page);
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
 
-    // Find and open mobile drawer if present
-    const mobileMenuBtn = page.locator('.mobile-menu-btn, #mobileMenuToggle').first();
-    if (await mobileMenuBtn.isVisible()) {
-      await mobileMenuBtn.click();
-      await page.waitForTimeout(300);
+    const open = page.getByRole('button', { name: 'Открыть мобильное меню' });
+    await open.focus();
+    await page.keyboard.press('Enter');
+    const drawer = page.getByRole('dialog', { name: 'Мобильное меню навигации' });
+    await expect(drawer.getByRole('button', { name: 'Закрыть меню' })).toBeFocused();
+    expect((await checkZeroOverflow(page)).hasOverflow).toBe(false);
 
-      // Verify drawer opened
-      const drawer = page.locator('.mobile-nav-drawer, .mobile-nav-overlay').first();
-      await expect(drawer).toBeVisible();
-
-      // Check overflow while drawer is open
-      const overflowResult = await checkZeroOverflow(page);
-      expect(overflowResult.scrollWidth).toBeLessThanOrEqual(overflowResult.innerWidth);
-
-      // Close drawer via close button
-      const closeBtn = page.locator('.mobile-close-btn').first();
-      if (await closeBtn.isVisible()) {
-        await closeBtn.click();
-        await page.waitForTimeout(200);
-      }
+    for (let step = 0; step < 32; step++) {
+      await page.keyboard.press('Shift+Tab');
+      expect(await drawer.evaluate(element => element.contains(document.activeElement))).toBe(true);
     }
+
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(open).toBeFocused();
   });
 
   test('Horizontal pill tabs on journal.html do not expand page width at 320px', async ({ page }) => {

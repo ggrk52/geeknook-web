@@ -433,45 +433,27 @@ export const openQuickView = (productId) => {
     return st === 0 ? ' <span style="opacity:0.65;font-size:0.75em;">(нет)</span>' : '';
   };
 
-  let optionsHtml = '';
-  if (product.options && product.options.lengths) {
-    optionsHtml = `
-      <div style="margin-bottom:18px;">
-        <div style="font-size:0.8125rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">Размер основания:</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${product.options.lengths.map((len, idx) => `
-            <button type="button" class="option-chip ${idx === 0 ? 'active' : ''}" data-val="${len}" style="padding:8px 16px;border-radius:6px;border:1px solid var(--border);font-size:0.875rem;font-weight:600;cursor:pointer;transition:all var(--transition-fast);">
-              ${len} ${len.includes('85') ? '(Компакт)' : '(Простор)'}${renderChipStockTag(len)}
-            </button>
-          `).join('')}
-        </div>
+  const optionGroups = [
+    { values: product.options?.lengths, label: 'Размер основания', showLengthHint: true },
+    { values: product.options?.sizes, label: 'Размер коврика' },
+    { values: product.options?.variants, label: 'Вариант исполнения' }
+  ];
+  const optionGroup = optionGroups.find(group => group.values?.length);
+  const optionsHtml = optionGroup ? `
+    <div style="margin-bottom:18px;">
+      <div id="qvOptionGroupLabel" style="font-size:0.8125rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">${optionGroup.label}:</div>
+      <div role="group" aria-labelledby="qvOptionGroupLabel" style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${optionGroup.values.map((option, index) => {
+          const hint = optionGroup.showLengthHint ? (option.includes('85') ? ' (Компакт)' : ' (Простор)') : '';
+          return `<button type="button" class="option-chip ${index === 0 ? 'active' : ''}"
+                   data-val="${escapeHTML(option)}" aria-pressed="${index === 0}">
+                   ${escapeHTML(option)}${hint}${renderChipStockTag(option)}</button>`;
+        }).join('')}
       </div>
-    `;
-  } else if (product.options && product.options.sizes) {
-    optionsHtml = `
-      <div style="margin-bottom:18px;">
-        <div style="font-size:0.8125rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">Размер коврика:</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${product.options.sizes.map((sz, idx) => `
-            <button type="button" class="option-chip ${idx === 0 ? 'active' : ''}" data-val="${sz}" style="padding:8px 16px;border-radius:6px;border:1px solid var(--border);font-size:0.875rem;font-weight:600;cursor:pointer;transition:all var(--transition-fast);">${sz}${renderChipStockTag(sz)}</button>
-          `).join('')}
-        </div>
-      </div>
-    `;
-  } else if (product.options && product.options.variants) {
-    optionsHtml = `
-      <div style="margin-bottom:18px;">
-        <div style="font-size:0.8125rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">Вариант исполнения:</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${product.options.variants.map((vr, idx) => `
-            <button type="button" class="option-chip ${idx === 0 ? 'active' : ''}" data-val="${vr}" style="padding:8px 16px;border-radius:6px;border:1px solid var(--border);font-size:0.875rem;font-weight:600;cursor:pointer;transition:all var(--transition-fast);">${vr}${renderChipStockTag(vr)}</button>
-          `).join('')}
-        </div>
-      </div>
-    `;
-  }
+    </div>
+  ` : '';
 
-  const defaultOption = (product.options?.lengths || product.options?.sizes || product.options?.variants || [])[0];
+  const defaultOption = optionGroup?.values[0];
   const verifiedDefault = product.catalogVariants?.find(v => v.option === defaultOption) || product.catalogVariants?.[0];
   const verifiedRows = verifiedDefault ? `
     <tr><td>Артикул</td><td class="qv-verified-article">${escapeHTML(verifiedDefault.article)}</td></tr>
@@ -630,8 +612,10 @@ export const openQuickView = (productId) => {
   // Dynamic Option Chips Click Handler (Price & Specs Switching)
   content.querySelectorAll('.option-chip').forEach(btn => {
     btn.addEventListener('click', () => {
-      btn.parentElement.querySelectorAll('.option-chip').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      btn.parentElement.querySelectorAll('.option-chip').forEach(chip => {
+        chip.classList.toggle('active', chip === btn);
+        chip.setAttribute('aria-pressed', String(chip === btn));
+      });
 
       const val = btn.getAttribute('data-val');
       if (!val) return;
@@ -972,8 +956,8 @@ export const openArticle = (articleId) => {
   modalManager.open('articleModal');
 };
 
-export const openModal = (modalId) => {
-  modalManager.open(modalId);
+export const openModal = (modalId, options) => {
+  modalManager.open(modalId, options);
 };
 
 export const closeModal = (modalId) => {

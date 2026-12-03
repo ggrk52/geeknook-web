@@ -8,6 +8,10 @@ import { acceptCookies, applyMatcherToConfigurator, applySnakePromo, closeComman
 
 // --- INITIALIZE APPLICATION ---
 const init = () => {
+  document.getElementById('checkoutAddressInput')?.addEventListener('input', () => {
+    if (state.selectedPvz) clearSelectedPvz({ preserveAddress: true });
+  });
+
   // 0. Enforce sticky discipline across all viewports & platforms
   try {
     document.documentElement.style.setProperty('overflow-x', 'clip', 'important');
@@ -207,8 +211,14 @@ const init = () => {
 
   // 4. Global ESC key listener to close all active modals & drawers seamlessly
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      modalManager.closeAll();
+    if (e.key === 'Escape' && !e.defaultPrevented) {
+      const current = [...modalManager.activeModals].at(-1);
+      if (current === 'cdekMapModal') closeCdekMap();
+      else if (current === 'cartDrawerOverlay') closeCartDrawer();
+      else if (current === 'mobileNavOverlay') closeMobileNav();
+      else modalManager.closeAll();
+    } else if (e.key === 'Tab' && !e.defaultPrevented) {
+      modalManager.keepTabInside(e);
     }
   });
 

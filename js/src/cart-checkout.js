@@ -783,8 +783,7 @@ export const openCartDrawer = () => {
   }
   const drawer = document.getElementById('cartDrawerOverlay');
   if (drawer) {
-    drawer.classList.add('active');
-    modalManager.syncOverflow();
+    modalManager.open(drawer.id, { initialFocus: '.mobile-close-btn' });
   }
   if (window.geekNookAnalytics && typeof window.geekNookAnalytics.trackCartOpen === 'function') {
     window.geekNookAnalytics.trackCartOpen();
@@ -794,8 +793,7 @@ export const openCartDrawer = () => {
 export const closeCartDrawer = () => {
   const drawer = document.getElementById('cartDrawerOverlay');
   if (drawer) {
-    drawer.classList.remove('active');
-    modalManager.syncOverflow();
+    modalManager.close(drawer.id);
   }
   try {
     if (window.location.hash === '#cart' || (window.location.search && window.location.search.includes('openCart=1'))) {
@@ -812,8 +810,7 @@ export const closeCartDrawer = () => {
 export const openMobileNav = () => {
   const nav = document.getElementById('mobileNavOverlay');
   if (nav) {
-    nav.classList.add('active');
-    modalManager.syncOverflow();
+    modalManager.open(nav.id, { initialFocus: '.mobile-close-btn' });
     soundEngine.updateButtonUI();
     const mobileCartBadge = document.getElementById('mobileNavCartCount');
     if (mobileCartBadge) {
@@ -825,8 +822,7 @@ export const openMobileNav = () => {
 export const closeMobileNav = () => {
   const nav = document.getElementById('mobileNavOverlay');
   if (nav) {
-    nav.classList.remove('active');
-    modalManager.syncOverflow();
+    modalManager.close(nav.id);
   }
 };
 
@@ -889,8 +885,13 @@ export const estimateCdekDelivery = (cityName) => {
   return { cost: 550, periodMin: 2, periodMax: 4, daysText: '2–4 раб. дня' };
 };
 
-export const calculateCdekDelivery = async (city, pvzCode) => {
+let activeCdekQuote;
+
+export const calculateCdekDelivery = async (city) => {
   if (!city) return;
+  activeCdekQuote?.abort();
+  const controller = new AbortController();
+  activeCdekQuote = controller;
   state.cdekDelivery.calculating = true;
   state.cdekDelivery.city = city;
 
@@ -908,31 +909,34 @@ export const calculateCdekDelivery = async (city, pvzCode) => {
   const cityCode = CDEK_KNOWN_CITIES[cleanCity.toLowerCase()] || 0;
 
   let applied = false;
+  const timeoutId = setTimeout(() => controller.abort(), 3500);
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500);
     const apiBase = (window.GEEKNOOK_API_BASE_URL || '').replace(/\/$/, '');
     const url = `${apiBase}/api/cdek-calc.php?to_city=${encodeURIComponent(cleanCity)}${cityCode ? `&to_code=${cityCode}` : ''}`;
     const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(timeoutId);
     if (res.ok) {
       const json = await res.json();
-      if (json.success && json.delivery_sum) {
+      if (activeCdekQuote !== controller) return;
+      const { delivery_sum: deliverySum, period_min: minDays = 1, period_max: maxDays = 3 } = json ?? {};
+      if (json?.success === true && Number.isFinite(deliverySum) && deliverySum >= 0 &&
+          Number.isSafeInteger(minDays) && Number.isSafeInteger(maxDays) && minDays >= 0 && maxDays >= minDays) {
         state.cdekDelivery.calculated = true;
         state.cdekDelivery.calculating = false;
-        state.cdekDelivery.cost = Math.round(json.delivery_sum);
-        state.cdekDelivery.periodMin = json.period_min || 1;
-        state.cdekDelivery.periodMax = json.period_max || 3;
-        const minP = json.period_min || 1;
-        const maxP = json.period_max || 3;
-        state.cdekDelivery.daysText = minP === maxP ? `${minP} раб. дн.` : `${minP}–${maxP} раб. дня`;
+        state.cdekDelivery.cost = Math.round(deliverySum);
+        state.cdekDelivery.periodMin = minDays;
+        state.cdekDelivery.periodMax = maxDays;
+        state.cdekDelivery.daysText = minDays === maxDays ? `${minDays} раб. дн.` : `${minDays}–${maxDays} раб. дня`;
         applied = true;
       }
     }
   } catch (e) {
     // Graceful fallback to calibrated calculation
+  } finally {
+    clearTimeout(timeoutId);
   }
 
+  if (activeCdekQuote !== controller) return;
+  activeCdekQuote = null;
   state.cdekDelivery.estimated = !applied;
   if (!applied) {
     const est = estimateCdekDelivery(cleanCity);
@@ -945,7 +949,10 @@ export const calculateCdekDelivery = async (city, pvzCode) => {
   }
 
   if (badgeCalc) {
-    badgeCalc.innerHTML = `🚚 ${applied ? 'Срок доставки СДЭК' : 'Предварительная оценка доставки'}: <strong>${state.cdekDelivery.daysText}</strong> (доставка бесплатно)`;
+    const days = document.createElement('strong');
+    days.textContent = state.cdekDelivery.daysText;
+    const label = applied ? 'Срок доставки СДЭК' : 'Предварительная оценка доставки';
+    badgeCalc.replaceChildren(`${label}: `, days, ' (доставка бесплатно)');
     badgeCalc.style.color = '#10b981';
   }
 
@@ -1336,16 +1343,23 @@ export const applySelectedPvz = (point) => {
   }
 
   const addrErr = document.getElementById('checkoutAddressError');
-  if (addrInput) addrInput.classList.remove('input-error');
-  if (addrErr) addrErr.style.display = 'none';
+  addrInput?.classList.remove('input-error');
+  addrInput?.removeAttribute('aria-invalid');
+  if (addrErr) {
+    addrErr.textContent = '';
+    addrErr.style.display = 'none';
+  }
 
   // Calculate live delivery cost & timeline
-  calculateCdekDelivery(point.city, point.code);
+  calculateCdekDelivery(point.city);
 
   showToast(`✓ Выбран ПВЗ СДЭК: ${point.code} (${point.city})`, 'success');
 };
 
-export const clearSelectedPvz = () => {
+export const clearSelectedPvz = ({ preserveAddress = false } = {}) => {
+  const quote = activeCdekQuote;
+  activeCdekQuote = null;
+  quote?.abort();
   state.selectedPvz = null;
   state.cdekDelivery = {
     calculated: false,
@@ -1357,7 +1371,7 @@ export const clearSelectedPvz = () => {
     city: ''
   };
   const addrInput = document.getElementById('checkoutAddressInput') || document.querySelector('#checkoutModal input[name="address"]');
-  if (addrInput) addrInput.value = '';
+  if (addrInput && !preserveAddress) addrInput.value = '';
   const badge = document.getElementById('checkoutPvzBadge');
   if (badge) badge.style.display = 'none';
   const badgeCalc = document.getElementById('checkoutPvzBadgeCalc');
@@ -1388,25 +1402,24 @@ export const handleCheckoutSubmit = withActionLock(async (e) => {
   const emailErrEl = document.getElementById('checkoutEmailError');
   const addressErrEl = document.getElementById('checkoutAddressError');
 
-  if (nameInput) nameInput.classList.remove('input-error');
-  if (phoneInput) phoneInput.classList.remove('input-error');
-  if (emailInput) emailInput.classList.remove('input-error');
-  if (addressInput) addressInput.classList.remove('input-error');
-  if (nameErrEl) nameErrEl.style.display = 'none';
-  if (phoneErrEl) phoneErrEl.style.display = 'none';
-  if (emailErrEl) emailErrEl.style.display = 'none';
-  if (addressErrEl) addressErrEl.style.display = 'none';
-
-  // 0. 152-FZ Personal Data Consent Validation
   const consentInput = document.getElementById('checkoutConsentCheckbox');
   const consentErrEl = document.getElementById('checkoutConsentError');
-  if (consentErrEl) consentErrEl.style.display = 'none';
+  for (const input of [nameInput, phoneInput, emailInput, addressInput, consentInput]) {
+    input?.classList.remove('input-error');
+    input?.removeAttribute('aria-invalid');
+  }
+  for (const error of [nameErrEl, phoneErrEl, emailErrEl, addressErrEl, consentErrEl]) {
+    if (!error) continue;
+    error.textContent = '';
+    error.style.display = 'none';
+  }
 
   if (consentInput && !consentInput.checked) {
     if (consentErrEl) {
       consentErrEl.textContent = 'Пожалуйста, подтвердите согласие на обработку персональных данных (152-ФЗ)';
       consentErrEl.style.display = 'block';
     }
+    consentInput.setAttribute('aria-invalid', 'true');
     consentInput.focus();
     showToast('Подтвердите согласие на обработку персональных данных', 'error');
     return;
@@ -1418,12 +1431,13 @@ export const handleCheckoutSubmit = withActionLock(async (e) => {
   if (nameWords.length < 2) {
     if (nameInput) {
       nameInput.classList.add('input-error');
-      nameInput.focus();
+      nameInput.setAttribute('aria-invalid', 'true');
     }
     if (nameErrEl) {
       nameErrEl.textContent = 'Пожалуйста, укажите Имя и Фамилию для получения в СДЭК';
       nameErrEl.style.display = 'block';
     }
+    nameInput?.focus();
     showToast('Укажите Имя и Фамилию для получения в СДЭК', 'error');
     return;
   }
@@ -1435,12 +1449,13 @@ export const handleCheckoutSubmit = withActionLock(async (e) => {
   if (phoneDigits.length !== 10) {
     if (phoneInput) {
       phoneInput.classList.add('input-error');
-      phoneInput.focus();
+      phoneInput.setAttribute('aria-invalid', 'true');
     }
     if (phoneErrEl) {
       phoneErrEl.textContent = 'Введите полный номер телефона: +7 (XXX) XXX-XX-XX';
       phoneErrEl.style.display = 'block';
     }
+    phoneInput?.focus();
     showToast('Введите полный номер телефона (10 цифр)', 'error');
     return;
   }
@@ -1451,12 +1466,13 @@ export const handleCheckoutSubmit = withActionLock(async (e) => {
   if (!rawEmail || !emailRegex.test(rawEmail)) {
     if (emailInput) {
       emailInput.classList.add('input-error');
-      emailInput.focus();
+      emailInput.setAttribute('aria-invalid', 'true');
     }
     if (emailErrEl) {
       emailErrEl.textContent = 'Пожалуйста, укажите корректный email (например, name@example.com)';
       emailErrEl.style.display = 'block';
     }
+    emailInput?.focus();
     showToast('Укажите корректный email для отправки чека', 'error');
     return;
   }
@@ -1466,12 +1482,13 @@ export const handleCheckoutSubmit = withActionLock(async (e) => {
   if (!rawAddress && !state.selectedPvz) {
     if (addressInput) {
       addressInput.classList.add('input-error');
-      addressInput.focus();
+      addressInput.setAttribute('aria-invalid', 'true');
     }
     if (addressErrEl) {
       addressErrEl.textContent = 'Пожалуйста, выберите пункт выдачи СДЭК на карте или укажите код ПВЗ';
       addressErrEl.style.display = 'block';
     }
+    addressInput?.focus();
     showToast('Выберите пункт выдачи СДЭК для доставки', 'error');
     return;
   }
@@ -1504,7 +1521,7 @@ export const handleCheckoutSubmit = withActionLock(async (e) => {
       ? `<div style="margin-bottom:8px;color:#60a5fa;"><strong>Пункт выдачи СДЭК:</strong> [${escapeHTML(state.selectedPvz.code)}] ${escapeHTML(state.selectedPvz.address)} (${escapeHTML(state.selectedPvz.city)})</div>`
       : '';
 
-    const deliveryInfoHtml = `<div style="margin-bottom:8px;"><strong>Доставка${state.cdekDelivery?.estimated && !isFreeShipping ? ' (предварительно)' : ''}:</strong> ${isFreeShipping ? '<span style="color:#10b981;">0 ₽ (Бесплатно)</span>' : formatPrice(shippingCost)} ${state.cdekDelivery && state.cdekDelivery.daysText ? `(Срок: ${state.cdekDelivery.daysText})` : ''}</div>`;
+    const deliveryInfoHtml = `<div style="margin-bottom:8px;"><strong>Доставка${state.cdekDelivery?.estimated && !isFreeShipping ? ' (предварительно)' : ''}:</strong> ${isFreeShipping ? '<span style="color:#10b981;">0 ₽ (Бесплатно)</span>' : formatPrice(shippingCost)} ${state.cdekDelivery && state.cdekDelivery.daysText ? `(Срок: ${escapeHTML(state.cdekDelivery.daysText)})` : ''}</div>`;
 
     detailsEl.innerHTML = `
       <div style="margin-bottom:8px;"><strong>Номер заказа:</strong> #${orderNumber}</div>

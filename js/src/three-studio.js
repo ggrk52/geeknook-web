@@ -1631,76 +1631,35 @@ export const switchShelfTo116FromWarning = () => {
 // --- HERO VIDEO AUTOPLAY HELPER ---
 export const initHeroVideo = () => {
   const video = document.querySelector('.hero-video-bg');
-  if (!video) return;
+  // Older published Tilda loaders can already own the video source.
+  if (!video || video.hasAttribute('src') || video.dataset.startScheduled) return;
 
-  // Check for mobile or slow connection
-  const isMobile = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || window.innerWidth < 768 || ('connection' in navigator && (navigator.connection.saveData || navigator.connection.effectiveType === '2g' || navigator.connection.effectiveType === '3g'));
+  const start = () => {
+    const connection = navigator.connection;
+    if (window.innerWidth < 768 || window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType)) return;
 
-  // On mobile devices, keep crisp preloaded poster image to guarantee sub-second LCP
-  if (isMobile) {
-    video.removeAttribute('autoplay');
-    video.preload = 'none';
-    return;
-  }
-
-  // 1. Mandatory attributes for iOS / Safari / Chrome autoplay policies
-  video.muted = true;
-  video.defaultMuted = true;
-  video.autoplay = true;
-  video.loop = true;
-  video.setAttribute('muted', '');
-  video.setAttribute('playsinline', '');
-  video.setAttribute('webkit-playsinline', 'true');
-  video.setAttribute('autoplay', '');
-
-  // 2. Resolve CDN URL if running in Tilda / headless environment
-  const source = video.querySelector('source');
-  if (source) {
-    const rawSrc = source.getAttribute('data-src') || source.getAttribute('src');
-    if (rawSrc && typeof window.getGeekNookAssetUrl === 'function') {
-      const resolved = window.getGeekNookAssetUrl(rawSrc);
-      source.src = resolved;
-      video.src = resolved;
-    } else if (rawSrc && !video.src) {
-      video.src = source.src || rawSrc;
-    }
-  }
-
-  const startPlay = () => {
-    try {
-      video.load();
-    } catch (e) {}
-
-    const tryPlay = () => {
-      const playPromise = video.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          const unlockPlay = () => {
-            video.play().catch(() => {});
-            ['click', 'touchstart', 'scroll', 'keydown', 'pointerdown'].forEach(ev => {
-              window.removeEventListener(ev, unlockPlay);
-            });
-          };
-          ['click', 'touchstart', 'scroll', 'keydown', 'pointerdown'].forEach(ev => {
-            window.addEventListener(ev, unlockPlay, { once: true, passive: true });
-          });
-        });
+    const source = video.querySelector('source');
+    const url = source?.getAttribute('data-src') || source?.getAttribute('src');
+    if (!url) return;
+    video.muted = true;
+    video.src = window.getGeekNookAssetUrl?.(url) || url;
+    video.play().catch(error => {
+      if (error.name !== 'NotAllowedError') return;
+      const listeners = new AbortController();
+      const retryPlay = () => {
+        listeners.abort();
+        video.play().catch(() => {});
+      };
+      for (const event of ['pointerdown', 'keydown']) {
+        window.addEventListener(event, retryPlay, { once: true, signal: listeners.signal });
       }
-    };
-
-    if (video.readyState >= 2) {
-      tryPlay();
-    } else {
-      video.addEventListener('canplay', tryPlay, { once: true });
-      tryPlay();
-    }
+    });
   };
 
-  if (document.readyState === 'complete') {
-    setTimeout(startPlay, 100);
-  } else {
-    window.addEventListener('load', () => setTimeout(startPlay, 100), { once: true });
-  }
+  video.dataset.startScheduled = 'true';
+  if (document.readyState === 'complete') setTimeout(start, 100);
+  else window.addEventListener('load', () => setTimeout(start, 100), { once: true });
 };
 
 // --- GOOGLE ANTIGRAVITY INTERACTIVE 3D PARTICLE SPHERE ---

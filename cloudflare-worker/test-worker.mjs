@@ -88,6 +88,18 @@ if (isMain) {
   const badAuthList = await call('/admin/list', 'POST', {}, { 'X-Admin-Key': 'wrong-key' });
   assert.equal(badAuthList.status, 401);
 
+  // Validate request size and JSON shape before processing stock operations.
+  for (const raw of ['null', '[]', '"stock"', '{']) {
+    const response = await harness.fetch(new Request('https://geeknook-stock.workers.dev/check', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: raw
+    }));
+    assert.equal(response.status, 400);
+  }
+  const oversized = await call('/check', 'POST', { padding: 'x'.repeat(1024 * 1024) });
+  assert.equal(oversized.status, 413);
+
   // 3. Seed full 28 SKUs with valid admin key
   const seedRes = await call('/admin/seed', 'POST', {
     stockDate: stockDoc.stockDate,
@@ -186,7 +198,7 @@ if (isMain) {
   assert.equal(seeded.status, 200);
 
   const orderNumber = 'GN-123456';
-  const body = { 'Номер_заказа_сайта': orderNumber, products: [{ sku: '1000830016', quantity: 1 }] };
+  const body = { 'Номер_заказа_сайта': orderNumber, payment: { amount: '19999' }, products: [{ sku: '1000830016', quantity: 1 }] };
   const publicCommit = { orderNumber, items: [{ code: '202404205', quantity: 1 }] };
   assert.equal((await send('/commit', publicCommit)).status, 409);
   assert.equal((await send('/webhooks/tilda/invalid', body)).status, 404);
@@ -262,6 +274,7 @@ if (isMain) {
   // Consumed by Tilda webhook order >= 7000
   const promoOrder = {
     'Номер_заказа_сайта': 'GN-PROMO-01',
+    payment: { amount: '14999' },
     Comment: 'Доставка в ПВЗ [ПРОМОКОД: GN-PHOTO-25A (-25%)]',
     products: [{ sku: '1000830016', quantity: 1 }]
   };
@@ -323,6 +336,20 @@ if (isMain) {
   assert.equal(afterTamper.unresolvedOrders[0].reason, 'price_mismatch');
   assert.equal(afterTamper.unresolvedOrders[0].reportedAmount, 100);
   assert.equal(afterTamper.unresolvedOrders[0].expectedTotal, 19999);
+
+  const missingAmountOrder = {
+    ...snakeOrder,
+    'Номер_заказа_сайта': 'GN-PRICE-MISSING',
+    payment: { amount: '' }
+  };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    assert.equal((await send('/webhooks/tilda/' + secret, missingAmountOrder)).status, 200);
+  }
+  const afterMissingAmount = await getAdmin();
+  assert.equal(afterMissingAmount.items['202404205'].stock, 5);
+  const review = afterMissingAmount.unresolvedOrders.filter(entry => entry.orderNumber === 'GN-PRICE-MISSING');
+  assert.equal(review.length, 1);
+  assert.equal(review[0].reason, 'missing_amount');
 
   console.log('PROMO_CODE_WORKER_TESTS_PASSED');
 }
