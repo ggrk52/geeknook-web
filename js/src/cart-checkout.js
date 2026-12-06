@@ -1922,10 +1922,21 @@ export function displayStockStatus(receipt) {
     : 'Менеджер проверит состав заказа и свяжется с вами для подтверждения.';
 }
 
+export function removePendingTildaOrder(orderNumber) {
+  if (!orderNumber) return;
+  try {
+    const raw = JSON.parse(safeStorage.getItem('geeknook_pending_tilda_v1') || '[]');
+    if (!Array.isArray(raw)) return;
+    const next = raw.filter(entry => entry && entry.order_number !== orderNumber);
+    if (next.length) safeStorage.setItem('geeknook_pending_tilda_v1', JSON.stringify(next));
+    else safeStorage.removeItem('geeknook_pending_tilda_v1');
+  } catch (_) {}
+}
+
 export function refreshOrderReceipts() {
   const host = document.getElementById('cartScrollableBody');
   if (!host) return;
-  const receipts = recentOrders().filter(row => row.tildaAccepted).slice(-5).reverse();
+  const receipts = recentOrders().filter(row => row.tildaAccepted || row.tildaPending).slice(-5).reverse();
   if (!receipts.length) return;
   let list = document.getElementById('cartOrderReceipts');
   if (!list) {
@@ -1937,12 +1948,20 @@ export function refreshOrderReceipts() {
   list.replaceChildren();
   for (const receipt of receipts) {
     const line = document.createElement('p');
-    line.textContent = `Заказ №${receipt.order_number} · ${receipt.stockStatus === 'pending' ? 'Проверяем наличие' : 'Наличие подтверждено'}`;
+    const pendingLabel = receipt.tildaPending && !receipt.tildaAccepted
+      ? 'Ожидает подтверждения'
+      : 'Проверяем наличие';
+    line.textContent = `Заказ №${receipt.order_number} · ${receipt.stockStatus === 'pending' ? pendingLabel : 'Наличие подтверждено'}`;
     list.append(line);
     if (receipt.stockStatus !== 'pending') continue;
     GEEKNOOK_DATA.stock.hasOrderReceipt(receipt.order_number).then(confirmed => {
       if (!confirmed) return;
-      updateOrderReceipt(receipt.order_number, { stockStatus: 'confirmed' });
+      const wasUnacceptedCart = Boolean(receipt.tildaPending && !receipt.tildaAccepted && receipt.type === 'cart');
+      updateOrderReceipt(receipt.order_number, { tildaAccepted: true, tildaPending: false, stockStatus: 'confirmed' });
+      removePendingTildaOrder(receipt.order_number);
+      if (wasUnacceptedCart && state.cart.length > 0) {
+        clearSubmittedCart();
+      }
       line.textContent = `Заказ №${receipt.order_number} · Наличие подтверждено`;
     });
   }
@@ -2032,7 +2051,8 @@ export const dispatchUnifiedOrder = async (orderPayload) => {
   if (tildaDispatched) {
     const existing = recentOrders().find(row => row.order_number === std.orderNumberStr && row.tildaAccepted);
     if (existing) return existing;
-    updateOrderReceipt(std.orderNumberStr, { ...orderSummary, tildaAccepted: true, stockStatus: 'pending', backupStatus: 'sending' });
+    updateOrderReceipt(std.orderNumberStr, { ...orderSummary, tildaAccepted: true, tildaPending: false, stockStatus: 'pending', backupStatus: 'sending' });
+    removePendingTildaOrder(std.orderNumberStr);
     if (!isQuickBuy) clearSubmittedCart();
     const recordBackup = status => {
       updateOrderReceipt(std.orderNumberStr, { backupStatus: status });

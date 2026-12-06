@@ -4620,7 +4620,9 @@
     let searchQuery = '';
     const articleCache = new Map();
     const DEFAULT_TITLE = document.title;
-    const CDN_BASE = (typeof window !== 'undefined' && window.GEEKNOOK_CDN_URL) || 'https://ggrk52.github.io/geeknook-web/';
+    const isLocalJournalHost = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    const CDN_BASE = (typeof window !== 'undefined' && window.GEEKNOOK_CDN_URL)
+      || (isLocalJournalHost ? (window.location.origin + '/') : 'https://ggrk52.github.io/geeknook-web/');
 
     function filterArticles(catSlug) {
       activeCategory = catSlug;

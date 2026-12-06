@@ -217,3 +217,412 @@ test('accepted Tilda order survives a reload while waiting for stock without sen
   expect(backupCount).toBe(1);
   expect(receiptLookups).toBe(1);
 });
+
+for (const mode of ['cart', 'quick buy']) {
+  test(`Tilda ${mode} timeout checks the original order without sending it again`, async ({ page }) => {
+    let confirmed = false;
+    let backupCount = 0;
+    const checkedOrders = [];
+    await page.clock.install();
+    await page.route('https://formsubmit.co/ajax/**', route => {
+      backupCount++;
+      return route.fulfill({ json: { success: true } });
+    });
+    await page.route(/geeknook-stock.*workers\.dev/, route => {
+      const body = route.request().postDataJSON();
+      if (body?.action !== 'commit') return route.fulfill({ json: { ok: true, items: {} } });
+      if (!body.items) checkedOrders.push(body.orderNumber);
+      return confirmed
+        ? route.fulfill({ json: { ok: true, alreadyCommitted: true, items: {} } })
+        : route.fulfill({ status: 409, json: { ok: false, pending: true } });
+    });
+    await page.addInitScript(() => {
+      window.GEEKNOOK_FORCE_TILDA = true;
+      window.tcart = { products: [] };
+    });
+    await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.geekNookTilda && window.geekNookApp);
+    await page.evaluate(() => {
+      const native = document.createElement('form');
+      native.id = 'form3929429901';
+      native.hidden = true;
+      native.innerHTML = '<input name="Name"><input name="Phone"><input name="Email"><button type="submit">Send</button>';
+      native.addEventListener('submit', event => {
+        event.preventDefault();
+        window.testTildaOrderNumbers ??= [];
+        window.testTildaOrderNumbers.push(new FormData(native).get('Номер заказа сайта'));
+      });
+      document.body.append(native);
+    });
+
+    let submit;
+    if (mode === 'cart') {
+      await page.evaluate(() => {
+        window.geekNookApp.addToCart('desk-mat-light', '80 × 40 см');
+        window.geekNookApp.openCheckout();
+      });
+      const form = page.locator('#checkoutForm');
+      await form.locator('#checkoutName').fill('Тест Тестов');
+      await form.locator('#checkoutPhone').fill('+79990000000');
+      await form.locator('#checkoutEmail').fill('test@example.com');
+      await form.locator('#checkoutAddressInput').fill('MSK2181');
+      await form.locator('#checkoutConsentCheckbox').check();
+      submit = form.locator('button[type="submit"]');
+    } else {
+      await page.evaluate(() => window.geekNookApp.openQuickBuy('focus-station-oak'));
+      await page.locator('#quickBuyName').fill('Тест Тестов');
+      await page.locator('#quickBuyPhone').fill('+79990000000');
+      await page.locator('#quickBuyConsentCheckbox').check();
+      submit = page.locator('#quickBuyModal button[type="submit"]');
+    }
+
+    await submit.click();
+    const orders = () => page.evaluate(() => window.testTildaOrderNumbers || []);
+    await expect.poll(orders).toHaveLength(1);
+    const [orderNumber] = await orders();
+    expect(orderNumber).toMatch(/^GN-/);
+    await page.clock.fastForward(12_100);
+    await expect(submit).toBeEnabled();
+    expect(checkedOrders).toEqual([orderNumber]);
+    expect(backupCount).toBe(0);
+    await expect(page.locator('#successModal')).not.toHaveClass(/active/);
+
+    await submit.click();
+    await expect.poll(() => checkedOrders).toEqual([orderNumber, orderNumber]);
+    await expect(submit).toBeEnabled();
+    expect(await orders()).toEqual([orderNumber]);
+    expect(backupCount).toBe(0);
+
+    confirmed = true;
+    await submit.click();
+    await expect(page.locator('#successModal')).toHaveClass(/active/);
+    await expect.poll(() => backupCount).toBe(1);
+    expect(await orders()).toEqual([orderNumber]);
+    expect(checkedOrders).toEqual([orderNumber, orderNumber, orderNumber]);
+  });
+}
+
+test('main catalog checkout sends promo in tildapayment and [ПРОМОКОД: ...] comment, clears stale promo on removal, and restores saved promo without PROMOS error', async ({ page }) => {
+  await page.clock.install();
+  const pageErrors = [];
+  page.on('pageerror', err => pageErrors.push(err.message));
+
+  const fallbackOrders = [];
+  await page.route('https://formsubmit.co/ajax/**', async route => {
+    fallbackOrders.push(route.request().postDataJSON());
+    await route.fulfill({ json: { success: true } });
+  });
+  await page.route(/geeknook-stock.*workers\.dev\/promo\/validate/i, route => route.fulfill({
+    json: { ok: true, code: 'GN-25-TEST', discountPct: 25, minSubtotal: 7000, label: 'GN-25-TEST (−25%)' }
+  }));
+
+  await page.addInitScript(() => {
+    window.GEEKNOOK_FORCE_TILDA = true;
+    window.tcart = { products: [] };
+    localStorage.setItem('geeknook_promo', 'gn-25-test');
+    localStorage.setItem('geeknook_promo_meta', JSON.stringify({ code: 'gn-25-test', discount: '25', minSubtotal: 7000 }));
+  });
+
+  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.geekNookApp && window.geekNookTilda);
+
+  // Inject Tilda cart form + promo box host to exercise saved promo restoration in setupTildaPromoCodeBox
+  await page.evaluate(() => {
+    window.tildaForm = {
+      tildapayment: { promo_code: 'OLD-STALE' },
+      addPaymentInfoToForm: () => {}
+    };
+
+    const t706 = document.createElement('div');
+    t706.className = 't706';
+    t706.hidden = true;
+    t706.innerHTML = `
+      <div class="t706__cartwin-bottom"></div>
+      <form name="form3929429901" class="t706__orderform">
+        <input name="Name" />
+        <input name="Email" type="email" />
+        <input name="Phone" />
+        <textarea name="Comment"></textarea>
+        <textarea name="comments"></textarea>
+        <input name="Код ПВЗ СДЭК" value="MSK2181" />
+        <input type="hidden" name="tildapayment" class="js-tilda-payment" value='{"promo_code":"OLD-STALE"}' />
+        <button type="submit">Send</button>
+      </form>
+    `;
+    const nativeForm = t706.querySelector('form');
+    nativeForm.addEventListener('submit', event => {
+      event.preventDefault();
+      window.testTildaOrders ??= [];
+      window.testTildaOrders.push(Object.fromEntries(new FormData(nativeForm)));
+      nativeForm.dispatchEvent(new Event('tildaform:aftersuccess'));
+    });
+    document.body.append(t706);
+  });
+
+  // Verify saved promo restoration normalizes code/discount and updates Tilda order comment without ReferenceError
+  await expect(page.locator('.t706-promo-applied-text')).toHaveText('✓ GN-25-TEST (-25%)', { timeout: 3000 });
+  await expect(page.locator('.t706__orderform textarea[name="comments"]')).toHaveValue('[ПРОМОКОД: GN-25-TEST (-25%)]');
+  expect(pageErrors).toEqual([]);
+
+  // 1) Main checkout with applied promo GN-25-TEST on item >= 7000 RUB (19 999 -> 14 999)
+  await page.evaluate(async () => {
+    window.geekNookApp.addToCart('focus-station-walnut', '85 см', false);
+    await window.geekNookApp.applyPromoCode('GN-25-TEST');
+    window.geekNookApp.openCheckout();
+  });
+
+  const checkout = page.locator('#checkoutForm');
+  await checkout.locator('input[name="name"]').fill('Иван Петров');
+  await checkout.locator('#checkoutPhone').fill('+79991112233');
+  await checkout.locator('#checkoutEmail').fill('promo-test@example.com');
+  await checkout.locator('#checkoutAddressInput').fill('[MSK2181] Москва');
+  await checkout.locator('#checkoutConsentCheckbox').check();
+  await checkout.getByRole('button', { name: 'Подтвердить заказ' }).click();
+
+  await expect(page.locator('#successModal')).toHaveClass(/active/);
+
+  const firstState = await page.evaluate(() => ({
+    order: window.testTildaOrders[0],
+    formPromo: window.tildaForm.tildapayment.promo_code
+  }));
+  const firstPayment = JSON.parse(firstState.order.tildapayment);
+  expect(firstPayment.amount).toBe(14999);
+  expect(firstPayment.promo_code).toBe('GN-25-TEST');
+  expect(firstState.formPromo).toBe('GN-25-TEST');
+  expect(firstState.order.Comment).toContain('[MSK2181] Москва');
+  expect(firstState.order.Comment).toContain('[ПРОМОКОД: GN-25-TEST (-25%)]');
+  expect(firstState.order.Comment).not.toContain('Промокод: GN-25-TEST');
+  expect(fallbackOrders[0]['Сумма платежа']).toBe('14999 RUB');
+
+  // Let the checkout's duplicate-submit debounce expire before starting a new order.
+  await page.clock.runFor(400);
+  await page.evaluate(() => {
+    window.geekNookApp.closeModal('successModal');
+    window.geekNookApp.addToCart('desk-mat-light', '80 × 40 см', false);
+    window.geekNookApp.removePromoCode();
+    window.geekNookApp.openCheckout();
+  });
+
+  await checkout.locator('input[name="name"]').fill('Иван Петров');
+  await checkout.locator('#checkoutPhone').fill('+79991112233');
+  await checkout.locator('#checkoutEmail').fill('promo-test@example.com');
+  await checkout.locator('#checkoutAddressInput').fill('[MSK2181] Москва');
+  await checkout.locator('#checkoutConsentCheckbox').check();
+  await checkout.getByRole('button', { name: 'Подтвердить заказ' }).click();
+
+  await expect(page.locator('#successModal')).toHaveClass(/active/);
+
+  const secondState = await page.evaluate(() => ({
+    order: window.testTildaOrders[1],
+    hasFormPromo: Object.hasOwn(window.tildaForm.tildapayment, 'promo_code')
+  }));
+  const secondPayment = JSON.parse(secondState.order.tildapayment);
+  expect(secondPayment.amount).toBe(1499);
+  expect(Object.hasOwn(secondPayment, 'promo_code')).toBe(false);
+  expect(secondState.hasFormPromo).toBe(false);
+  expect(secondState.order.Comment).toContain('[MSK2181] Москва');
+  expect(secondState.order.Comment).not.toContain('[ПРОМОКОД:');
+  expect(secondState.order.Comment).not.toContain('GN-25-TEST');
+  expect(fallbackOrders[1]['Сумма платежа']).toBe('1499 RUB');
+  expect(pageErrors).toEqual([]);
+});
+
+for (const mode of ['cart', 'quick buy']) {
+  test(`Tilda ${mode} timeout survives page reload with minimal non-PII storage and confirms once without duplicate order`, async ({ page }) => {
+    let confirmed = false;
+    let backupCount = 0;
+    const tildaSubmissions = [];
+    const checkedOrders = [];
+
+    await page.clock.install();
+    await page.route('https://formsubmit.co/ajax/**', route => {
+      backupCount++;
+      return route.fulfill({ json: { success: true } });
+    });
+    await page.route(/geeknook-stock.*workers\.dev/, route => {
+      const body = route.request().postDataJSON();
+      if (body?.action !== 'commit') return route.fulfill({ json: { ok: true, items: {} } });
+      if (!body.items) checkedOrders.push(body.orderNumber);
+      return confirmed
+        ? route.fulfill({ json: { ok: true, alreadyCommitted: true, items: {} } })
+        : route.fulfill({ status: 409, json: { ok: false, pending: true } });
+    });
+    await page.exposeFunction('recordTildaSubmit', orderNumber => {
+      tildaSubmissions.push(orderNumber);
+    });
+    await page.addInitScript(() => {
+      window.GEEKNOOK_FORCE_TILDA = true;
+      window.tcart = { products: [] };
+    });
+
+    const mountTildaForm = () => page.evaluate(() => {
+      const native = document.createElement('form');
+      native.id = 'form3929429901';
+      native.hidden = true;
+      native.innerHTML = '<input name="Name"><input name="Phone"><input name="Email"><button type="submit">Send</button>';
+      native.addEventListener('submit', event => {
+        event.preventDefault();
+        window.recordTildaSubmit(new FormData(native).get('Номер заказа сайта'));
+      });
+      document.body.append(native);
+    });
+
+    await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.geekNookTilda && window.geekNookApp);
+    await mountTildaForm();
+
+    const fillAndClick = async () => {
+      if (mode === 'cart') {
+        const form = page.locator('#checkoutForm');
+        await form.locator('#checkoutName').fill('Иван Сидоров');
+        await form.locator('#checkoutPhone').fill('+79991234567');
+        await form.locator('#checkoutEmail').fill('ivan-sidorov@example.com');
+        await form.locator('#checkoutAddressInput').fill('MSK2181');
+        await form.locator('#checkoutConsentCheckbox').check();
+        const btn = form.locator('button[type="submit"]');
+        await btn.click();
+        return form;
+      }
+      const modal = page.locator('#quickBuyModal');
+      await modal.locator('#quickBuyName').fill('Иван Сидоров');
+      await modal.locator('#quickBuyPhone').fill('+79991234567');
+      await modal.locator('#quickBuyConsentCheckbox').check();
+      await modal.locator('button[type="submit"]').click();
+      return modal.locator('form');
+    };
+
+    if (mode === 'cart') {
+      await page.evaluate(() => {
+        window.geekNookApp.addToCart('desk-mat-light', '80 × 40 см', false);
+        window.geekNookApp.openCheckout();
+      });
+    } else {
+      await page.evaluate(() => window.geekNookApp.openQuickBuy('focus-station-oak'));
+    }
+
+    const activeForm = await fillAndClick();
+    await expect.poll(() => tildaSubmissions.length).toBe(1);
+    const [orderNumber] = tildaSubmissions;
+
+    // Timeout before confirmation
+    await page.clock.fastForward(12_100);
+    await expect(activeForm.locator('.tilda-pending-status')).toContainText(orderNumber);
+    expect(backupCount).toBe(0);
+
+    // Ensure browser storage contains NO PII or PII-derived fingerprint
+    const rawStorageDump = await page.evaluate(() =>
+      (localStorage.getItem('geeknook_pending_tilda_v1') || '') + ' ' +
+      (localStorage.getItem('geeknook_orders_history') || '')
+    );
+    expect(rawStorageDump).toContain(orderNumber);
+    for (const forbidden of ['Иван', 'Сидоров', '9991234567', 'ivan-sidorov', 'MSK2181']) {
+      expect(rawStorageDump).not.toContain(forbidden);
+    }
+
+    // Reload page before confirmation arrives
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.geekNookTilda && window.geekNookApp);
+    await mountTildaForm();
+
+    // Cart drawer displays pending receipt status with orderNumber without triggering FormSubmit
+    await page.evaluate(() => window.geekNookApp.openCartDrawer());
+    await expect(page.locator('#cartOrderReceipts')).toContainText(`${orderNumber} · Ожидает подтверждения`);
+    await page.evaluate(() => window.geekNookApp.closeCartDrawer());
+
+    // Retrying checkout after reload while still unconfirmed reuses same orderNumber & does NOT submit a 2nd Tilda order
+    if (mode === 'cart') {
+      await page.evaluate(() => window.geekNookApp.openCheckout());
+    } else {
+      await page.evaluate(() => window.geekNookApp.openQuickBuy('focus-station-oak'));
+    }
+    const reloadedForm = mode === 'cart' ? page.locator('#checkoutForm') : page.locator('#quickBuyModal form');
+    await expect(reloadedForm.locator('.tilda-pending-status')).toContainText(orderNumber);
+    await fillAndClick();
+    await expect.poll(() => checkedOrders.length).toBeGreaterThanOrEqual(2);
+    expect(tildaSubmissions).toEqual([orderNumber]);
+    expect(backupCount).toBe(0);
+
+    // Late confirmation arrives for the same orderNumber -> completes cleanly & clears pending record
+    confirmed = true;
+    await fillAndClick();
+    await expect(page.locator('#successModal')).toHaveClass(/active/);
+    await expect(page.locator('#successOrderDetails')).toContainText(orderNumber);
+    await expect.poll(() => backupCount).toBe(1);
+    expect(tildaSubmissions).toEqual([orderNumber]);
+    expect(await page.evaluate(() => localStorage.getItem('geeknook_pending_tilda_v1'))).toBeNull();
+  });
+}
+
+test('Tilda quick buy succeeds cleanly even when FormSubmit fails after acceptance, and standalone checkout + B2B work independently', async ({ page, browser }) => {
+  await page.route('https://formsubmit.co/ajax/**', route => route.fulfill({ status: 503, json: { success: false } }));
+  await page.addInitScript(() => {
+    window.GEEKNOOK_FORCE_TILDA = true;
+    window.tcart = { products: [] };
+  });
+  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.geekNookTilda && window.geekNookApp);
+  await page.evaluate(() => {
+    const native = document.createElement('form');
+    native.id = 'form3929429901';
+    native.hidden = true;
+    native.innerHTML = '<input name="Name"><input name="Phone"><input name="Email"><button type="submit">Send</button>';
+    native.addEventListener('submit', event => {
+      event.preventDefault();
+      native.dispatchEvent(new Event('tildaform:aftersuccess'));
+    });
+    document.body.append(native);
+    window.geekNookApp.openQuickBuy('focus-station-oak');
+  });
+  await page.locator('#quickBuyName').fill('Анна Соколова');
+  await page.locator('#quickBuyPhone').fill('+79995554433');
+  await page.locator('#quickBuyConsentCheckbox').check();
+  await page.locator('#quickBuyModal button[type="submit"]').click();
+  await expect(page.locator('#successModal')).toHaveClass(/active/);
+  await expect(page.locator('#successModal h2')).toHaveText('Заказ успешно оформлен!');
+
+  // Standalone checkout and B2B without Tilda
+  const standalone = await browser.newPage();
+  try {
+    await setupPageRoutes(standalone);
+    const standaloneOrders = [];
+    await standalone.route('https://formsubmit.co/ajax/**', async route => {
+      standaloneOrders.push(route.request().postDataJSON());
+      await route.fulfill({ json: { success: true } });
+    });
+    await standalone.goto('/index.html', { waitUntil: 'domcontentloaded' });
+    await standalone.waitForFunction(() => window.geekNookApp);
+    await standalone.evaluate(() => {
+      window.geekNookApp.addToCart('desk-mat-light', '80 × 40 см', false);
+      window.geekNookApp.openCheckout();
+    });
+    const form = standalone.locator('#checkoutForm');
+    await form.locator('#checkoutName').fill('Анна Соколова');
+    await form.locator('#checkoutPhone').fill('+79995554433');
+    await form.locator('#checkoutEmail').fill('anna@example.com');
+    await form.locator('#checkoutAddressInput').fill('MSK2181');
+    await form.locator('#checkoutConsentCheckbox').check();
+    await form.locator('button[type="submit"]').click();
+    await expect(standalone.locator('#successModal')).toHaveClass(/active/);
+    expect(standaloneOrders).toHaveLength(1);
+    expect(standaloneOrders[0].Email).toBe('anna@example.com');
+
+    // Standalone B2B happy path
+    const b2bLeads = [];
+    await standalone.route('**/api/b2b-lead.php', async route => {
+      b2bLeads.push(route.request().postDataJSON());
+      await route.fulfill({ json: { success: true, lead_id: 'LEAD-TEST' } });
+    });
+    await standalone.goto('/b2b.html', { waitUntil: 'domcontentloaded' });
+    await standalone.waitForFunction(() => window.geekNookApp);
+    await standalone.locator('#b2bLandingCompany').fill('ООО Тест Студия');
+    await standalone.locator('#b2bLandingEmail').fill('corp@example.com');
+    await standalone.locator('#b2bLandingContact').fill('Мария');
+    await standalone.locator('#b2bLandingPhone').fill('+79995554433');
+    await standalone.locator('#b2bLandingLeadForm').evaluate(f => f.requestSubmit());
+    await expect(standalone.getByText('успешно принята', { exact: false })).toBeVisible();
+    expect(b2bLeads).toHaveLength(1);
+    expect(b2bLeads[0].company).toBe('ООО Тест Студия');
+  } finally {
+    await standalone.close();
+  }
+});

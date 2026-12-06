@@ -1,5 +1,6 @@
 // GeekNook module: interactive.js
 import { escapeHTML, formatPrice, modalManager, safeStorage, showToast, soundEngine, state, themeManager, toggleSound, trackGoal } from './core.js';
+import { holidaySnowManager, toggleHolidaySnow } from './holiday-snow.js';
 import { applyCheckoutPromo, applyPromoCode, applyQuickBuyPromo, clearCart, closeCartDrawer, openCartDrawer, removePromoCode } from './cart-checkout.js';
 import { addBundleToCart, closeModal, openConfigurator, openLegalModal, openQuickView, openQuiz, selectConfigLength } from './catalog-modals.js';
 import { setConfigViewMode } from './three-studio.js';
@@ -38,6 +39,15 @@ export const getCommandItems = () => {
       badge: 'Звук (S)',
       icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>',
       action: () => { closeCommandPalette(); toggleSound(); }
+    },
+    {
+      id: 'action-snow-toggle',
+      category: 'Настройки',
+      title: 'Новогодний снег и зимнее оформление',
+      sub: `Сейчас: ${holidaySnowManager.enabled ? 'Включено' : 'Выключено'}`,
+      badge: 'Зима',
+      icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><path d="m20 16-4-4 4-4"></path><path d="m4 8 4 4-4 4"></path><path d="m16 4-4 4-4-4"></path><path d="m8 20 4-4 4 4"></path></svg>',
+      action: () => { closeCommandPalette(); toggleHolidaySnow(); }
     },
     {
       id: 'action-open-promo',

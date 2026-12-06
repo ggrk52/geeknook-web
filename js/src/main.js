@@ -5,6 +5,7 @@ import { addBundleToCart, addFromQuickView, addQuizBundleToCart, closeModal, ini
 import { focusStation3DStudio, initHeroVideo, initProduction3DStudio, production3DStudio, set3dLighting, set3dMonitorPreset, setConfigViewMode, setProduction3dFinish, setProduction3dLength, setProduction3dLighting, setProduction3dMonitorPreset, switchShelfTo116FromWarning, toggle3dExplode, toggleProduction3dAddon, toggleProduction3dAutoRotate, toggleProduction3dExplode, update3dModulePosition } from './three-studio.js';
 import { applyErgonomicsRecommendation, b2bCalcState, cableState, calculateB2bPricing, calculateFeaPhysics, copyB2bKpLink, downloadCadAsset, generateB2bKp, handleB2bSubmit, initAnatomyScroll, initCableSimulator, initFeaLab, initMagneticButtons, initNumberCounters, initScrollAssembly, initTickerObserver, jumpToAnatomyStep, openCadModal, openErgonomicsCalculator, printB2bKp, renderB2bCalculatorUI, renderFeaCanvas, runFeaShockTest, scrollToProductionBlock, selectB2bTier, selectErgoMonitor, setB2bWorkplaces, setB2bWorkplacesPreset, setCableMode, setFeaPreset, shakeCables, stepAnatomySlide, switchCadModalTab, switchLabTab, switchProductionTab, toggleB2bAddon, toggleCableDevice, toggleHotspot, toggleSupportWidget, updateB2bWorkplaces, updateCableMetrics, updateErgonomicsCalc, updateFeaWeight } from './engineering-labs.js';
 import { acceptCookies, applyMatcherToConfigurator, applySnakePromo, closeCommandPalette, executeCommand, initCommandPalette, initCookieConsent, initPhoneMasks, initPromoListeners, initSetupMatcher, initSnakeChallenge, openCommandPalette, openSetupMatcher, scrollToSnakeGame, selectMatcherDeskDepth, selectMatcherDeskWidth, selectMatcherMonitor } from './interactive.js';
+import { holidaySnowManager, initHolidaySnow, toggleHolidaySnow } from './holiday-snow.js';
 
 // --- INITIALIZE APPLICATION ---
 const init = () => {
@@ -104,6 +105,7 @@ const init = () => {
   );
 
   themeManager.init();
+  initHolidaySnow();
   initHeroVideo();
   // The particle canvas is hidden; do not run its animation loop.
   initCommandPalette();
@@ -388,6 +390,9 @@ Object.assign(app, {
   refreshCatalogStockUI,
   acceptCookies,
   initCookieConsent,
+  holidaySnowManager,
+  initHolidaySnow,
+  toggleHolidaySnow,
   state
 });
 window.geekNookApp = app;

@@ -331,12 +331,12 @@ export class StockLedgerDO {
     return { ...toAdminView(this.state), unresolvedOrders: [...rows.values()].slice(0, 50), moreUnresolved: rows.size > 50 };
   }
 
-  checkRateLimit(ip) {
+  checkRateLimit(ip, limit = RATE_MAX_COMMITS_PER_IP) {
     const cleanIp = String(ip || '0.0.0.0').slice(0, 64);
     const nowSec = Math.floor(Date.now() / 1000);
     const all = this.state.rateLimits || {};
     const recent = (Array.isArray(all[cleanIp]) ? all[cleanIp] : []).filter(t => (nowSec - t) < RATE_WINDOW_SEC);
-    if (recent.length >= RATE_MAX_COMMITS_PER_IP) {
+    if (recent.length >= limit) {
       all[cleanIp] = recent;
       this.state.rateLimits = all;
       return false;
@@ -438,6 +438,10 @@ export class StockLedgerDO {
     );
 
     if (action === 'promo_validate') {
+      const clientIp = request.headers.get('CF-Connecting-IP') || '127.0.0.1';
+      if (!this.checkRateLimit('promo:' + clientIp, 20)) {
+        return jsonResponse({ ok: false, error: 'Слишком много проверок промокода. Подождите минуту.' }, 429, origin, this.env);
+      }
       const cleanCode = normalizePromoCode(body.code || '');
       if (!cleanCode) {
         return jsonResponse({ ok: false, error: 'Введите корректный промокод' }, 400, origin, this.env);
@@ -476,7 +480,6 @@ export class StockLedgerDO {
       if (shortages.length > 0) {
         const first = shortages[0];
         return jsonResponse({
-          ok: false,
           outOfStock: true,
           shortages,
           error: first.available === 0
@@ -539,7 +542,6 @@ export class StockLedgerDO {
       if (shortages.length > 0) {
         const first = shortages[0];
         return jsonResponse({
-          ok: false,
           outOfStock: true,
           shortages,
           error: first.available === 0
@@ -886,9 +888,10 @@ async function verifyTildaWebhook(request, env, secret) {
       await recordReview('catalog');
       return new Response('Order could not be matched to stock', { status: 422 });
     }
-    const rawComment = String(payload.Comment || payload.comment || payload.comments || '');
+    const rawComment = String(payload.Comment || payload.Comments || payload.comment || payload.comments || '');
     const commentMatch = rawComment.match(/\[ПРОМОКОД:\s*([A-Z0-9А-ЯЁ_-]{3,32})/iu);
-    const promoCode = normalizePromoCode(payload.promo_code || payload.promocode || payment?.promo_code || commentMatch?.[1] || '');
+    const promoCode = normalizePromoCode(payload.promo_code || payload.promocode || payment?.promo_code
+      || payload['payment[promo_code]'] || payload['tildapayment[promo_code]'] || commentMatch?.[1] || '');
     const rawAmount = payment?.amount ?? payload['payment[amount]'] ?? payload['tildapayment[amount]'] ?? payload.amount ?? payload.Amount ?? '';
     const parsedAmount = Number(String(rawAmount).replace(',', '.').replace(/[^\d.]/g, ''));
     const reportedAmount = Number.isFinite(parsedAmount) && parsedAmount > 0 ? Math.round(parsedAmount) : 0;

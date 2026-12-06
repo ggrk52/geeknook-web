@@ -351,5 +351,34 @@ if (isMain) {
   assert.equal(review.length, 1);
   assert.equal(review[0].reason, 'missing_amount');
 
+  await admin('promo_create', { code: 'GN-FORM-25', discountPct: 25, maxUses: 1 });
+  const formOrderNumber = 'GN-FORM-ORDER';
+  const flatForm = new URLSearchParams({
+    'Номер_заказа_сайта': formOrderNumber,
+    'payment[amount]': '14999',
+    'payment[promo_code]': 'GN-FORM-25',
+    'payment[products][0][sku]': '1000830016',
+    'payment[products][0][quantity]': '1'
+  });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const response = await webhook.fetch(new Request(host + '/webhooks/tilda/' + secret, { method: 'POST', body: flatForm }));
+    assert.equal(response.status, 200);
+  }
+  const afterFormOrder = await getAdmin();
+  assert.equal(afterFormOrder.promos.find(promo => promo.code === 'GN-FORM-25').uses, 1);
+  assert.equal(afterFormOrder.items['202404205'].stock, 4);
+  assert.equal(afterFormOrder.unresolvedOrders.some(entry => entry.orderNumber === formOrderNumber), false);
+
+  // Promo validation rate limiting blocks brute-force checks (429 after 20 reqs/60s from same IP)
+  let promo429 = false;
+  for (let i = 0; i < 25; i++) {
+    const r = await send('/promo/validate', { code: `PROBE-${i}` }, { 'CF-Connecting-IP': '198.51.100.77' });
+    if (r.status === 429) { promo429 = true; break; }
+  }
+  assert.equal(promo429, true);
+  // Different IP remains unaffected
+  const otherIpPromo = await send('/promo/validate', { code: 'GN-FORM-25' }, { 'CF-Connecting-IP': '198.51.100.88' });
+  assert.equal(otherIpPromo.status, 410);
+
   console.log('PROMO_CODE_WORKER_TESTS_PASSED');
 }

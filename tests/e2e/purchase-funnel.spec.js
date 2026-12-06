@@ -250,3 +250,26 @@ test('152-FZ Metrika consent gates tracker until accept, avoids mobile sticky ba
   await expect(freshPage.locator('#legalModalBody')).toContainText('СДЭК');
   await freshPage.close();
 });
+
+test('QuickView announces variant switch via aria-live and focus management holds cleanly at 320px', async ({ page }) => {
+  await setupPageRoutes(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+
+  const openDetails = page.locator('#focus-station-walnut .btn-card-details');
+  await openDetails.focus();
+  await page.keyboard.press('Enter');
+  const modal = page.locator('#quickViewModal');
+  await expect(modal).toHaveClass(/active/);
+
+  const chip116 = modal.locator('.option-chip[data-val="116 см"]');
+  await chip116.click();
+  await expect(modal.locator('#qvVariantStatus')).toHaveAttribute('aria-live', 'polite');
+  await expect(modal.locator('#qvVariantStatus')).toContainText('Выбрано: 116 см');
+  await expect(modal.locator('#qvVariantStatus')).toContainText('24 999');
+
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+  await expect(openDetails).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});

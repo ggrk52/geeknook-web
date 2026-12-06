@@ -15550,3 +15550,302 @@ body:has(.modal-backdrop.active) .cookie-consent-banner {
     padding: 12px;
   }
 }
+
+/* ==========================================================================
+   HOLIDAY EDITION: Antigravity Snowfall, Header Garland & Warm Winter Hero
+   ========================================================================== */
+.gn-holiday-canvas {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 150;
+}
+
+html.gn-holiday-active .gn-holiday-canvas {
+  display: block;
+}
+
+.snow-toggle-btn {
+  position: relative;
+}
+
+.snow-toggle-btn.is-active::after {
+  content: '';
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #8ec1ff;
+  pointer-events: none;
+}
+
+.site-header.scrolled .snow-toggle-btn.is-active::after,
+.storefront-b2b-header .snow-toggle-btn.is-active::after,
+.mobile-icon-btn.snow-toggle-btn.is-active::after {
+  background: var(--primary);
+}
+
+.snow-toggle-btn:not(.is-active) svg {
+  opacity: 0.56;
+}
+
+.gn-brand-holiday-pin {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: #eab364;
+  margin-left: 2px;
+  opacity: 0.92;
+  transform: translateY(-2px);
+  pointer-events: none;
+}
+
+html.gn-holiday-active .gn-brand-holiday-pin {
+  display: inline-flex;
+}
+
+.site-header.scrolled .gn-brand-holiday-pin,
+.storefront-b2b-header .gn-brand-holiday-pin {
+  color: #c2852c;
+}
+
+[data-theme="dark"] .site-header.scrolled .gn-brand-holiday-pin,
+[data-theme="dark"] .storefront-b2b-header .gn-brand-holiday-pin {
+  color: #eab364;
+}
+
+.gn-holiday-garland {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 34px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+html.gn-holiday-active .gn-holiday-garland {
+  display: block;
+}
+
+.gn-garland-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 34px;
+  display: block;
+}
+
+.gn-garland-wire {
+  stroke: rgba(255, 255, 255, 0.34);
+  stroke-width: 1.65;
+}
+
+.gn-garland-stem {
+  stroke: rgba(255, 255, 255, 0.38);
+  stroke-width: 1.3;
+}
+
+.gn-garland-socket {
+  fill: #2c313a;
+}
+
+.gn-garland-specular {
+  fill: rgba(255, 255, 255, 0.72);
+}
+
+.site-header.scrolled .gn-garland-wire,
+.storefront-b2b-header .gn-garland-wire {
+  stroke: rgba(44, 44, 44, 0.28);
+}
+
+.site-header.scrolled .gn-garland-stem,
+.storefront-b2b-header .gn-garland-stem {
+  stroke: rgba(44, 44, 44, 0.32);
+}
+
+[data-theme="dark"] .site-header.scrolled .gn-garland-wire,
+[data-theme="dark"] .storefront-b2b-header .gn-garland-wire {
+  stroke: rgba(226, 238, 255, 0.28);
+}
+
+[data-theme="dark"] .site-header.scrolled .gn-garland-stem,
+[data-theme="dark"] .storefront-b2b-header .gn-garland-stem {
+  stroke: rgba(226, 238, 255, 0.32);
+}
+
+.gn-garland-node {
+  animation: gn-garland-breathe 4.4s ease-in-out infinite;
+  animation-delay: var(--gn-delay, 0s);
+}
+
+.gn-garland-node .gn-garland-halo {
+  opacity: 0.24;
+}
+
+.gn-garland-node.bulb-amber .gn-garland-bulb,
+.gn-garland-node.bulb-amber .gn-garland-halo {
+  fill: #f6bf64;
+}
+
+.gn-garland-node.bulb-pine .gn-garland-bulb,
+.gn-garland-node.bulb-pine .gn-garland-halo {
+  fill: #56b889;
+}
+
+.gn-garland-node.bulb-ice .gn-garland-bulb,
+.gn-garland-node.bulb-ice .gn-garland-halo {
+  fill: #7ec0ff;
+}
+
+.gn-garland-node.bulb-ruby .gn-garland-bulb,
+.gn-garland-node.bulb-ruby .gn-garland-halo {
+  fill: #e07a68;
+}
+
+@keyframes gn-garland-breathe {
+  0%, 100% {
+    opacity: 0.56;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Warm winter tungsten + frost atmosphere in Hero */
+html.gn-holiday-active .hero-section.storefront-hero,
+html.gn-holiday-active .b2b-landing-hero,
+html.gn-holiday-active[data-theme="light"] .b2b-landing-hero {
+  padding-top: 122px;
+}
+
+@media (max-width: 820px) {
+  html.gn-holiday-active .hero-section.storefront-hero,
+  html.gn-holiday-active .b2b-landing-hero,
+  html.gn-holiday-active[data-theme="light"] .b2b-landing-hero {
+    padding-top: 118px;
+  }
+}
+
+@media (max-width: 768px) {
+  html.gn-holiday-active .hero-section.storefront-hero,
+  html.gn-holiday-active .b2b-landing-hero,
+  html.gn-holiday-active[data-theme="light"] .b2b-landing-hero {
+    padding-top: 102px;
+  }
+}
+
+html.gn-holiday-active .hero-section.storefront-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 72% at 16% 84%, rgba(232, 168, 86, 0.11) 0%, transparent 72%),
+    radial-gradient(50% 60% at 88% 12%, rgba(125, 184, 255, 0.08) 0%, transparent 70%);
+}
+
+html.gn-holiday-active .storefront-series::after {
+  content: '· Зимняя серия';
+  font-weight: 500;
+  color: rgba(242, 185, 104, 0.92);
+  letter-spacing: 0.01em;
+}
+
+html.gn-holiday-active .b2b-landing-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(54% 68% at 12% 82%, rgba(232, 168, 86, 0.08) 0%, transparent 70%),
+    radial-gradient(48% 58% at 90% 14%, rgba(125, 184, 255, 0.07) 0%, transparent 70%);
+}
+
+/* Crystalline Frost ("Иней") across cards & interactive mockups */
+html.gn-holiday-active :is(.product-item-card, .bundle-card, .journal-card-item, .b2b-form-card, .configurator-callout-box, .snake-console-card, .fea-lab-card, .cable-physics-card) {
+  border-top-color: rgba(140, 192, 248, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 10px 18px -14px rgba(132, 188, 250, 0.42),
+    var(--shadow-card);
+}
+
+html.gn-holiday-active[data-theme="dark"] :is(.product-item-card, .bundle-card, .journal-card-item, .b2b-form-card, .configurator-callout-box, .snake-console-card, .fea-lab-card, .cable-physics-card) {
+  border-top-color: rgba(182, 220, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 245, 255, 0.28),
+    inset 0 12px 22px -14px rgba(146, 202, 255, 0.28),
+    var(--shadow-card);
+}
+
+html.gn-holiday-active :is(.product-img-box, .bundle-card-img-wrap, .journal-img-wrap)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  border-radius: inherit;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88' fill='none'%3E%3Cg stroke='%2374b0f4' stroke-linecap='round'%3E%3Cpath d='M1 1L46 1M1 1L1 46M1 1L36 36' stroke-opacity='0.44' stroke-width='0.95'/%3E%3Cpath d='M12 1L18 9M1 12L9 18M24 1L31 7M1 24L7 31M14 14L24 11M14 14L11 24M23 23L35 19M23 23L19 35M28 10L34 10M10 28L10 34' stroke-opacity='0.34' stroke-width='0.8'/%3E%3C/g%3E%3Ccircle cx='39' cy='8' r='1.1' fill='%238ec2ff' fill-opacity='0.65'/%3E%3Ccircle cx='8' cy='39' r='1.1' fill='%238ec2ff' fill-opacity='0.65'/%3E%3Ccircle cx='28' cy='28' r='0.9' fill='%23ffffff' fill-opacity='0.75'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88' fill='none'%3E%3Cg stroke='%2374b0f4' stroke-linecap='round'%3E%3Cpath d='M87 1L42 1M87 1L87 46M87 1L52 36' stroke-opacity='0.44' stroke-width='0.95'/%3E%3Cpath d='M76 1L70 9M87 12L79 18M64 1L57 7M87 24L81 31M74 14L64 11M74 14L77 24M65 23L53 19M65 23L69 35M60 10L54 10M78 28L78 34' stroke-opacity='0.34' stroke-width='0.8'/%3E%3C/g%3E%3Ccircle cx='49' cy='8' r='1.1' fill='%238ec2ff' fill-opacity='0.65'/%3E%3Ccircle cx='80' cy='39' r='1.1' fill='%238ec2ff' fill-opacity='0.65'/%3E%3Ccircle cx='60' cy='28' r='0.9' fill='%23ffffff' fill-opacity='0.75'/%3E%3C/svg%3E"),
+    radial-gradient(125px 72px at 0% 0%, rgba(168, 212, 254, 0.34), transparent 76%),
+    radial-gradient(125px 72px at 100% 0%, rgba(168, 212, 254, 0.34), transparent 76%),
+    linear-gradient(180deg, rgba(226, 241, 255, 0.44) 0%, rgba(226, 241, 255, 0) 22%);
+  background-repeat: no-repeat;
+  background-position: 0 0, 100% 0, 0 0, 100% 0, 0 0;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.88), inset 0 0 0 1px rgba(146, 198, 250, 0.24);
+}
+
+html.gn-holiday-active :is(.storefront-hero-photo, .storefront-office-photo, .snake-canvas-wrap, .config-3d-viewport, .prod-3d-viewport, .fea-canvas-wrapper, .cable-canvas-box, .assembly-stage-box)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  border-radius: inherit;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='104' viewBox='0 0 104 104' fill='none'%3E%3Cg stroke='%23e6f3ff' stroke-linecap='round'%3E%3Cpath d='M1 1L54 1M1 1L1 54M1 1L42 42' stroke-opacity='0.52' stroke-width='0.95'/%3E%3Cpath d='M14 1L22 10M1 14L10 22M28 1L36 9M1 28L9 36M16 16L28 12M16 16L12 28M27 27L40 22M27 27L22 40M34 11L42 11M11 34L11 42M42 3L48 9M3 42L9 48' stroke-opacity='0.38' stroke-width='0.8'/%3E%3C/g%3E%3Ccircle cx='46' cy='10' r='1.2' fill='%23ffffff' fill-opacity='0.78'/%3E%3Ccircle cx='10' cy='46' r='1.2' fill='%23ffffff' fill-opacity='0.78'/%3E%3Ccircle cx='33' cy='33' r='1' fill='%23ffffff' fill-opacity='0.82'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='104' viewBox='0 0 104 104' fill='none'%3E%3Cg stroke='%23e6f3ff' stroke-linecap='round'%3E%3Cpath d='M103 1L50 1M103 1L103 54M103 1L62 42' stroke-opacity='0.52' stroke-width='0.95'/%3E%3Cpath d='M90 1L82 10M103 14L94 22M76 1L68 9M103 28L95 36M88 16L76 12M88 16L92 28M77 27L64 22M77 27L82 40M70 11L62 11M93 34L93 42M62 3L56 9M101 42L95 48' stroke-opacity='0.38' stroke-width='0.8'/%3E%3C/g%3E%3Ccircle cx='58' cy='10' r='1.2' fill='%23ffffff' fill-opacity='0.78'/%3E%3Ccircle cx='94' cy='46' r='1.2' fill='%23ffffff' fill-opacity='0.78'/%3E%3Ccircle cx='71' cy='33' r='1' fill='%23ffffff' fill-opacity='0.82'/%3E%3C/svg%3E"),
+    radial-gradient(160px 92px at 0% 0%, rgba(204, 232, 255, 0.28), transparent 74%),
+    radial-gradient(160px 92px at 100% 0%, rgba(204, 232, 255, 0.28), transparent 74%),
+    linear-gradient(180deg, rgba(214, 236, 255, 0.17) 0%, rgba(214, 236, 255, 0) 21%, rgba(186, 222, 255, 0) 86%, rgba(196, 228, 255, 0.1) 100%);
+  background-repeat: no-repeat;
+  background-position: 0 0, 100% 0, 0 0, 100% 0, 0 0;
+  box-shadow: inset 0 1.5px 0 rgba(235, 246, 255, 0.56), inset 0 0 0 1px rgba(176, 218, 255, 0.28);
+}
+
+html.gn-holiday-active .assembly-stage-box {
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+@media (max-width: 540px) {
+  .site-header .nav-actions .snow-toggle-btn {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gn-holiday-canvas {
+    display: none !important;
+  }
+  .gn-garland-node {
+    animation: none !important;
+    opacity: 0.78;
+  }
+}
+
+html.gn-holiday-lite .gn-garland-node {
+  animation: none !important;
+  opacity: 0.82;
+}
