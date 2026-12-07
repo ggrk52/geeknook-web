@@ -99,17 +99,18 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 7px 14px;
+      min-height: 44px;
+      padding: 8px 14px;
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
-      border-radius: 999px;
+      border-radius: 8px;
       color: var(--text);
       text-decoration: none;
       font-size: 0.82rem;
       font-weight: 600;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      transition: all 0.2s ease;
+      transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
     }
     .btn-back:hover {
       border-color: var(--accent);
@@ -153,9 +154,9 @@
       gap: 8px;
     }
     .hud-icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
       color: var(--text);
@@ -315,10 +316,10 @@
       gap: 6px;
     }
     .btn-light-preset {
-      padding: 4px 9px;
+      padding: 6px 10px;
       background: transparent;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 6px;
+      border-radius: 8px;
       color: var(--text-muted);
       font-size: 0.7rem;
       cursor: pointer;
@@ -473,13 +474,13 @@
 
   <!-- Interaction Hint -->
   <div class="interaction-hint" id="interactionHint">
-    <span>💡 Вращайте модель мышью / пальцем • Колесо — зум</span>
+    <span>Вращайте модель мышью или пальцем, колесо — зум</span>
   </div>
 
   <!-- 3D Node Specs Hotspot Card -->
   <div class="hotspot-card" id="hotspotCard">
     <button class="btn-close-hotspot" onclick="closeHotspot()">×</button>
-    <div class="hotspot-tag" id="hotspotTag">NODE 01 // МАССИВ ДЕРЕВА</div>
+    <div class="hotspot-tag" id="hotspotTag">Узел 01 · Массив дерева</div>
     <div class="hotspot-title" id="hotspotTitle">Массив американского ореха 22 мм</div>
     <div class="hotspot-desc" id="hotspotDesc">Цельный массив благородного ореха с 11-слойным сатиновым эко-маслом Osmo. Скошенная фаска 45° по контуру.</div>
     <div class="hotspot-specs" id="hotspotSpecs">

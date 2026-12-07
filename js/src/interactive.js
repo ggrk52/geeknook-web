@@ -1,7 +1,7 @@
 // GeekNook module: interactive.js
-import { escapeHTML, formatPrice, modalManager, safeStorage, showToast, soundEngine, state, themeManager, toggleSound, trackGoal } from './core.js';
+import { escapeHTML, formatPrice, modalManager, safeStorage, showToast, state, themeManager, trackGoal } from './core.js';
 import { holidaySnowManager, toggleHolidaySnow } from './holiday-snow.js';
-import { applyCheckoutPromo, applyPromoCode, applyQuickBuyPromo, clearCart, closeCartDrawer, openCartDrawer, removePromoCode } from './cart-checkout.js';
+import { applyCheckoutPromo, applyPromoCode, clearCart, closeCartDrawer, openCartDrawer, removePromoCode } from './cart-checkout.js';
 import { addBundleToCart, closeModal, openConfigurator, openLegalModal, openQuickView, openQuiz, selectConfigLength } from './catalog-modals.js';
 import { setConfigViewMode } from './three-studio.js';
 import { openCadModal, openErgonomicsCalculator, switchLabTab, switchProductionTab } from './engineering-labs.js';
@@ -30,15 +30,6 @@ export const getCommandItems = () => {
       badge: 'Системная',
       icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>',
       action: () => { closeCommandPalette(); themeManager.resetToSystem(true); }
-    },
-    {
-      id: 'action-sound-toggle',
-      category: 'Настройки',
-      title: 'Тактильный звук (Micro-Haptics)',
-      sub: `Сейчас: ${soundEngine.enabled ? 'Включен' : 'Выключен'} (горячая клавиша: S)`,
-      badge: 'Звук (S)',
-      icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>',
-      action: () => { closeCommandPalette(); toggleSound(); }
     },
     {
       id: 'action-snow-toggle',
@@ -146,7 +137,7 @@ export const getCommandItems = () => {
       title: 'FEA Лаборатория сопромата & Краш-тест',
       sub: 'Интерактивная тепловая карта деформации и тест прочности 5–85 кг',
       badge: 'Сопромат',
-      icon: '⚙️',
+      icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>',
       action: () => {
         closeCommandPalette();
         const feaEl = document.getElementById('feaStressCanvas');
@@ -198,7 +189,7 @@ export const getCommandItems = () => {
       title: '3D-Конструктор Focus Station',
       sub: 'Собрать индивидуальный сетап подставки',
       badge: 'Инструмент',
-      icon: '⚙️',
+      icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>',
       action: () => { closeCommandPalette(); openConfigurator(); }
     },
     {
@@ -214,7 +205,7 @@ export const getCommandItems = () => {
       id: 'action-quiz',
       category: 'Инструменты',
       title: 'Квиз подбора сетапа',
-      sub: 'Ответьте на 3 вопроса для идеальной станции',
+      sub: 'Ответьте на 3 вопроса для подбора станции',
       badge: 'Квиз',
       icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>',
       action: () => { closeCommandPalette(); openQuiz(); }
@@ -471,7 +462,6 @@ export const selectMatcherDeskWidth = (widthCm) => {
 };
 
 export const selectMatcherDeskDepth = (depthCm) => {
-  soundEngine.play('click');
   matcherState.deskDepth = parseInt(depthCm, 10) || 70;
   document.querySelectorAll('#deskDepthChips .matcher-chip').forEach(btn => {
     btn.classList.toggle('active', parseInt(btn.dataset.depth, 10) === matcherState.deskDepth);
@@ -599,11 +589,11 @@ export const renderMatcherVisualizer = () => {
 
   let depthTip = '';
   if (deskDepthCm === 60) {
-    depthTip = ' 💡 Стол 60 см: Focus Station экономит +40% площади стола благодаря 90 мм нише под клавиатуру.';
+    depthTip = ' Стол 60 см: Focus Station освобождает пространство на столе благодаря 90 мм нише под клавиатуру.';
   } else if (deskDepthCm === 70) {
-    depthTip = ' 💡 Стол 70 см: идеальная глубина, свободно помещается коврик Desk Mat 80×40 см.';
+    depthTip = ' Стол 70 см: оптимальная глубина, свободно помещается коврик Desk Mat 80×40 см.';
   } else {
-    depthTip = ` 💡 Стол ${deskDepthCm} см: профессиональный простор, комфортная дистанция до монитора (65–75 см до глаз).`;
+    depthTip = ` Стол ${deskDepthCm} см: комфортная дистанция до монитора (65–75 см до глаз).`;
   }
 
   specsRow.innerHTML = `
@@ -668,7 +658,6 @@ export const initPhoneMasks = () => {
   };
 
   attachMask(document.getElementById('checkoutPhone'));
-  attachMask(document.getElementById('quickBuyPhone'));
 
   // Attach error clear listeners
   const nameInp = document.getElementById('checkoutName');
@@ -731,17 +720,6 @@ export const initPromoListeners = () => {
       if (e.key === 'Enter') {
         e.preventDefault();
         applyCheckoutPromo();
-      }
-    });
-  }
-
-  const qInp = document.getElementById('quickBuyPromo');
-  if (qInp && !qInp.dataset.listenerAttached) {
-    qInp.dataset.listenerAttached = 'true';
-    qInp.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        applyQuickBuyPromo();
       }
     });
   }
@@ -912,7 +890,6 @@ export const initSnakeChallenge = () => {
     hideOverlay();
     if (startBtn) startBtn.textContent = 'Сбросить';
     window.geekNookAnalytics?.reachGoal?.('GAME_START', { game: 'snake' });
-    try { soundEngine?.play?.('click'); } catch (_) {}
     draw();
     canvas.focus({ preventScroll: true });
     stopLoop();
@@ -930,7 +907,6 @@ export const initSnakeChallenge = () => {
       wonBefore = true;
       safeStorage.setItem('geeknook_snake_won', '1');
       window.geekNookAnalytics?.reachGoal?.('GAME_WIN', { game: 'snake', score });
-      try { soundEngine?.play?.('success'); } catch (_) {}
       syncRewardUI();
       showOverlay('Промокод SNAKE5 открыт', 'Скидка 5% разблокирована. Нажмите кнопку слева или под экраном.', 'Сыграть ещё');
     } else {
@@ -962,7 +938,6 @@ export const initSnakeChallenge = () => {
         if (bestEl) bestEl.textContent = String(bestScore);
         safeStorage.setItem('geeknook_snake_best', String(bestScore));
       }
-      try { soundEngine?.play?.('snap'); } catch (_) {}
       if (score >= TARGET_SCORE) {
         draw();
         finishGame(true);

@@ -193,8 +193,9 @@
       --card-hover-border: rgba(43, 112, 240, 0.4);
       --text: #f0f0f3;
       --text-muted: #94a3b8;
-      --primary: #2b70f0;
-      --primary-hover: #1b5ed6;
+      --primary: #1d64e0;
+      --primary-hover: #1752ba;
+      --accent-ink: #60a5fa;
       --primary-glow: rgba(43, 112, 240, 0.28);
       --primary-surface: rgba(43, 112, 240, 0.1);
       --stat-blue: #38bdf8;
@@ -535,7 +536,7 @@
       gap: 8px;
       background: rgba(255, 255, 255, 0.03);
       padding: 4px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid var(--card-border);
       margin-bottom: 18px;
     }
@@ -547,7 +548,7 @@
       color: var(--text-muted);
       font-size: 0.85rem;
       font-weight: 600;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
       min-height: 44px;
       transition: all 0.2s;
@@ -668,7 +669,7 @@
       border-color: rgba(43, 112, 240, 0.4);
       background: rgba(43, 112, 240, 0.04);
     }
-    .compare-card h4 {
+    .compare-card h3 {
       font-family: var(--font-display);
       font-size: 1.15rem;
       color: #fff;
@@ -723,7 +724,7 @@
       color: #38bdf8;
       margin-bottom: 16px;
     }
-    .anatomy-item h4 {
+    .anatomy-item h3 {
       font-family: var(--font-display);
       font-size: 1.1rem;
       color: #fff;
@@ -850,10 +851,10 @@
       text-align: center;
       margin-bottom: 60px;
     }
-    .bottom-cta h3 {
+    .bottom-cta h2 {
       font-family: var(--font-display);
       font-size: clamp(1.4rem, 2.5vw, 2rem);
-      font-weight: 800;
+      font-weight: 700;
       color: #fff;
       margin-bottom: 12px;
     }
@@ -909,7 +910,7 @@
       gap: 30px;
       margin-bottom: 30px;
     }
-    .footer-col h5 {
+    .footer-col h3 {
       color: #fff;
       font-family: var(--font-display);
       font-size: 0.98rem;
@@ -1018,7 +1019,7 @@
         <p>Focus Station поднимает монитор на 9 см и освобождает место под ним. Выберите дуб или орех и длину 85 или 116 см.</p>
         <a href="#productGrid">Выбрать подставку <span aria-hidden="true">&nbsp;↓</span></a>
       </div>
-      <img src="images/focus-station-workspace.webp" width="1040" height="1040" fetchpriority="high" alt="Ореховая подставка Focus Station на рабочем столе" />
+      <img src="images/products/202404202-02.webp" width="1040" height="1040" fetchpriority="high" alt="Подставка Focus Station 116 см из американского ореха" />
     </section>
 
     <!-- Catalog Bar & Filter -->
@@ -1158,7 +1159,6 @@
 
     <!-- Sizing Comparator Guide -->
     <section class="compare-section">
-      <span class="section-kicker">ГИД ПО ВЫБОРУ РАЗМЕРА</span>
       <h2 class="section-title">Какой размер выбрать: 85 см или 116 см?</h2>
       <p class="section-desc">
         Ширина подставки определяет не только совместимость с монитором, но и эргономику всего стола: пространство под клавиатуру, размещение аудиомониторов и ноутбука.
@@ -1166,10 +1166,10 @@
 
       <div class="compare-grid">
         <div class="compare-card">
-          <h4>
+          <h3>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
             Focus Station 85 см (Компакт)
-          </h4>
+          </h3>
           <ul class="compare-list">
             <li><strong>Для столов:</strong> от 100 см шириной и от 60 см глубиной</li>
             <li><strong>Для экранов:</strong> 1 монитор диагональю от 24" до 34"</li>
@@ -1180,10 +1180,10 @@
         </div>
 
         <div class="compare-card highlight">
-          <h4>
+          <h3>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><rect x="1" y="4" width="22" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg>
             Focus Station 116 см (Простор)
-          </h4>
+          </h3>
           <ul class="compare-list">
             <li><strong>Для столов:</strong> от 130 см шириной и от 70 см глубиной</li>
             <li><strong>Для экранов:</strong> 2 монитора по 24–27" или изогнутый 34–49" Ultrawide</li>
@@ -1197,7 +1197,6 @@
 
     <!-- Engineering & Materials -->
     <section class="anatomy-section">
-      <span class="section-kicker">ИНЖЕНЕРИЯ И МАТЕРИАЛЫ</span>
       <h2 class="section-title">Почему массив и авиационный алюминий превосходят ЛДСП</h2>
       <p class="section-desc">
         В отличие от типовых полок из прессованных опилок или пустотелого пластика, Focus Station спроектирована как монолитная архитектурная конструкция.
@@ -1208,7 +1207,7 @@
           <div class="anatomy-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
           </div>
-          <h4>Массив твёрдых пород 22 мм</h4>
+          <h3>Массив твёрдых пород 22 мм</h3>
           <p>Цельный кавказский дуб и американский орех радиального распила. Не прогибается со временем под тяжестью монитора в отличие от ДСП.</p>
         </div>
 
@@ -1216,7 +1215,7 @@
           <div class="anatomy-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
           </div>
-          <h4>Анатомический подъём на 9 см</h4>
+          <h3>Анатомический подъём на 9 см</h3>
           <p>Рассчитан по стандарту ISO-9241. Выводит верхнюю треть дисплея ровно на уровень глаз, снимая статическое напряжение с трапециевидных мышц шеи.</p>
         </div>
 
@@ -1224,7 +1223,7 @@
           <div class="anatomy-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           </div>
-          <h4>Опоры из сплава Д16Т</h4>
+          <h3>Опоры из сплава Д16Т</h3>
           <p>Фрезерованный авиационный алюминий с глубоким матовым анодированием 25 мкм. Не собирает отпечатки пальцев, устойчив к царапинам и держит 50+ кг.</p>
         </div>
 
@@ -1232,7 +1231,7 @@
           <div class="anatomy-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
           </div>
-          <h4>Португальская пробка 4 мм</h4>
+          <h3>Португальская пробка 4 мм</h3>
           <p>Основание опор демпфировано натуральной пробкой высокой плотности: поглощает клавиатурные микровибрации и защищает лак стола от потёртостей.</p>
         </div>
       </div>
@@ -1240,7 +1239,6 @@
 
     <!-- Semantic Interlinking Block to Journal Guides -->
     <section class="knowledge-section">
-      <span class="section-kicker">БАЗА ЗНАНИЙ И ГАЙДЫ</span>
       <h2 class="section-title">Руководства по выбору подставки и эргономике сетапа</h2>
       <p class="section-desc">
         Экспертные материалы Журнала GeekNook, которые помогут рассчитать геометрию стола перед покупкой.
@@ -1291,7 +1289,6 @@
 
     <!-- FAQ Accordion -->
     <section class="faq-section">
-      <span class="section-kicker">ЧАСТЫЕ ВОПРОСЫ</span>
       <h2 class="section-title">Ответы на вопросы о подставках Focus Station</h2>
 
       <div class="faq-list">
@@ -1339,7 +1336,7 @@
 
     <!-- Bottom Conversion CTA -->
     <section class="bottom-cta">
-      <h3>Соберите идеальный рабочий сетап с GeekNook</h3>
+      <h2>Подберите Focus Station под ваш рабочий стол</h2>
       <p>Оформите заказ на Focus Station с бесплатной доставкой СДЭК или напишите нашему инженеру в Telegram — мы поможем подобрать модель и ответим на любые вопросы по эргономике.</p>
       <div class="cta-btns">
         <a href="#productGrid" class="btn-cta-primary">Выбрать модель и размер</a>
@@ -1361,10 +1358,10 @@
             <span style="font-weight:900;letter-spacing:0.05em;color:#fff;font-size:1.15rem;font-family:var(--font-display);">GEEK NOOK</span>
           </div>
           <p>Инженерия и эстетика рабочего пространства. Премиальные настольные подставки, органайзеры и коврики из массива дуба и ореха.</p>
-          <p style="margin-top:12px;font-size:0.8rem;color:#64748b;">Производство и разработка: г. Москва</p>
+          <p style="margin-top:12px;font-size:0.8rem;color:#94a3b8;">Производство и разработка: г. Москва</p>
         </div>
         <div class="footer-col">
-          <h5>Каталог и навигация</h5>
+          <h3>Каталог и навигация</h3>
           <a href="https://geeknook.ru/#boards">Все подставки Focus Station</a>
           <a href="https://geeknook.ru/podstavki-pod-monitor">Подставки под монитор</a>
           <a href="https://geeknook.ru/kovriki-dlya-stola">Коврики для стола Desk Mat</a>
@@ -1374,7 +1371,7 @@
           <a href="https://geeknook.ru/b2b">Корпоративные заказы B2B</a>
         </div>
         <div class="footer-col">
-          <h5>Контакты и сервис</h5>
+          <h3>Контакты и сервис</h3>
           <p>Телефон: <a href="tel:+70000000000" style="color:#fff;font-weight:600;display:inline;">+7 (000) 000-00-00</a></p>
           <p>Email: <a href="mailto:info@geeknook.ru" style="color:#fff;display:inline;">info@geeknook.ru</a></p>
           <p>Telegram: <a href="https://t.me/geeknook" target="_blank" rel="noopener" style="color:#38bdf8;display:inline;">@geeknook</a></p>

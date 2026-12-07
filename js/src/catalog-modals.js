@@ -1,5 +1,5 @@
 // GeekNook module: catalog-modals.js
-import { escapeHTML, formatPrice, modalManager, saveCart, showToast, soundEngine, state, toAssetUrl, trackGoal, triggerBadgeBounce } from './core.js';
+import { escapeHTML, formatPrice, modalManager, saveCart, showToast, state, toAssetUrl, trackGoal, triggerBadgeBounce } from './core.js';
 import { LOW_STOCK_DISPLAY_LIMIT, addToCart, checkStock, discountedUnitPrice, formatStockBadgeInfo, formatVariantAvailabilityText, getProductTotalStock, openCartDrawer } from './cart-checkout.js';
 import { focusStation3DStudio } from './three-studio.js';
 
@@ -114,9 +114,6 @@ export const renderProductCard = (p, idx = 0) => {
         <a href="#${p.id}" class="btn-card-details" onclick="window.geekNookApp.openQuickView('${p.id}'); return false;">
           <span>Подробнее</span>
         </a>
-        <button type="button" class="btn-card-one-click" ${unavailable ? 'disabled' : ''} onclick="window.geekNookApp.openQuickBuy('${p.id}'); event.stopPropagation();" title="Быстрый заказ в 1 клик" aria-label="Быстрый заказ «${escapeHTML(p.title)}» в 1 клик">
-          <span>${unavailable ? 'Нет в наличии' : 'В 1 клик'}</span>
-        </button>
         <button class="btn-card-quick-add" ${unavailable ? 'disabled' : ''} onclick="window.geekNookApp.quickAddWithFeedback(this, '${p.id}'); event.stopPropagation();" title="Добавить в корзину" aria-label="Добавить «${escapeHTML(p.title)}» в корзину">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
         </button>
@@ -292,9 +289,8 @@ export const renderAdvantages = () => {
   if (!wrap) return;
   wrap.innerHTML = GEEKNOOK_DATA.advantages.map((adv, idx) => `
     <div class="advantage-col reveal-card" style="--stagger-delay: ${idx * 0.06}s;">
-      <span class="advantage-idx">${String(idx + 1).padStart(2, '0')} // СТАНДАРТ</span>
-      <div class="advantage-icon-circle">${ADVANTAGE_ICONS[adv.icon] || ""}</div>
-      <h4 class="advantage-title">${adv.title}</h4>
+      <span class="advantage-idx">${String(idx + 1).padStart(2, '0')}</span>
+      <h3 class="advantage-title">${adv.title}</h3>
       <p class="advantage-descr">${adv.descr}</p>
     </div>
   `).join('');
@@ -318,7 +314,7 @@ export const renderClientSetups = () => {
     <div class="setup-review-card reveal-card" style="--stagger-delay: ${idx * 0.08}s;">
       <div class="setup-review-img-wrap" onclick="window.geekNookApp.openLightbox('${toAssetUrl(s.src)}', '${s.title} • ${s.author}')">
         <img src="${toAssetUrl(s.src)}" alt="${s.title}" loading="lazy" decoding="async" />
-        <div class="setup-review-badge">SETUP // 0${idx + 1} • ${s.tag}</div>
+        <div class="setup-review-badge">Сетап 0${idx + 1} · ${s.tag}</div>
       </div>
       <div class="setup-review-body">
         <div class="review-stars-row">
@@ -373,7 +369,7 @@ export const renderJournal = () => {
   wrap.innerHTML = GEEKNOOK_DATA.articles.map((art, idx) => `
     <div class="journal-card-item reveal-card" style="--stagger-delay: ${idx * 0.1}s;" onclick="window.geekNookApp.openArticle('${art.id}')">
       <div class="journal-img-wrap">
-        <span class="journal-badge">СТАТЬЯ // ${art.readTime}</span>
+        <span class="journal-badge">Статья · ${art.readTime}</span>
         <img src="${toAssetUrl(art.image)}" alt="${art.title}" loading="lazy" decoding="async" />
       </div>
       <div class="journal-card-body">
@@ -564,12 +560,11 @@ export const openQuickView = (productId) => {
 
         <div class="qv-purchase-actions">
           <button class="btn-checkout" onclick="window.geekNookApp.addFromQuickView('${product.id}')">Добавить в корзину</button>
-          <button class="btn-secondary" onclick="window.geekNookApp.openQuickBuy('${product.id}')">Купить в 1 клик</button>
         </div>
 
         ${product.category === 'boards' ? `<div class="qv-fit-guide"><p>Держатели T-Track и коврик выбираются отдельно.</p></div>` : ''}
 
-        <p class="qv-order-terms">Бесплатно в ПВЗ СДЭК. Осмотрите товар до оплаты. <a href="/legal#warranty" onclick="window.geekNookApp.openLegalModal('warranty'); return false;">Гарантия и возврат</a></p>
+        <p class="qv-order-terms">Бесплатно в ПВЗ СДЭК. Осмотрите товар до оплаты. <a href="/legal#warranty" onclick="window.geekNookApp.openLegalModal('warranty'); return false;">Гарантия 6 месяцев</a></p>
         <details class="qv-spec-details" open><summary>Габариты и характеристики</summary><table class="specs-table">
           <tbody>
             ${specsHtml}
@@ -840,8 +835,6 @@ export const renderConfiguratorUI = () => {
 export const selectConfigFinish = (id) => {
   if (state.config.finishId === id) return;
   state.config.finishId = id;
-  soundEngine.play('click');
-
   const previewImg = document.getElementById('modalConfigPreviewImg');
   if (previewImg) {
     previewImg.classList.add('crossfade-out');
@@ -860,7 +853,6 @@ export const selectConfigFinish = (id) => {
 
 export const selectConfigLength = (id) => {
   state.config.lengthId = id;
-  soundEngine.play('click');
   renderConfiguratorUI();
   triggerPricePulse();
 };
@@ -872,7 +864,6 @@ export const toggleConfigAddon = (id) => {
   } else {
     state.config.selectedAddonIds.push(id);
   }
-  soundEngine.play('click');
   renderConfiguratorUI();
   triggerPricePulse();
 };
@@ -882,7 +873,6 @@ export const toggleConfigEngraving = (enabled) => {
   if (enabled) {
     trackGoal('CONFIG_ENGRAVE', { material: state.config.engravingMaterial });
   }
-  soundEngine.play('toggle');
   renderConfiguratorUI();
   triggerPricePulse();
   if (focusStation3DStudio?.isInitialized) {
@@ -908,7 +898,6 @@ export const updateConfigEngravingText = (text) => {
 
 export const selectEngravingFont = (fontId) => {
   state.config.engravingFont = fontId;
-  soundEngine.play('click');
   renderConfiguratorUI();
   if (focusStation3DStudio?.isInitialized) {
     focusStation3DStudio.updateModel();
@@ -917,7 +906,6 @@ export const selectEngravingFont = (fontId) => {
 
 export const selectEngravingMaterial = (matId) => {
   state.config.engravingMaterial = matId;
-  soundEngine.play('click');
   renderConfiguratorUI();
   if (focusStation3DStudio?.isInitialized) {
     focusStation3DStudio.updateModel();
@@ -925,7 +913,6 @@ export const selectEngravingMaterial = (matId) => {
 };
 
 export const setEngravingPreset = (text) => {
-  soundEngine.play('click');
   const input = document.getElementById('configEngravingInput');
   if (input) input.value = text;
   updateConfigEngravingText(text);
@@ -1421,9 +1408,6 @@ export const addBundleToCart = (bundleId) => {
     showToast('Комплект не найден', 'error');
     return;
   }
-
-  soundEngine.play('cart');
-
   if (!checkStock([{ id: bundle.id }])) return;
   const cartKey = `bundle_${bundle.id}`;
   const existing = state.cart.find(i => i.cartKey === cartKey);
@@ -1474,7 +1458,6 @@ export const initBeforeAfterSlider = () => {
   const startDrag = (e) => {
     isDragging = true;
     setPositionFromEvent(e);
-    soundEngine.play('click');
   };
 
   const stopDrag = () => {

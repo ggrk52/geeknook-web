@@ -27,13 +27,15 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
+      --radius-button: 22px;
       --bg-main: #0b0d11;
       --bg-card: #12151c;
       --bg-card-hover: #171b24;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --accent-primary: #2b70f0;
-      --accent-primary-hover: #1b5ed6;
+      --accent-primary: #60a5fa;
+      --accent-primary-btn: #1d64e0;
+      --accent-primary-hover: #93c5fd;
       --accent-primary-glow: rgba(43, 112, 240, 0.28);
       --accent-primary-surface: rgba(43, 112, 240, 0.1);
       --accent-primary-border: rgba(43, 112, 240, 0.25);
@@ -119,7 +121,7 @@
       align-items: center;
       gap: 8px;
       padding: 8px 16px;
-      border-radius: 8px;
+      border-radius: var(--radius-button);
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border-subtle);
       color: var(--text-main);
@@ -147,12 +149,10 @@
     .legal-hero h1 {
       font-family: var(--font-display);
       font-size: 2.2rem;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -0.02em;
       margin-bottom: 12px;
-      background: linear-gradient(135deg, #ffffff 35%, #60a5fa 75%, #2b70f0 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #ffffff;
     }
     .legal-hero p {
       color: var(--text-muted);
@@ -171,7 +171,7 @@
       display: inline-flex;
       align-items: center;
       padding: 10px 20px;
-      border-radius: 8px;
+      border-radius: var(--radius-button);
       font-family: var(--font-body);
       font-size: 0.92rem;
       font-weight: 600;
@@ -181,6 +181,7 @@
       transition: all 0.2s ease;
     }
     .legal-btn-primary {
+      border-radius: var(--radius-button);
       background: var(--accent-primary);
       color: #ffffff;
       border: none;
@@ -193,6 +194,7 @@
       color: #ffffff;
     }
     .legal-btn-secondary {
+      border-radius: var(--radius-button);
       background: rgba(255, 255, 255, 0.04);
       color: #f8fafc;
       border: 1px solid var(--border-subtle);
@@ -227,7 +229,7 @@
       font-family: var(--font-body);
       font-size: 0.92rem;
       font-weight: 600;
-      border-radius: 8px;
+      border-radius: var(--radius-button);
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.2s ease;
@@ -241,8 +243,8 @@
     }
     .tab-btn.active {
       color: #ffffff;
-      background: var(--accent-primary);
-      box-shadow: 0 4px 14px var(--accent-primary-glow);
+      background: var(--accent-primary-btn);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
       font-weight: 700;
     }
     .tab-panel {
@@ -411,6 +413,7 @@
         font-size: 1.05rem;
       }
       .back-btn {
+        border-radius: var(--radius-button);
         padding: 6px 12px;
         font-size: 0.85rem;
       }

@@ -377,7 +377,6 @@ export const state = {
   promoDiscountPercent: initialPromoMeta ? initialPromoMeta.discount : 0,
   activePromoCode: initialPromo || '',
   activePromoData: initialPromoMeta,
-  quickBuyPromoData: null,
   config: {
     finishId: 'black',
     lengthId: '85',
@@ -387,8 +386,6 @@ export const state = {
     engravingFont: 'mono',
     engravingMaterial: 'brass'
   },
-  quickBuyProduct: null,
-  quickBuyProductOption: 'Стандарт',
   activeLegalTab: 'delivery',
   selectedPvz: null,
   cdekDelivery: {
@@ -482,131 +479,6 @@ export const dismissToasts = () => {
   if (container) container.innerHTML = '';
 };
 
-// --- SOUND ENGINE (Micro-Haptics Web Audio API) ---
-export const SOUND_STORAGE_KEY = 'geeknook_sound_enabled';
-
-export class SoundEngine {
-  constructor() {
-    this.ctx = null;
-    this.enabled = safeStorage.getItem(SOUND_STORAGE_KEY) !== 'false';
-  }
-
-  initContext() {
-    if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      this.ctx = new AudioCtx();
-    }
-    if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
-    }
-  }
-
-  play(type = 'click') {
-    if (!this.enabled) return;
-    try {
-      this.initContext();
-      if (!this.ctx) return;
-
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-
-      if (type === 'click') {
-        // Subtle mechanical tactile tick
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(750, now);
-        osc.frequency.exponentialRampToValueAtTime(140, now + 0.035);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-        osc.start(now);
-        osc.stop(now + 0.035);
-      } else if (type === 'snap') {
-        // Crisp mechanical magnetic snap + low thud
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(1200, now);
-        osc.frequency.exponentialRampToValueAtTime(110, now + 0.05);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-        osc.start(now);
-        osc.stop(now + 0.05);
-      } else if (type === 'whoosh') {
-        // Soft atmospheric whoosh
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(240, now);
-        osc.frequency.exponentialRampToValueAtTime(540, now + 0.08);
-        gain.gain.setValueAtTime(0.07, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-        osc.start(now);
-        osc.stop(now + 0.12);
-      } else if (type === 'cart') {
-        // Melodic harmonic chime
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.setValueAtTime(659.25, now + 0.05);
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-        osc.start(now);
-        osc.stop(now + 0.16);
-      } else if (type === 'toggle') {
-        // Smooth toggle blip
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.exponentialRampToValueAtTime(880, now + 0.05);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-        osc.start(now);
-        osc.stop(now + 0.05);
-      }
-    } catch (e) {
-      // Silent fallback
-    }
-  }
-
-  toggle() {
-    this.enabled = !this.enabled;
-    safeStorage.setItem(SOUND_STORAGE_KEY, this.enabled ? 'true' : 'false');
-    this.updateButtonUI();
-    if (this.enabled) {
-      this.play('toggle');
-      showToast('Тактильный звук включен');
-    } else {
-      showToast('Звук выключен');
-    }
-    return this.enabled;
-  }
-
-  updateButtonUI() {
-    const btns = [
-      document.getElementById('soundToggleBtn'),
-      document.getElementById('mobileSoundToggleBtn')
-    ].filter(Boolean);
-
-    btns.forEach(btn => {
-      if (this.enabled) {
-        btn.classList.remove('sound-muted');
-        btn.title = 'Тактильный звук включен (S)';
-        const iconOn = btn.querySelector('.sound-icon-on');
-        const iconOff = btn.querySelector('.sound-icon-off');
-        if (iconOn) iconOn.style.display = 'block';
-        if (iconOff) iconOff.style.display = 'none';
-      } else {
-        btn.classList.add('sound-muted');
-        btn.title = 'Тактильный звук выключен (S)';
-        const iconOn = btn.querySelector('.sound-icon-on');
-        const iconOff = btn.querySelector('.sound-icon-off');
-        if (iconOn) iconOn.style.display = 'none';
-        if (iconOff) iconOff.style.display = 'block';
-      }
-    });
-  }
-}
-
-export const soundEngine = new SoundEngine();
-export const toggleSound = () => soundEngine.toggle();
-
 // --- THEME MANAGER (Dark / Light Mode) ---
 export const THEME_STORAGE_KEY = 'geeknook_theme';
 export const THEME_MANUAL_KEY = 'geeknook_theme_manual';
@@ -633,7 +505,6 @@ export const themeManager = {
   init() {
     this.currentTheme = this.getResolvedTheme();
     this.applyTheme(this.currentTheme, false, false);
-    soundEngine.updateButtonUI();
 
     if (window.matchMedia) {
       const lightMq = window.matchMedia('(prefers-color-scheme: light)');
@@ -656,7 +527,7 @@ export const themeManager = {
       }
     }
 
-    // Global keyboard shortcuts ('T' for theme, 'S' for sound when not in inputs)
+    // Global keyboard shortcut ('T' for theme when not in inputs)
     window.addEventListener('keydown', (e) => {
       const target = e.target;
       const isInput = target && (
@@ -671,10 +542,6 @@ export const themeManager = {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         e.preventDefault();
         this.toggleTheme(true);
-      } else if (e.key === 's' || e.key === 'S') {
-        if (e.ctrlKey || e.metaKey || e.altKey) return;
-        e.preventDefault();
-        soundEngine.toggle();
       }
     });
   },
@@ -701,7 +568,6 @@ export const themeManager = {
     }
 
     if (showToastNotification && typeof showToast === 'function') {
-      soundEngine.play('toggle');
       if (this.currentTheme === 'dark') {
         showToast('Тёмная тема включена');
       } else {
@@ -722,7 +588,6 @@ export const themeManager = {
     const systemTheme = this.getResolvedTheme();
     this.applyTheme(systemTheme, false, false);
     if (showToastNotification && typeof showToast === 'function') {
-      soundEngine.play('toggle');
       showToast('Тема синхронизирована с системой');
     }
     return systemTheme;

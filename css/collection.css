@@ -30,12 +30,12 @@
   align-items: center;
   min-height: 48px;
   padding: 8px 16px;
-  border-radius: 4px;
-  background: #1b5bc9;
+  border-radius: var(--radius-button);
+  background: #1d64e0;
   color: #fff;
   font-weight: 700;
 }
-.collection-intro a:hover { background: #2e7cf6; color: #0e1114; }
+.collection-intro a:hover { background: #1752ba; color: #fff; }
 .collection-intro a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 .collection-intro img {
   display: block;
@@ -58,4 +58,12 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .collection-intro a:hover { transform: none; }
+}
+
+/* Action and filter buttons on the standalone catalog pages. */
+:root { --radius-button: 22px; }
+.btn-header-cart, .filter-btn, .size-btn, .btn-buy, .btn-card-buy,
+.btn-cta-primary, .btn-cta-tg, .cable-mode-btn, .cable-device-pill,
+.btn-cable-shake, .faq-q, .faq-question {
+  border-radius: var(--radius-button);
 }

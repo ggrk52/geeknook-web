@@ -1,12 +1,11 @@
 // GeekNook module: engineering-labs.js
-import { escapeHTML, formatPrice, modalManager, showToast, soundEngine, trackGoal } from './core.js';
+import { escapeHTML, formatPrice, modalManager, showToast, trackGoal } from './core.js';
 import { copyToClipboard } from './cart-checkout.js';
 import { closeModal, openConfigurator } from './catalog-modals.js';
 import { production3DStudio } from './three-studio.js';
 
 // --- PRODUCTION SEQUENTIAL BLOCKS & SCROLLING & EXPLODED BLUEPRINT & FEA STRESS LAB ---
 export const scrollToProductionBlock = (blockId) => {
-  soundEngine.play('click');
   const mapping = {
     'photos': 'productionPhotosView',
     '3d': 'production3dStudioView',
@@ -48,7 +47,6 @@ export const toggleHotspot = (btn) => {
   document.querySelectorAll('.blueprint-hotspot.active').forEach(h => h.classList.remove('active'));
   if (!wasActive) {
     hotspot.classList.add('active');
-    soundEngine.play('click');
   }
 };
 
@@ -406,13 +404,11 @@ export const updateFeaWeight = (val) => {
 };
 
 export const setFeaPreset = (weight) => {
-  soundEngine.play('click');
   trackGoal('FEA_RUN', { weight });
   updateFeaWeight(weight);
 };
 
 export const runFeaShockTest = () => {
-  soundEngine.play('cart');
   feaState.isShockTesting = true;
   feaState.shockStartTime = performance.now();
   showToast('Дроп-тест: импульс 10 кг погашен пробковыми демпферами за 0.14 с!');
@@ -584,8 +580,6 @@ export const updateCableMetrics = () => {
 export const toggleCableDevice = (deviceId) => {
   if (!cableState.devices.hasOwnProperty(deviceId)) return;
   cableState.devices[deviceId] = !cableState.devices[deviceId];
-  soundEngine.play('click');
-
   const btnIdMap = {
     monitor: 'devToggleMonitor',
     macbook: 'devToggleMacbook',
@@ -667,7 +661,7 @@ export const initCableSimulator = () => {
       photonColor: '#38bdf8',
       width: 6.5,
       ledColor: '#38bdf8',
-      spec: '40 Gbps // 100W PD // Оплетка Kevlar // Ø6.5mm',
+      spec: '40 Gbps · 100W PD · Оплётка Kevlar · Ø6.5 мм',
       segs: 26,
       // Relative anchors
       getChaosTargets: (w, h, sX, sW, sY) => {
@@ -872,7 +866,6 @@ export const initCableSimulator = () => {
 
     cableState.draggedPoint = closest;
     cableState.draggedCable = closestCable;
-    if (closest) soundEngine.play('click');
   });
 
   window.addEventListener('mousemove', (e) => {
@@ -904,7 +897,6 @@ export const initCableSimulator = () => {
       // If pulled near shelf T-track in Stealth or X-ray, trigger magnetic SNAP
       const shelfY = height * 0.42;
       if (cableState.mode !== 'chaos' && Math.abs(cableState.draggedPoint.y - (shelfY + 18)) < 60) {
-        soundEngine.play('snap');
         // Emit spark burst
         for (let s = 0; s < 8; s++) {
           cableState.snapSparks.push({
@@ -961,7 +953,6 @@ export const initCableSimulator = () => {
     cableState.draggedPoint = closest;
     cableState.draggedCable = closestCable;
     if (closest) {
-      soundEngine.play('click');
       window.addEventListener('touchmove', onActiveTouchMove, { passive: false });
     }
   }, { passive: true });
@@ -1603,7 +1594,7 @@ export const initCableSimulator = () => {
       ctx.fillStyle = '#10b981';
       ctx.font = `bold ${Math.max(7, Math.round(8 * uiScale))}px system-ui`;
       ctx.textAlign = 'center';
-      ctx.fillText('⚡ 100%', phX, phY + phH * 0.55);
+      ctx.fillText('100%', phX, phY + phH * 0.55);
     }
 
     // 9. Magnetic Snap Spark Particles
@@ -1646,10 +1637,10 @@ export const initCableSimulator = () => {
       };
 
       if (isMobile) {
-        drawWarning(width * 0.50, height * 0.86, '⚠️ Хаос: кабели свисают со стола');
+        drawWarning(width * 0.50, height * 0.86, 'Кабели свисают со стола');
       } else {
-        drawWarning(width * 0.32, height * 0.78, '⚠️ Провод лежит на мышке');
-        drawWarning(width * 0.72, height * 0.76, '⚠️ Кабель цепляет чашку');
+        drawWarning(width * 0.32, height * 0.78, 'Провод лежит на мышке');
+        drawWarning(width * 0.72, height * 0.76, 'Кабель мешает на столе');
       }
     } else if (!isXray) {
       // Green Zen Success Badges in Stealth mode
@@ -1796,8 +1787,6 @@ export const initCableSimulator = () => {
 
 export const setCableMode = (mode) => {
   cableState.mode = mode;
-  soundEngine.play(mode === 'magnetic' ? 'snap' : (mode === 'xray' ? 'whoosh' : 'toggle'));
-
   const chaosBtn = document.getElementById('cableModeChaosBtn');
   const magneticBtn = document.getElementById('cableModeMagneticBtn');
   const xrayBtn = document.getElementById('cableModeXrayBtn');
@@ -1830,7 +1819,6 @@ export const setCableMode = (mode) => {
 };
 
 export const shakeCables = () => {
-  soundEngine.play('snap');
   cableState.cables.forEach(c => {
     c.points.forEach(p => {
       if (!p.pinned) {
@@ -1855,7 +1843,7 @@ export const shakeCables = () => {
       }
     }
   }
-  showToast('⚡ Импульс: проверка упругости оплетки и неодимовых магнитов');
+  showToast('Импульс: проверка упругости оплётки и неодимовых магнитов');
 };
 
 // --- 2.1 GEEKNOOK ENGINEERING LAB HUB TAB CONTROLLER ---
@@ -1864,8 +1852,6 @@ export let activeLabTab = 'fea'; // 'fea' | 'cables' | 'blueprint'
 export const switchLabTab = (tabId) => {
   if (!['fea', 'cables', 'blueprint'].includes(tabId)) return;
   activeLabTab = tabId;
-  soundEngine.play('click');
-
   const btnFea = document.getElementById('labTabBtnFea');
   const btnCables = document.getElementById('labTabBtnCables');
   const btnBlueprint = document.getElementById('labTabBtnBlueprint');
@@ -1937,7 +1923,6 @@ export const ergoState = {
 export const openErgonomicsCalculator = () => {
   updateErgonomicsCalc();
   modalManager.open('ergonomicsModal');
-  soundEngine.play('click');
 };
 
 export const selectErgoMonitor = (diag) => {
@@ -1950,7 +1935,6 @@ export const selectErgoMonitor = (diag) => {
     }
   });
   updateErgonomicsCalc();
-  soundEngine.play('click');
 };
 
 export const updateErgonomicsCalc = () => {
@@ -1994,7 +1978,6 @@ export const updateErgonomicsCalc = () => {
 export const applyErgonomicsRecommendation = () => {
   closeModal('ergonomicsModal');
   openConfigurator();
-  soundEngine.play('click');
   showToast('Параметры эргономики применены к конфигуратору!');
 };
 
@@ -2036,22 +2019,15 @@ export const switchCadModalTab = (tabId) => {
       calcBtn.setAttribute('aria-selected', 'true');
     }
   }
-  if (typeof soundEngine !== 'undefined' && soundEngine.play) {
-    soundEngine.play('click');
-  }
 };
 
 export const openCadModal = (defaultTab = 'calc') => {
   renderB2bCalculatorUI();
   switchCadModalTab(defaultTab);
   modalManager.open('cadLibraryModal');
-  if (typeof soundEngine !== 'undefined' && soundEngine.play) {
-    soundEngine.play('click');
-  }
 };
 
 export const downloadCadAsset = (filename) => {
-  soundEngine.play('click');
   const reqTypeSelect = document.getElementById('b2bRequestType');
   if (reqTypeSelect) reqTypeSelect.value = 'cad_library';
   const emailInput = document.getElementById('b2bEmail') || document.getElementById('b2bLandingEmail');
@@ -2199,21 +2175,18 @@ export const updateB2bWorkplaces = (val) => {
 export const setB2bWorkplacesPreset = (count) => {
   b2bCalcState.workplaces = count;
   trackGoal('B2B_CALC', { count: b2bCalcState.workplaces, tier: b2bCalcState.selectedTierId });
-  soundEngine.play('click');
   renderB2bCalculatorUI();
 };
 export const setB2bWorkplaces = setB2bWorkplacesPreset;
 
 export const selectB2bTier = (tierId) => {
   b2bCalcState.selectedTierId = tierId;
-  soundEngine.play('click');
   renderB2bCalculatorUI();
 };
 
 export const toggleB2bAddon = (key, checked) => {
   if (key === 'branding') b2bCalcState.addonBranding = Boolean(checked);
   if (key === 'matBranding') b2bCalcState.addonMatBranding = Boolean(checked);
-  soundEngine.play('toggle');
   renderB2bCalculatorUI();
 };
 
@@ -2325,7 +2298,6 @@ export const getB2bSignatureSvg = () => `
 `;
 
 export const generateB2bKp = () => {
-  soundEngine.play('cart');
   const company = document.getElementById('b2bCompany')?.value.trim() || 'ООО «Заказчик»';
   const inn = document.getElementById('b2bInn')?.value.trim() || '';
   const contact = document.getElementById('b2bContactName')?.value.trim() || 'Руководитель департамента';
@@ -2452,7 +2424,7 @@ export const generateB2bKp = () => {
         <li><strong>Электронный документооборот (ЭДО):</strong> Диадок (АО «ПФ «СКБ Контур») или СБИС (ООО «Компания «Тензор»).</li>
         <li><strong>Сроки производства и комплектации:</strong> 3–7 рабочих дней с даты зачисления денежных средств на расчетный счет.</li>
         <li><strong>Логистика:</strong> Прямая доставка логистической службой СДЭК / Деловые Линии до офиса заказчика с обязательным страхованием груза.</li>
-        <li><strong>Гарантия производителя:</strong> 12 месяцев на все несущие алюминиевые кронштейны Д16Т, массив древесины и систему T-Track. Замена любых элементов при рекламации за счет производителя.</li>
+        <li><strong>Гарантия производителя:</strong> 6 месяцев на все несущие алюминиевые кронштейны Д16Т, массив древесины и систему T-Track. Замена любых элементов при рекламации за счет производителя.</li>
       </ol>
     </div>
 
@@ -2488,12 +2460,10 @@ export const generateB2bKp = () => {
 };
 
 export const printB2bKp = () => {
-  soundEngine.play('click');
   window.print();
 };
 
 export const copyB2bKpLink = () => {
-  soundEngine.play('click');
   const pricing = calculateB2bPricing();
   const text = `Коммерческое предложение GeekNook для ${b2bCalcState.clientCompany || 'компании'}\nПакет: ${pricing.tier.name} (${pricing.places} мест)\nСумма со скидкой: ${formatPrice(pricing.grandTotal)}\nЭкономия: ${formatPrice(pricing.totalSavings)}\nКонтакты: b2b@geeknook.ru | https://geeknook.ru`;
   copyToClipboard(text);
@@ -2514,8 +2484,6 @@ export const submitB2bLeadData = async (payload) => {
 
 export const handleB2bSubmit = async (e) => {
   if (e && e.preventDefault) e.preventDefault();
-  soundEngine.play('cart');
-
   const form = e?.target || document.getElementById('b2bLeadForm');
   const submitBtn = form?.querySelector('button[type="submit"]') || document.getElementById('b2bSubmitBtn');
   const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
@@ -2597,9 +2565,6 @@ export const toggleSupportWidget = () => {
   if (ping) {
     ping.style.display = isHidden ? 'none' : 'block';
   }
-  if (soundEngine && typeof soundEngine.play === 'function') {
-    soundEngine.play('click');
-  }
 };
 
 
@@ -2613,9 +2578,6 @@ export let anatomyState = {
 export const jumpToAnatomyStep = (index) => {
   const idx = Math.max(0, Math.min(anatomyState.totalSlides - 1, index));
   anatomyState.activeIndex = idx;
-  if (typeof soundEngine !== 'undefined' && soundEngine.play) {
-    soundEngine.play('click');
-  }
   trackGoal('ANATOMY_STEP', { step: idx + 1 });
 
   const pills = document.querySelectorAll('.anatomy-step-pill');

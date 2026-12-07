@@ -1,5 +1,5 @@
 // GeekNook module: three-studio.js
-import { ensureThreeLoaded, showToast, soundEngine, state } from './core.js';
+import { ensureThreeLoaded, showToast, state } from './core.js';
 import { selectConfigLength } from './catalog-modals.js';
 
 // --- PROCEDURAL PHOTOREALISTIC PBR WOOD TEXTURES & THREE.JS 3D ENGINE ---
@@ -1179,7 +1179,7 @@ export function create3DSceneController(options) {
         badge.style.display = 'flex';
         if (len === 85) {
           badge.className = 'config-3d-compat-badge badge-warning';
-          text.textContent = '⚠️ Размах 2× 27" — 122 см (свес 18 см с боков). Рекомендуем Focus Station 116 см!';
+          text.textContent = 'Размах 2× 27" — 122 см (свес 18 см с боков). Рекомендуем Focus Station 116 см.';
           if (btn) btn.style.display = 'inline-flex';
         } else {
           badge.className = 'config-3d-compat-badge badge-success';
@@ -1190,7 +1190,7 @@ export function create3DSceneController(options) {
         badge.style.display = 'flex';
         if (len === 85) {
           badge.className = 'config-3d-compat-badge badge-warning';
-          text.textContent = '⚠️ Экран 49" (119 см) шире полки 85 см. Рекомендуем 116 см для устойчивого базирования!';
+          text.textContent = 'Экран 49" (119 см) шире полки 85 см. Рекомендуем 116 см для устойчивой установки.';
           if (btn) btn.style.display = 'inline-flex';
         } else {
           badge.className = 'config-3d-compat-badge badge-success';
@@ -1502,7 +1502,6 @@ export const initProduction3DStudio = () => {
 };
 
 export const setProduction3dFinish = (finishId) => {
-  soundEngine.play('click');
   ensureThreeLoaded(() => {
     production3DStudio.setFinish(finishId);
   });
@@ -1512,7 +1511,6 @@ export const setProduction3dFinish = (finishId) => {
 };
 
 export const setProduction3dLength = (len) => {
-  soundEngine.play('click');
   ensureThreeLoaded(() => {
     production3DStudio.setLength(len);
   });
@@ -1522,7 +1520,6 @@ export const setProduction3dLength = (len) => {
 };
 
 export const setProduction3dLighting = (mode) => {
-  soundEngine.play('click');
   ensureThreeLoaded(() => {
     production3DStudio.setLighting(mode);
   });
@@ -1532,7 +1529,6 @@ export const setProduction3dLighting = (mode) => {
 };
 
 export const toggleProduction3dExplode = () => {
-  soundEngine.play('click');
   ensureThreeLoaded(() => {
     const isExp = production3DStudio.toggleExplode();
     const btn = document.getElementById('btnProd3dExplode');
@@ -1542,7 +1538,6 @@ export const toggleProduction3dExplode = () => {
 };
 
 export const toggleProduction3dAutoRotate = () => {
-  soundEngine.play('click');
   ensureThreeLoaded(() => {
     const rotating = production3DStudio.toggleAutoRotate();
     const btn = document.getElementById('btnProd3dAutoRotate');
@@ -1552,7 +1547,6 @@ export const toggleProduction3dAutoRotate = () => {
 };
 
 export const toggleProduction3dAddon = (addonId) => {
-  soundEngine.play('click');
   ensureThreeLoaded(() => {
     if (!production3DStudio.modulesGroup) return;
     const item = production3DStudio.modulesGroup.getObjectByName(addonId);
@@ -1568,12 +1562,11 @@ export const toggleProduction3dAddon = (addonId) => {
     if (addonId === 'addon-laptop-stand-open') label = 'Кронштейн ноутбука';
     else if (addonId === 'addon-headphone-stand') label = 'Стойка наушников';
     else if (addonId === 'addon-phone-dock') label = 'Док-станция для телефона';
-    showToast(isVisible ? `✨ ${label} установлен на Т-паз 45°` : `${label} снят с подставки`);
+    showToast(isVisible ? `${label} установлен на Т-паз 45°` : `${label} снят с подставки`);
   });
 };
 
 export const setConfigViewMode = (mode) => {
-  soundEngine.play('toggle');
   const btn2d = document.getElementById('configView2dBtn');
   const btn3d = document.getElementById('configView3dBtn');
   const wrap2d = document.getElementById('config2dPreviewWrap');
@@ -1606,21 +1599,18 @@ export const set3dLighting = (mode) => ensureThreeLoaded(() => focusStation3DStu
 export const update3dModulePosition = (val) => ensureThreeLoaded(() => focusStation3DStudio.setModulePosition(val));
 
 export const set3dMonitorPreset = (preset) => {
-  soundEngine.play('click');
   ensureThreeLoaded(() => {
     focusStation3DStudio.setMonitorPreset(preset);
   });
 };
 
 export const setProduction3dMonitorPreset = (preset) => {
-  soundEngine.play('click');
   ensureThreeLoaded(() => {
     production3DStudio.setMonitorPreset(preset);
   });
 };
 
 export const switchShelfTo116FromWarning = () => {
-  soundEngine.play('snap');
   selectConfigLength('116');
   ensureThreeLoaded(() => {
     focusStation3DStudio.setLength(116);

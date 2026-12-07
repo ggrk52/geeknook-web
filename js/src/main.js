@@ -1,6 +1,6 @@
 // GeekNook module: main.js
-import { app, dismissToasts, ensureThreeLoaded, escapeHTML, getTheme, initHeaderScroll, modalManager, resetThemeToSystem, safeStorage, setTheme, showToast, soundEngine, state, themeManager, toAssetUrl, toggleSound, toggleTheme } from './core.js';
-import { addBundleMatToCart, addConfiguredBundleToCart, addToCart, applyCheckoutPromo, applyPromoCode, applyQuickBuyPromo, applySelectedPvz, checkQuickBuyStock, checkStock, clearCart, clearSelectedPvz, closeCartDrawer, closeCdekMap, closeMobileNav, dispatchQuickBuyOrder, dispatchUnifiedOrder, displayStockStatus, handleCheckoutSubmit, handleDeliveryChange, handleQuickBuySubmit, handleStickyBuyAction, initMobileStickyBuyBar, openCartDrawer, openCdekMap, openCheckout, openMobileNav, openQuickBuy, orderConfigViaTelegram, orderViaTelegram, quickAddWithFeedback, quickBuyViaTelegram, refreshCatalogStockUI, removeCartItem, removePromoCode, selectBundleMatVariant, toggleCardXRay, updateCartQuantity, updateCartUI, updateCheckoutPromoUI, updateStickyBuyBarUI } from './cart-checkout.js';
+import { app, dismissToasts, ensureThreeLoaded, escapeHTML, getTheme, initHeaderScroll, modalManager, resetThemeToSystem, safeStorage, setTheme, showToast, state, themeManager, toAssetUrl, toggleTheme } from './core.js';
+import { addBundleMatToCart, addConfiguredBundleToCart, addToCart, applyCheckoutPromo, applyPromoCode, applySelectedPvz, checkStock, clearCart, clearSelectedPvz, closeCartDrawer, closeCdekMap, closeMobileNav, dispatchUnifiedOrder, displayStockStatus, handleCheckoutSubmit, handleDeliveryChange, handleStickyBuyAction, initMobileStickyBuyBar, openCartDrawer, openCdekMap, openCheckout, openMobileNav, orderConfigViaTelegram, orderViaTelegram, quickAddWithFeedback, refreshCatalogStockUI, removeCartItem, removePromoCode, selectBundleMatVariant, toggleCardXRay, updateCartQuantity, updateCartUI, updateCheckoutPromoUI, updateStickyBuyBarUI } from './cart-checkout.js';
 import { addBundleToCart, addFromQuickView, addQuizBundleToCart, closeModal, initBeforeAfterSlider, initScrollReveals, openArticle, openConfigurator, openLegalModal, openLightbox, openModal, openQuickView, openQuiz, parseUrlConfig, prevQuizStep, renderAbout, renderAccessories, renderAdvantages, renderBoards, renderBundles, renderCatalogStructuredData, renderClientSetups, renderFAQ, renderGallery, renderJournal, renderMats, renderProduction, renderQuizStep, selectConfigFinish, selectConfigLength, selectEngravingFont, selectEngravingMaterial, selectQuizOption, setEngravingPreset, setTransformationSlider, shareConfiguredSetup, switchLegalTab, switchQvImage, toggleConfigAddon, toggleConfigEngraving, toggleFAQ, updateConfigEngravingText } from './catalog-modals.js';
 import { focusStation3DStudio, initHeroVideo, initProduction3DStudio, production3DStudio, set3dLighting, set3dMonitorPreset, setConfigViewMode, setProduction3dFinish, setProduction3dLength, setProduction3dLighting, setProduction3dMonitorPreset, switchShelfTo116FromWarning, toggle3dExplode, toggleProduction3dAddon, toggleProduction3dAutoRotate, toggleProduction3dExplode, update3dModulePosition } from './three-studio.js';
 import { applyErgonomicsRecommendation, b2bCalcState, cableState, calculateB2bPricing, calculateFeaPhysics, copyB2bKpLink, downloadCadAsset, generateB2bKp, handleB2bSubmit, initAnatomyScroll, initCableSimulator, initFeaLab, initMagneticButtons, initNumberCounters, initScrollAssembly, initTickerObserver, jumpToAnatomyStep, openCadModal, openErgonomicsCalculator, printB2bKp, renderB2bCalculatorUI, renderFeaCanvas, runFeaShockTest, scrollToProductionBlock, selectB2bTier, selectErgoMonitor, setB2bWorkplaces, setB2bWorkplacesPreset, setCableMode, setFeaPreset, shakeCables, stepAnatomySlide, switchCadModalTab, switchLabTab, switchProductionTab, toggleB2bAddon, toggleCableDevice, toggleHotspot, toggleSupportWidget, updateB2bWorkplaces, updateCableMetrics, updateErgonomicsCalc, updateFeaWeight } from './engineering-labs.js';
@@ -255,7 +255,6 @@ Object.assign(app, {
   closeMobileNav,
   applyPromoCode,
   applyCheckoutPromo,
-  applyQuickBuyPromo,
   applySnakePromo,
   scrollToSnakeGame,
   removePromoCode,
@@ -281,12 +280,8 @@ Object.assign(app, {
   closeModal,
   renderFAQ,
   toggleFAQ,
-  openQuickBuy,
-  handleQuickBuySubmit,
-  dispatchQuickBuyOrder,
   dispatchUnifiedOrder,
   displayStockStatus,
-  quickBuyViaTelegram,
   orderViaTelegram,
   orderConfigViaTelegram,
   openCdekMap,
@@ -314,8 +309,6 @@ Object.assign(app, {
   setTheme,
   resetThemeToSystem,
   getTheme,
-  toggleSound,
-  soundEngine,
   renderBundles,
   addBundleToCart,
   initBeforeAfterSlider,
@@ -386,7 +379,6 @@ Object.assign(app, {
   safeStorage,
   escapeHTML,
   checkStock,
-  checkQuickBuyStock,
   refreshCatalogStockUI,
   acceptCookies,
   initCookieConsent,

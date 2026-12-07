@@ -223,13 +223,14 @@
       --card-hover-border: rgba(43, 112, 240, 0.4);
       --text: #f0f0f3;
       --text-muted: #94a3b8;
-      --text-dim: #64748b;
-      --primary: #2b70f0;
-      --primary-hover: #1b5ed6;
-      --primary-glow: rgba(43, 112, 240, 0.28);
-      --primary-surface: rgba(43, 112, 240, 0.1);
+      --text-dim: #94a3b8;
+      --primary: #1d64e0;
+      --primary-hover: #1752ba;
+      --accent-ink: #60a5fa;
+      --primary-glow: rgba(29, 100, 224, 0.24);
+      --primary-surface: rgba(29, 100, 224, 0.1);
       --stat-blue: #38bdf8;
-      --accent-green: #10b981;
+      --accent-green: #34d399;
       --radius-sm: 8px;
       --radius-md: 14px;
       --radius-lg: 20px;
@@ -366,7 +367,7 @@
     }
 
     .nav-link.active {
-      color: var(--primary);
+      color: var(--accent-ink);
       font-weight: 600;
     }
 
@@ -597,7 +598,7 @@
       display: inline-flex;
       background: #090c12;
       padding: 4px;
-      border-radius: var(--radius-full);
+      border-radius: 10px;
       border: 1px solid var(--card-border);
       gap: 4px;
     }
@@ -607,7 +608,7 @@
         display: grid;
         grid-template-columns: 1fr;
         width: 100%;
-        border-radius: var(--radius-md);
+        border-radius: 10px;
       }
     }
 
@@ -620,7 +621,7 @@
       padding: 8px 18px;
       min-height: 44px;
       box-sizing: border-box;
-      border-radius: var(--radius-full);
+      border-radius: var(--radius-sm);
       font-size: 0.875rem;
       font-weight: 600;
       color: var(--text-muted);
@@ -665,7 +666,7 @@
       border: 1px solid var(--card-border);
       padding: 8px 16px;
       min-height: 44px;
-      border-radius: var(--radius-full);
+      border-radius: var(--radius-sm);
       font-size: 0.875rem;
       font-weight: 600;
       color: var(--text);
@@ -719,7 +720,7 @@
       min-height: 44px;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: var(--radius-full);
+      border-radius: var(--radius-sm);
       font-size: 0.825rem;
       font-weight: 600;
       color: var(--text-muted);
@@ -846,9 +847,9 @@
     }
 
     .cable-mode-callout.stealth {
-      background: rgba(16, 185, 129, 0.92);
+      background: rgba(4, 120, 87, 0.94);
       color: #ffffff;
-      border: 1px solid rgba(167, 243, 208, 0.5);
+      border: 1px solid rgba(167, 243, 208, 0.45);
     }
 
     .cable-mode-callout.xray {
@@ -993,7 +994,7 @@
       flex-shrink: 0;
       min-height: 44px;
       padding: 0 20px;
-      border-radius: var(--radius-full);
+      border-radius: var(--radius-sm);
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       color: var(--text-muted);
@@ -1098,10 +1099,10 @@
       position: absolute;
       top: 12px;
       right: 12px;
-      background: #ef4444;
+      background: #dc2626;
       color: #fff;
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 700;
       padding: 4px 8px;
       border-radius: 6px;
       z-index: 2;
@@ -1316,6 +1317,7 @@
 
     .faq-q {
       width: 100%;
+      border-radius: var(--radius-sm);
       text-align: left;
       padding: 18px 20px;
       font-family: var(--font-display);
@@ -1337,7 +1339,7 @@
       align-items: center;
       justify-content: center;
       transition: transform 0.25s ease;
-      color: var(--primary);
+      color: var(--accent-ink);
     }
 
     .faq-item.active .faq-icon {
@@ -1435,7 +1437,7 @@
 
     .article-link {
       font-size: 13px;
-      color: var(--primary);
+      color: var(--accent-ink);
       font-weight: 600;
       display: inline-flex;
       align-items: center;
@@ -1471,7 +1473,7 @@
       }
     }
 
-    .footer-col h4 {
+    .footer-col h3 {
       font-family: var(--font-display);
       color: #fff;
       font-size: 15px;
@@ -1488,10 +1490,10 @@
 
     .footer-links a {
       color: var(--text-muted);
-      transition: var(--transition);
+      transition: color 0.2s ease;
       display: inline-flex;
       align-items: center;
-      min-height: 28px;
+      min-height: 44px;
     }
 
     .footer-links a:hover {
@@ -1549,7 +1551,6 @@
       <div class="header-inner">
         <a href="https://geeknook.ru/" class="brand-logo-wrap" title="GeekNook — Главная">
           <img src="images/tild6164-6364-4661-b835-636430386562__logo_oo.png" alt="GeekNook Logo" class="brand-logo" width="112" height="32">
-          <span class="brand-tag">Cable Lab</span>
         </a>
 
         <nav class="header-nav" aria-label="Основное меню">
@@ -1562,10 +1563,6 @@
         </nav>
 
         <div class="header-actions">
-          <a href="tel:+70000000000" class="header-phone" title="Позвонить в GeekNook">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-            <span>+7 (000) 000-00-00</span>
-          </a>
           <button type="button" class="btn-header-cart" onclick="openCart();" aria-label="Открыть корзину">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
             <span>Корзина</span>
@@ -1594,15 +1591,14 @@
         <p>Соберите провода и блоки питания под столешницей. Выберите лоток для удлинителя или держатель для отдельных кабелей.</p>
         <a href="#catalogGrid">Смотреть органайзеры <span aria-hidden="true">&nbsp;↓</span></a>
       </div>
-      <img src="images/products/202404206-01.webp" width="800" height="800" fetchpriority="high" alt="Лоток для проводов и блоков питания под подставкой Geek Nook" />
+      <img src="images/products/202404206-02.webp" width="800" height="800" fetchpriority="high" alt="Подвесной лоток для удлинителя и кабелей под столом Geek Nook" />
     </section>
 
       <!-- Stealth Cable Physics Simulator -->
       <section class="cable-physics-card" id="cableSimulatorCard">
         <div class="cable-card-header">
           <div class="cable-header-text">
-            <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--stat-blue);">ИНЖЕНЕРНЫЙ СИМУЛЯТОР // КАБЕЛЬ-МЕНЕДЖМЕНТ GEEKNOOK</span>
-            <h3 class="cable-card-title">Интерактивный сетап: Как GeekNook побеждает хаос проводов</h3>
+            <h2 class="cable-card-title">Интерактивный симулятор скрытой укладки кабелей</h2>
             <p class="cable-card-subtitle">
               Взгляните на рабочий сетап с монитором, ноутбуком и гаджетами. В режиме «Хаос» провода свободно свисают со стола и путаются под руками. Активируйте <strong>GeekNook Stealth</strong> — подвесной лоток и магнитные фиксаторы укладывают все кабели и адаптеры в невидимый контур под столешницу, а в режиме «Рентген» видна внутренняя трассировка питания 220V и шины Thunderbolt 4.
             </p>
@@ -1615,7 +1611,7 @@
               </button>
               <button type="button" class="cable-mode-btn active" id="cableModeMagneticBtn" onclick="setCableMode('magnetic')">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-4a2 2 0 0 0-4 0v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4z"></path></svg>
-                <span>GeekNook Stealth (Дзен)</span>
+                <span>GeekNook Stealth</span>
               </button>
               <button type="button" class="cable-mode-btn" id="cableModeXrayBtn" onclick="setCableMode('xray')">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
@@ -1665,7 +1661,7 @@
           </div>
           <div class="cable-mode-callout stealth" id="cableModeCallout">
             <span class="callout-icon">✓</span>
-            <span class="callout-text" id="cableCalloutText">Дзен: 100% кабелей спрятаны в лоток</span>
+            <span class="callout-text" id="cableCalloutText">Все кабели скрыты в подвесном лотке</span>
           </div>
         </div>
 
@@ -1675,7 +1671,7 @@
             <div class="cable-metric-title">Визуальный шум на столе</div>
             <div class="cable-metric-value-row">
               <span class="cable-metric-val" id="cableMetricNoise">0%</span>
-              <span class="cable-metric-badge badge-good" id="cableMetricNoiseBadge">Идеальный Дзен</span>
+              <span class="cable-metric-badge badge-good" id="cableMetricNoiseBadge">Чистый стол</span>
             </div>
             <div class="cable-metric-desc" id="cableMetricNoiseDesc">Все силовые адаптеры и кабели убраны в подвесной стальной лоток под столом</div>
           </div>
@@ -1710,19 +1706,19 @@
 
         <div class="cable-legend-row">
           <div class="cable-legend-item">
-            <span class="cable-dot" style="background:#38bdf8;box-shadow:0 0 8px #38bdf8;"></span>
-            <span>Thunderbolt 4 (40 Gbps // 100W PD)</span>
+            <span class="cable-dot" style="background:#38bdf8;"></span>
+            <span>Thunderbolt 4 (40 Gbps · 100W PD)</span>
           </div>
           <div class="cable-legend-item">
-            <span class="cable-dot" style="background:#fbbf24;box-shadow:0 0 8px #fbbf24;"></span>
-            <span>DisplayPort 2.1 (5K Retina // 120Hz)</span>
+            <span class="cable-dot" style="background:#fbbf24;"></span>
+            <span>DisplayPort 2.1 (5K Retina · 120Hz)</span>
           </div>
           <div class="cable-legend-item">
-            <span class="cable-dot" style="background:#10b981;box-shadow:0 0 8px #10b981;"></span>
+            <span class="cable-dot" style="background:#10b981;"></span>
             <span>MagSafe 3 Fast Charge (140W)</span>
           </div>
           <div class="cable-legend-item">
-            <span class="cable-dot" style="background:#f97316;box-shadow:0 0 8px #f97316;"></span>
+            <span class="cable-dot" style="background:#f97316;"></span>
             <span>AC Mains Power 220V (Скрытый блок питания)</span>
           </div>
         </div>
@@ -2031,7 +2027,7 @@
             <span class="brand-tag">Made in Russia</span>
           </div>
           <p style="line-height: 1.6; margin-bottom: 16px; max-width: 320px;">
-            Инженерные сетапы для организации идеального рабочего места. Натуральный массив, сплав Д16Т и внимание к каждому миллиметру.
+            Инженерные решения для организации аккуратного рабочего места. Натуральный массив, сплав Д16Т и внимание к каждому миллиметру.
           </p>
           <div style="font-size: 12px; line-height: 1.6; color: var(--text-dim);">
             ООО «ГИК НУК» • ИНН 9723239478 • КПП 772301001<br>
@@ -2040,7 +2036,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Продукты</h4>
+          <h3>Продукты</h3>
           <ul class="footer-links">
             <li><a href="https://geeknook.ru/podstavki-pod-monitor">Подставки под монитор</a></li>
             <li><a href="https://geeknook.ru/kovriki-dlya-stola">Коврики для стола</a></li>
@@ -2050,7 +2046,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Информация</h4>
+          <h3>Информация</h3>
           <ul class="footer-links">
             <li><a href="https://geeknook.ru/journal">Журнал GeekNook</a></li>
             <li><a href="https://geeknook.ru/b2b">Корпоративным клиентам</a></li>
@@ -2060,7 +2056,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Контакты</h4>
+          <h3>Контакты</h3>
           <ul class="footer-links">
             <li><a href="tel:+70000000000">+7 (000) 000-00-00</a></li>
             <li><a href="mailto:info@geeknook.ru">info@geeknook.ru</a></li>
@@ -2305,7 +2301,7 @@
         photonColor: '#38bdf8',
         width: 6.5,
         ledColor: '#38bdf8',
-        spec: '40 Gbps // 100W PD // Оплетка Kevlar // Ø6.5mm',
+        spec: '40 Gbps · 100W PD · Оплётка Kevlar · Ø6.5 мм',
         segs: 26,
         getChaosTargets: (w, h, sX, sW, sY) => {
           const isMob = w < 640;
@@ -2997,7 +2993,7 @@
           ctx.fillStyle = '#10b981';
           ctx.font = 'bold 8px system-ui';
           ctx.textAlign = 'center';
-          ctx.fillText('⚡ 100%', phX, phY + phH * 0.55);
+          ctx.fillText('100%', phX, phY + phH * 0.55);
         }
 
         // 9. Sparks
@@ -3102,25 +3098,25 @@
         if (callout && calloutText) {
           callout.className = 'cable-mode-callout stealth';
           if (calloutIcon) calloutIcon.textContent = '✓';
-          calloutText.textContent = 'Дзен: 100% кабелей спрятаны в лоток';
+          calloutText.textContent = 'Все кабели скрыты в подвесном лотке';
         }
         showToast('GeekNook Stealth: Все кабели уложены в скрытый лоток');
       } else if (mode === 'xray') {
         if (statusText) statusText.textContent = 'Рентген лотка: разделение шин 220V и данных';
         if (callout && calloutText) {
           callout.className = 'cable-mode-callout xray';
-          if (calloutIcon) calloutIcon.textContent = '⚡';
+          if (calloutIcon) calloutIcon.textContent = '•';
           calloutText.textContent = 'Рентген: разделение шин 220V и данных';
         }
-        showToast('Инженерный Рентген: внутренняя укладка проводов в лотке');
+        showToast('Инженерный рентген: внутренняя укладка проводов в лотке');
       } else {
-        if (statusText) statusText.textContent = 'Свободное провисание (Хаос на столе)';
+        if (statusText) statusText.textContent = 'Свободное провисание (открытые провода)';
         if (callout && calloutText) {
           callout.className = 'cable-mode-callout chaos';
-          if (calloutIcon) calloutIcon.textContent = '⚠️';
-          calloutText.textContent = 'Хаос: кабели свисают со стола';
+          if (calloutIcon) calloutIcon.textContent = '!';
+          calloutText.textContent = 'Кабели провисают над столом';
         }
-        showToast('Режим без GeekNook: хаос проводов на рабочей поверхности');
+        showToast('Режим без лотка: кабели лежат на рабочей поверхности');
       }
 
       updateCableMetrics();
@@ -3165,7 +3161,7 @@
           }
         }
       }
-      showToast('⚡ Импульс: проверка упругости оплетки и неодимовых магнитов');
+      showToast('Импульс: проверка упругости оплётки и неодимовых магнитов');
     }
 
     function updateCableMetrics() {

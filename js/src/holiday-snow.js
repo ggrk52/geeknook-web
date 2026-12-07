@@ -1,6 +1,6 @@
 // GeekNook module: holiday-snow.js
 // Seasonal Antigravity-inspired crystalline snowfall + restrained architectural holiday accents.
-import { safeStorage, showToast, soundEngine } from './core.js';
+import { safeStorage, showToast } from './core.js';
 
 export const HOLIDAY_SNOW_STORAGE_KEY = 'geeknook_holiday_snow_v1';
 
@@ -174,7 +174,7 @@ export const holidaySnowManager = {
       btn.setAttribute('aria-label', 'Переключить новогодний снег');
       btn.setAttribute('onclick', 'window.geekNookApp && window.geekNookApp.toggleHolidaySnow()');
       btn.innerHTML = SNOWFLAKE_SVG;
-      const anchor = document.getElementById('soundToggleBtn') || document.getElementById('themeToggleBtn');
+      const anchor = document.getElementById('themeToggleBtn');
       if (anchor && anchor.parentNode === navActions) {
         navActions.insertBefore(btn, anchor);
       } else {
@@ -191,7 +191,7 @@ export const holidaySnowManager = {
       mBtn.setAttribute('aria-label', 'Переключить новогодний снег');
       mBtn.setAttribute('onclick', 'window.geekNookApp && window.geekNookApp.toggleHolidaySnow()');
       mBtn.innerHTML = SNOWFLAKE_SVG;
-      const mAnchor = document.getElementById('mobileSoundToggleBtn') || mobileActions.firstElementChild;
+      const mAnchor = mobileActions.firstElementChild;
       if (mAnchor) mobileActions.insertBefore(mBtn, mAnchor);
       else mobileActions.appendChild(mBtn);
     }
@@ -423,7 +423,6 @@ export const holidaySnowManager = {
       this.stopLoop();
     }
     if (withFeedback) {
-      if (soundEngine && typeof soundEngine.play === 'function') soundEngine.play('toggle');
       showToast(this.enabled ? 'Новогодний снег включён' : 'Новогодний снег выключен');
     }
     return this.enabled;

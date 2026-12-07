@@ -327,7 +327,6 @@
     promoDiscountPercent: initialPromoMeta ? initialPromoMeta.discount : 0,
     activePromoCode: initialPromo || "",
     activePromoData: initialPromoMeta,
-    quickBuyPromoData: null,
     config: {
       finishId: "black",
       lengthId: "85",
@@ -337,8 +336,6 @@
       engravingFont: "mono",
       engravingMaterial: "brass"
     },
-    quickBuyProduct: null,
-    quickBuyProductOption: "Стандарт",
     activeLegalTab: "delivery",
     selectedPvz: null,
     cdekDelivery: {
@@ -419,114 +416,6 @@
     const container = document.getElementById("toastContainer");
     if (container) container.innerHTML = "";
   };
-  var SOUND_STORAGE_KEY = "geeknook_sound_enabled";
-  var SoundEngine = class {
-    constructor() {
-      this.ctx = null;
-      this.enabled = safeStorage.getItem(SOUND_STORAGE_KEY) !== "false";
-    }
-    initContext() {
-      if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        this.ctx = new AudioCtx();
-      }
-      if (this.ctx && this.ctx.state === "suspended") {
-        this.ctx.resume().catch(() => {
-        });
-      }
-    }
-    play(type = "click") {
-      if (!this.enabled) return;
-      try {
-        this.initContext();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        if (type === "click") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(750, now);
-          osc.frequency.exponentialRampToValueAtTime(140, now + 0.035);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(1e-3, now + 0.035);
-          osc.start(now);
-          osc.stop(now + 0.035);
-        } else if (type === "snap") {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(1200, now);
-          osc.frequency.exponentialRampToValueAtTime(110, now + 0.05);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(1e-3, now + 0.05);
-          osc.start(now);
-          osc.stop(now + 0.05);
-        } else if (type === "whoosh") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(240, now);
-          osc.frequency.exponentialRampToValueAtTime(540, now + 0.08);
-          gain.gain.setValueAtTime(0.07, now);
-          gain.gain.exponentialRampToValueAtTime(1e-3, now + 0.12);
-          osc.start(now);
-          osc.stop(now + 0.12);
-        } else if (type === "cart") {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(523.25, now);
-          osc.frequency.setValueAtTime(659.25, now + 0.05);
-          gain.gain.setValueAtTime(0.09, now);
-          gain.gain.exponentialRampToValueAtTime(1e-3, now + 0.16);
-          osc.start(now);
-          osc.stop(now + 0.16);
-        } else if (type === "toggle") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(440, now);
-          osc.frequency.exponentialRampToValueAtTime(880, now + 0.05);
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(1e-3, now + 0.05);
-          osc.start(now);
-          osc.stop(now + 0.05);
-        }
-      } catch (e) {
-      }
-    }
-    toggle() {
-      this.enabled = !this.enabled;
-      safeStorage.setItem(SOUND_STORAGE_KEY, this.enabled ? "true" : "false");
-      this.updateButtonUI();
-      if (this.enabled) {
-        this.play("toggle");
-        showToast("Тактильный звук включен");
-      } else {
-        showToast("Звук выключен");
-      }
-      return this.enabled;
-    }
-    updateButtonUI() {
-      const btns = [
-        document.getElementById("soundToggleBtn"),
-        document.getElementById("mobileSoundToggleBtn")
-      ].filter(Boolean);
-      btns.forEach((btn) => {
-        if (this.enabled) {
-          btn.classList.remove("sound-muted");
-          btn.title = "Тактильный звук включен (S)";
-          const iconOn = btn.querySelector(".sound-icon-on");
-          const iconOff = btn.querySelector(".sound-icon-off");
-          if (iconOn) iconOn.style.display = "block";
-          if (iconOff) iconOff.style.display = "none";
-        } else {
-          btn.classList.add("sound-muted");
-          btn.title = "Тактильный звук выключен (S)";
-          const iconOn = btn.querySelector(".sound-icon-on");
-          const iconOff = btn.querySelector(".sound-icon-off");
-          if (iconOn) iconOn.style.display = "none";
-          if (iconOff) iconOff.style.display = "block";
-        }
-      });
-    }
-  };
-  var soundEngine = new SoundEngine();
-  var toggleSound = () => soundEngine.toggle();
   var THEME_STORAGE_KEY = "geeknook_theme";
   var THEME_MANUAL_KEY = "geeknook_theme_manual";
   var themeManager = {
@@ -549,7 +438,6 @@
     init() {
       this.currentTheme = this.getResolvedTheme();
       this.applyTheme(this.currentTheme, false, false);
-      soundEngine.updateButtonUI();
       if (window.matchMedia) {
         const lightMq = window.matchMedia("(prefers-color-scheme: light)");
         const darkMq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -576,10 +464,6 @@
           if (e.ctrlKey || e.metaKey || e.altKey) return;
           e.preventDefault();
           this.toggleTheme(true);
-        } else if (e.key === "s" || e.key === "S") {
-          if (e.ctrlKey || e.metaKey || e.altKey) return;
-          e.preventDefault();
-          soundEngine.toggle();
         }
       });
     },
@@ -601,7 +485,6 @@
         desktopBtn.setAttribute("aria-label", isDark ? "Включить светлую тему" : "Включить тёмную тему");
       }
       if (showToastNotification && typeof showToast === "function") {
-        soundEngine.play("toggle");
         if (this.currentTheme === "dark") {
           showToast("Тёмная тема включена");
         } else {
@@ -620,7 +503,6 @@
       const systemTheme = this.getResolvedTheme();
       this.applyTheme(systemTheme, false, false);
       if (showToastNotification && typeof showToast === "function") {
-        soundEngine.play("toggle");
         showToast("Тема синхронизирована с системой");
       }
       return systemTheme;
@@ -1622,7 +1504,7 @@
           badge.style.display = "flex";
           if (len === 85) {
             badge.className = "config-3d-compat-badge badge-warning";
-            text.textContent = '⚠️ Размах 2× 27" — 122 см (свес 18 см с боков). Рекомендуем Focus Station 116 см!';
+            text.textContent = 'Размах 2× 27" — 122 см (свес 18 см с боков). Рекомендуем Focus Station 116 см.';
             if (btn) btn.style.display = "inline-flex";
           } else {
             badge.className = "config-3d-compat-badge badge-success";
@@ -1633,7 +1515,7 @@
           badge.style.display = "flex";
           if (len === 85) {
             badge.className = "config-3d-compat-badge badge-warning";
-            text.textContent = '⚠️ Экран 49" (119 см) шире полки 85 см. Рекомендуем 116 см для устойчивого базирования!';
+            text.textContent = 'Экран 49" (119 см) шире полки 85 см. Рекомендуем 116 см для устойчивой установки.';
             if (btn) btn.style.display = "inline-flex";
           } else {
             badge.className = "config-3d-compat-badge badge-success";
@@ -1916,7 +1798,6 @@
     }
   };
   var setProduction3dFinish = (finishId) => {
-    soundEngine.play("click");
     ensureThreeLoaded(() => {
       production3DStudio.setFinish(finishId);
     });
@@ -1925,7 +1806,6 @@
     });
   };
   var setProduction3dLength = (len) => {
-    soundEngine.play("click");
     ensureThreeLoaded(() => {
       production3DStudio.setLength(len);
     });
@@ -1934,7 +1814,6 @@
     });
   };
   var setProduction3dLighting = (mode) => {
-    soundEngine.play("click");
     ensureThreeLoaded(() => {
       production3DStudio.setLighting(mode);
     });
@@ -1943,7 +1822,6 @@
     });
   };
   var toggleProduction3dExplode = () => {
-    soundEngine.play("click");
     ensureThreeLoaded(() => {
       const isExp = production3DStudio.toggleExplode();
       const btn = document.getElementById("btnProd3dExplode");
@@ -1952,7 +1830,6 @@
     });
   };
   var toggleProduction3dAutoRotate = () => {
-    soundEngine.play("click");
     ensureThreeLoaded(() => {
       const rotating = production3DStudio.toggleAutoRotate();
       const btn = document.getElementById("btnProd3dAutoRotate");
@@ -1961,7 +1838,6 @@
     });
   };
   var toggleProduction3dAddon = (addonId) => {
-    soundEngine.play("click");
     ensureThreeLoaded(() => {
       if (!production3DStudio.modulesGroup) return;
       const item = production3DStudio.modulesGroup.getObjectByName(addonId);
@@ -1976,11 +1852,10 @@
       if (addonId === "addon-laptop-stand-open") label = "Кронштейн ноутбука";
       else if (addonId === "addon-headphone-stand") label = "Стойка наушников";
       else if (addonId === "addon-phone-dock") label = "Док-станция для телефона";
-      showToast(isVisible ? `✨ ${label} установлен на Т-паз 45°` : `${label} снят с подставки`);
+      showToast(isVisible ? `${label} установлен на Т-паз 45°` : `${label} снят с подставки`);
     });
   };
   var setConfigViewMode = (mode) => {
-    soundEngine.play("toggle");
     const btn2d = document.getElementById("configView2dBtn");
     const btn3d = document.getElementById("configView3dBtn");
     const wrap2d = document.getElementById("config2dPreviewWrap");
@@ -2010,19 +1885,16 @@
   var set3dLighting = (mode) => ensureThreeLoaded(() => focusStation3DStudio.setLighting(mode));
   var update3dModulePosition = (val) => ensureThreeLoaded(() => focusStation3DStudio.setModulePosition(val));
   var set3dMonitorPreset = (preset) => {
-    soundEngine.play("click");
     ensureThreeLoaded(() => {
       focusStation3DStudio.setMonitorPreset(preset);
     });
   };
   var setProduction3dMonitorPreset = (preset) => {
-    soundEngine.play("click");
     ensureThreeLoaded(() => {
       production3DStudio.setMonitorPreset(preset);
     });
   };
   var switchShelfTo116FromWarning = () => {
-    soundEngine.play("snap");
     selectConfigLength("116");
     ensureThreeLoaded(() => {
       focusStation3DStudio.setLength(116);
@@ -2163,9 +2035,6 @@
         <a href="#${p.id}" class="btn-card-details" onclick="window.geekNookApp.openQuickView('${p.id}'); return false;">
           <span>Подробнее</span>
         </a>
-        <button type="button" class="btn-card-one-click" ${unavailable ? "disabled" : ""} onclick="window.geekNookApp.openQuickBuy('${p.id}'); event.stopPropagation();" title="Быстрый заказ в 1 клик" aria-label="Быстрый заказ «${escapeHTML(p.title)}» в 1 клик">
-          <span>${unavailable ? "Нет в наличии" : "В 1 клик"}</span>
-        </button>
         <button class="btn-card-quick-add" ${unavailable ? "disabled" : ""} onclick="window.geekNookApp.quickAddWithFeedback(this, '${p.id}'); event.stopPropagation();" title="Добавить в корзину" aria-label="Добавить «${escapeHTML(p.title)}» в корзину">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
         </button>
@@ -2209,14 +2078,6 @@
     if (!wrap) return;
     wrap.innerHTML = GEEKNOOK_DATA.mats.map((p, idx) => renderProductCard(p, idx)).join("");
   };
-  var ADVANTAGE_ICONS = {
-    cnc: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`,
-    wood: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>`,
-    felt: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>`,
-    track: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>`,
-    warranty: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>`,
-    ruler: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 8.7l-5-5a1 1 0 0 0-1.4 0l-12 12a1 1 0 0 0 0 1.4l5 5a1 1 0 0 0 1.4 0l12-12a1 1 0 0 0 0-1.4z"></path><line x1="7.5" y1="10.5" x2="9.5" y2="12.5"></line><line x1="10.5" y1="7.5" x2="12.5" y2="9.5"></line><line x1="13.5" y1="4.5" x2="15.5" y2="6.5"></line></svg>`
-  };
   var ABOUT_ICONS = {
     russia: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`,
     design: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>`,
@@ -2228,9 +2089,8 @@
     if (!wrap) return;
     wrap.innerHTML = GEEKNOOK_DATA.advantages.map((adv, idx) => `
     <div class="advantage-col reveal-card" style="--stagger-delay: ${idx * 0.06}s;">
-      <span class="advantage-idx">${String(idx + 1).padStart(2, "0")} // СТАНДАРТ</span>
-      <div class="advantage-icon-circle">${ADVANTAGE_ICONS[adv.icon] || ""}</div>
-      <h4 class="advantage-title">${adv.title}</h4>
+      <span class="advantage-idx">${String(idx + 1).padStart(2, "0")}</span>
+      <h3 class="advantage-title">${adv.title}</h3>
       <p class="advantage-descr">${adv.descr}</p>
     </div>
   `).join("");
@@ -2252,7 +2112,7 @@
     <div class="setup-review-card reveal-card" style="--stagger-delay: ${idx * 0.08}s;">
       <div class="setup-review-img-wrap" onclick="window.geekNookApp.openLightbox('${toAssetUrl(s.src)}', '${s.title} • ${s.author}')">
         <img src="${toAssetUrl(s.src)}" alt="${s.title}" loading="lazy" decoding="async" />
-        <div class="setup-review-badge">SETUP // 0${idx + 1} • ${s.tag}</div>
+        <div class="setup-review-badge">Сетап 0${idx + 1} · ${s.tag}</div>
       </div>
       <div class="setup-review-body">
         <div class="review-stars-row">
@@ -2304,7 +2164,7 @@
     wrap.innerHTML = GEEKNOOK_DATA.articles.map((art, idx) => `
     <div class="journal-card-item reveal-card" style="--stagger-delay: ${idx * 0.1}s;" onclick="window.geekNookApp.openArticle('${art.id}')">
       <div class="journal-img-wrap">
-        <span class="journal-badge">СТАТЬЯ // ${art.readTime}</span>
+        <span class="journal-badge">Статья · ${art.readTime}</span>
         <img src="${toAssetUrl(art.image)}" alt="${art.title}" loading="lazy" decoding="async" />
       </div>
       <div class="journal-card-body">
@@ -2469,12 +2329,11 @@
 
         <div class="qv-purchase-actions">
           <button class="btn-checkout" onclick="window.geekNookApp.addFromQuickView('${product.id}')">Добавить в корзину</button>
-          <button class="btn-secondary" onclick="window.geekNookApp.openQuickBuy('${product.id}')">Купить в 1 клик</button>
         </div>
 
         ${product.category === "boards" ? `<div class="qv-fit-guide"><p>Держатели T-Track и коврик выбираются отдельно.</p></div>` : ""}
 
-        <p class="qv-order-terms">Бесплатно в ПВЗ СДЭК. Осмотрите товар до оплаты. <a href="/legal#warranty" onclick="window.geekNookApp.openLegalModal('warranty'); return false;">Гарантия и возврат</a></p>
+        <p class="qv-order-terms">Бесплатно в ПВЗ СДЭК. Осмотрите товар до оплаты. <a href="/legal#warranty" onclick="window.geekNookApp.openLegalModal('warranty'); return false;">Гарантия 6 месяцев</a></p>
         <details class="qv-spec-details" open><summary>Габариты и характеристики</summary><table class="specs-table">
           <tbody>
             ${specsHtml}
@@ -2704,7 +2563,6 @@
   var selectConfigFinish = (id) => {
     if (state.config.finishId === id) return;
     state.config.finishId = id;
-    soundEngine.play("click");
     const previewImg = document.getElementById("modalConfigPreviewImg");
     if (previewImg) {
       previewImg.classList.add("crossfade-out");
@@ -2722,7 +2580,6 @@
   };
   var selectConfigLength = (id) => {
     state.config.lengthId = id;
-    soundEngine.play("click");
     renderConfiguratorUI();
     triggerPricePulse();
   };
@@ -2733,7 +2590,6 @@
     } else {
       state.config.selectedAddonIds.push(id);
     }
-    soundEngine.play("click");
     renderConfiguratorUI();
     triggerPricePulse();
   };
@@ -2742,7 +2598,6 @@
     if (enabled) {
       trackGoal("CONFIG_ENGRAVE", { material: state.config.engravingMaterial });
     }
-    soundEngine.play("toggle");
     renderConfiguratorUI();
     triggerPricePulse();
     if (focusStation3DStudio?.isInitialized) {
@@ -2766,7 +2621,6 @@
   };
   var selectEngravingFont = (fontId) => {
     state.config.engravingFont = fontId;
-    soundEngine.play("click");
     renderConfiguratorUI();
     if (focusStation3DStudio?.isInitialized) {
       focusStation3DStudio.updateModel();
@@ -2774,14 +2628,12 @@
   };
   var selectEngravingMaterial = (matId) => {
     state.config.engravingMaterial = matId;
-    soundEngine.play("click");
     renderConfiguratorUI();
     if (focusStation3DStudio?.isInitialized) {
       focusStation3DStudio.updateModel();
     }
   };
   var setEngravingPreset = (text) => {
-    soundEngine.play("click");
     const input = document.getElementById("configEngravingInput");
     if (input) input.value = text;
     updateConfigEngravingText(text);
@@ -3215,7 +3067,6 @@
       showToast("Комплект не найден", "error");
       return;
     }
-    soundEngine.play("cart");
     if (!checkStock([{ id: bundle.id }])) return;
     const cartKey = `bundle_${bundle.id}`;
     const existing = state.cart.find((i) => i.cartKey === cartKey);
@@ -3258,7 +3109,6 @@
     const startDrag = (e) => {
       isDragging = true;
       setPositionFromEvent(e);
-      soundEngine.play("click");
     };
     const stopDrag = () => {
       isDragging = false;
@@ -3400,7 +3250,6 @@
     }
     return true;
   };
-  var checkQuickBuyStock = () => state.quickBuyProduct && checkStock([{ id: state.quickBuyProduct.id, option: state.quickBuyProductOption }], false);
   var reconcileCartWithStock = (notify = false) => {
     const { items, adjusted } = clampItemsToStock(state.cart);
     if (adjusted) {
@@ -3427,12 +3276,8 @@
         if (textEl) textEl.textContent = info.text;
       }
       cardEl.classList.toggle("is-out-of-stock", unavailable);
-      cardEl.querySelectorAll(".quick-add-btn, .btn-card-quick-add, .btn-card-one-click").forEach((btn) => {
+      cardEl.querySelectorAll(".quick-add-btn, .btn-card-quick-add").forEach((btn) => {
         btn.disabled = unavailable;
-        if (btn.classList.contains("btn-card-one-click")) {
-          const span = btn.querySelector("span");
-          if (span) span.textContent = unavailable ? "Нет в наличии" : "В 1 клик";
-        }
       });
     });
     if (typeof renderBundles === "function") renderBundles();
@@ -3500,7 +3345,6 @@
     }
     saveCart();
     triggerBadgeBounce();
-    soundEngine.play("cart");
     showToast(`«${product.title} (${cleanOption})» добавлен в корзину!`);
     if (window.geekNookAnalytics && typeof window.geekNookAnalytics.trackAddToCart === "function") {
       window.geekNookAnalytics.trackAddToCart({
@@ -3547,7 +3391,6 @@
     }
     saveCart();
     triggerBadgeBounce();
-    soundEngine.play("cart");
     showToast(`«${product.title}» добавлен в корзину!`, "success");
     if (btnEl) {
       btnEl.classList.add("added");
@@ -3789,7 +3632,7 @@
           <div class="cart-bundle-header">
             <div class="cart-bundle-badge">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-              <span>Комплект // Скидка 15%</span>
+              <span>Комплект · Скидка 15%</span>
             </div>
             <div class="cart-bundle-title">Коврик Desk Mat к полке</div>
           </div>
@@ -3867,7 +3710,6 @@
     }
   };
   var handleStickyBuyAction = () => {
-    soundEngine.play("click");
     const totalCount = state.cart.reduce((sum, i) => sum + (parseInt(i.quantity, 10) || 0), 0);
     if (totalCount > 0) {
       openCartDrawer();
@@ -3917,11 +3759,9 @@
   };
   var selectBundleMatVariant = (matId) => {
     state.selectedBundleMatId = matId;
-    soundEngine.play("click");
     updateCartUI();
   };
   var addBundleMatToCart = (matId, sizeStr, customPrice) => {
-    soundEngine.play("cart");
     const matProduct = typeof GEEKNOOK_DATA !== "undefined" && GEEKNOOK_DATA.allProducts ? GEEKNOOK_DATA.allProducts.find((p) => p.id === matId) : null;
     const title = matProduct ? matProduct.title : "Коврик Desk Mat";
     const variant = GEEKNOOK_DATA.getVariant(matId, sizeStr || "80 × 40 см");
@@ -3946,7 +3786,7 @@
     }
     saveCart();
     triggerBadgeBounce();
-    showToast(`🎉 «${title}» добавлен в комплект со скидкой 15%!`, "success");
+    showToast(`«${title}» добавлен в комплект со скидкой 15%`, "success");
     updateCartUI();
   };
   var openCartDrawer = () => {
@@ -3989,7 +3829,6 @@
     const nav = document.getElementById("mobileNavOverlay");
     if (nav) {
       modalManager.open(nav.id, { initialFocus: ".mobile-close-btn" });
-      soundEngine.updateButtonUI();
       const mobileCartBadge = document.getElementById("mobileNavCartCount");
       if (mobileCartBadge) {
         mobileCartBadge.textContent = state.cart.reduce((sum, i) => sum + (parseInt(i.quantity, 10) || 0), 0);
@@ -4070,7 +3909,7 @@
     const badgeCalc = document.getElementById("checkoutPvzBadgeCalc");
     const shipVal = document.getElementById("checkoutShippingVal");
     if (badgeCalc) {
-      badgeCalc.textContent = "🚚 Расчёт тарифа СДЭК...";
+      badgeCalc.textContent = "Расчёт тарифа СДЭК...";
       badgeCalc.style.color = "var(--text-muted)";
     }
     if (shipVal) {
@@ -4300,7 +4139,6 @@
       event.stopPropagation();
       event.preventDefault();
     }
-    soundEngine.play("snap");
     const blueprint = document.getElementById(`cardXray_${productId}`);
     if (!blueprint) return;
     const isActive = blueprint.classList.toggle("active");
@@ -4363,7 +4201,6 @@
     });
     saveCart();
     triggerBadgeBounce();
-    soundEngine.play("cart");
     closeModal("configuratorModal");
     showToast("Индивидуальный комплект добавлен в корзину!", "success");
     openCartDrawer();
@@ -4691,153 +4528,6 @@
       submitBtn.innerHTML = originalBtnText;
     }
   }, 400);
-  var resolveQuickBuyBasePrice = (product, chosenOption) => {
-    let basePrice = Number(product?.price) || 19999;
-    if (chosenOption && chosenOption !== "Стандарт") {
-      if (product?.skus?.[chosenOption]?.price) {
-        basePrice = Number(product.skus[chosenOption].price) || basePrice;
-      } else if (product?.optionPrices?.[chosenOption]) {
-        basePrice = Number(product.optionPrices[chosenOption]) || basePrice;
-      }
-    }
-    return basePrice;
-  };
-  var renderQuickBuySummary = (product, chosenOption, promoMeta = null) => {
-    const summaryEl = document.getElementById("quickBuyProductSummary");
-    if (!summaryEl || !product) return;
-    summaryEl.setAttribute("data-prod-id", product.id);
-    summaryEl.setAttribute("data-prod-opt", chosenOption);
-    const safeTitle = escapeHTML(product.title);
-    const safeOpt = escapeHTML(chosenOption !== "Стандарт" ? `(${chosenOption})` : "");
-    const basePrice = resolveQuickBuyBasePrice(product, chosenOption);
-    const sitePct = Number(state.siteDiscountPercent) || 0;
-    const minSub = Number(promoMeta?.minSubtotal) || 0;
-    const promoUnmet = Boolean(promoMeta && minSub > 0 && basePrice < minSub);
-    const promoPct = promoMeta && !promoUnmet ? Number(promoMeta.discount) || 0 : 0;
-    const discountedPrice = discountedUnitPrice(basePrice, sitePct, promoPct);
-    const badgeLabel = GEEKNOOK_DATA?.formatDiscountBadge ? GEEKNOOK_DATA.formatDiscountBadge(sitePct, promoPct) : promoPct > 0 ? `−${promoPct}%` : sitePct > 0 ? `−${sitePct}%` : "";
-    const hasDiscount = discountedPrice < basePrice;
-    summaryEl.innerHTML = `
-    <img class="quick-buy-prod-img" src="${toAssetUrl(product.images && product.images[0])}" alt="${safeTitle}" onerror="this.onerror=null;this.src=toAssetUrl('images/products/202404201-01.webp')" />
-    <div>
-      <div class="quick-buy-prod-title">${safeTitle} ${safeOpt}</div>
-      <div class="quick-buy-prod-price" style="display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
-        ${hasDiscount ? `<span style="text-decoration:line-through;color:var(--text-muted);font-size:0.9rem;opacity:0.75;">${formatPrice(basePrice)}</span>` : ""}
-        <span style="color:var(--text-main);font-weight:800;">${formatPrice(discountedPrice)}</span>
-        ${hasDiscount && badgeLabel ? `<span class="cart-item-discount-badge" style="background:rgba(16,185,129,0.15);color:#10b981;font-size:0.75rem;padding:2px 6px;border-radius:4px;font-weight:700;">${badgeLabel}</span>` : ""}
-      </div>
-    </div>
-  `;
-    const qbStatus = document.getElementById("quickBuyPromoStatus");
-    if (qbStatus) {
-      if (promoUnmet) {
-        qbStatus.textContent = `Промокод ${promoMeta.code} (−${promoMeta.discount}%) действует от ${formatPrice(minSub)}.`;
-        qbStatus.className = "promo-status-msg";
-        qbStatus.style.display = "block";
-      } else if (promoMeta && promoPct > 0) {
-        qbStatus.textContent = `✓ Промокод ${promoMeta.code} (−${promoPct}%) применён`;
-        qbStatus.className = "promo-status-msg is-success";
-        qbStatus.style.display = "block";
-      } else {
-        qbStatus.style.display = "none";
-        qbStatus.textContent = "";
-      }
-    }
-  };
-  var applyQuickBuyPromo = async () => {
-    const product = state.quickBuyProduct;
-    const option = state.quickBuyProductOption || "Стандарт";
-    const basePrice = resolveQuickBuyBasePrice(product, option);
-    const input = document.getElementById("quickBuyPromo");
-    const code = input ? input.value.trim().toUpperCase() : "";
-    const qbStatus = document.getElementById("quickBuyPromoStatus");
-    if (!code) {
-      state.quickBuyPromoData = null;
-      renderQuickBuySummary(product, option, null);
-      if (qbStatus) {
-        qbStatus.style.display = "none";
-        qbStatus.textContent = "";
-      }
-      return false;
-    }
-    let resolved = null;
-    if (PROMO_CODES[code]) {
-      const p = PROMO_CODES[code];
-      const minSub = Number(p.minSubtotal) || 0;
-      if (minSub > 0 && basePrice < minSub) {
-        const msg = `Промокод ${code} действует от ${formatPrice(minSub)}`;
-        if (qbStatus) {
-          qbStatus.textContent = msg;
-          qbStatus.className = "promo-status-msg is-error";
-          qbStatus.style.display = "block";
-        }
-        showToast(msg, "error");
-        return false;
-      }
-      resolved = { code, discount: p.discount, label: p.label || `${code} (−${p.discount}%)`, minSubtotal: minSub, source: "local" };
-    } else if (typeof GEEKNOOK_DATA?.stock?.validatePromo === "function") {
-      const res = await GEEKNOOK_DATA.stock.validatePromo(code, basePrice);
-      if (res && res.ok) {
-        resolved = { code: res.code, discount: res.discountPct, label: res.label, minSubtotal: Number(res.minSubtotal) || 0, source: "server" };
-      } else {
-        const errMsg = res?.error || "Неверный промокод";
-        state.quickBuyPromoData = null;
-        renderQuickBuySummary(product, option, null);
-        if (qbStatus) {
-          qbStatus.textContent = errMsg;
-          qbStatus.className = "promo-status-msg is-error";
-          qbStatus.style.display = "block";
-        }
-        showToast(errMsg, "error");
-        return false;
-      }
-    }
-    if (!resolved) {
-      state.quickBuyPromoData = null;
-      if (qbStatus) {
-        qbStatus.textContent = "Неверный промокод";
-        qbStatus.className = "promo-status-msg is-error";
-        qbStatus.style.display = "block";
-      }
-      showToast("Неверный промокод", "error");
-      return false;
-    }
-    state.quickBuyPromoData = resolved;
-    renderQuickBuySummary(product, option, resolved);
-    showToast(`Промокод ${resolved.code} (−${resolved.discount}%) применён`, "success");
-    return true;
-  };
-  var openQuickBuy = (productId) => {
-    if (window.geekNookCdekPicker && typeof window.geekNookCdekPicker.preload === "function") {
-      window.geekNookCdekPicker.preload();
-    }
-    const product = GEEKNOOK_DATA?.allProducts?.find((p) => p.id === productId);
-    if (!product) return;
-    state.quickBuyProduct = product;
-    const qvModal = document.getElementById("quickViewModal");
-    let chosenOption = "Стандарт";
-    if (qvModal && qvModal.classList.contains("active")) {
-      const activeChip = qvModal.querySelector(".option-chip.active");
-      if (activeChip) chosenOption = activeChip.getAttribute("data-val") || "Стандарт";
-      modalManager.close("quickViewModal");
-    }
-    state.quickBuyProductOption = resolveOptionForProduct(product, chosenOption);
-    chosenOption = state.quickBuyProductOption;
-    if (!checkQuickBuyStock()) return;
-    const activePromoMeta = getActivePromoData();
-    state.quickBuyPromoData = activePromoMeta;
-    renderQuickBuySummary(product, chosenOption, activePromoMeta);
-    const qPromoInput = document.getElementById("quickBuyPromo");
-    if (qPromoInput) {
-      qPromoInput.value = activePromoMeta ? activePromoMeta.code : "";
-    }
-    const qbSubmitBtn = document.querySelector('#quickBuyModal button[type="submit"]');
-    if (qbSubmitBtn) {
-      qbSubmitBtn.disabled = false;
-      qbSubmitBtn.innerHTML = "Подтвердить заказ в 1 клик";
-    }
-    modalManager.open("quickBuyModal");
-  };
   var getProductMeta = (prodId, optionStr = "") => {
     const allProds = typeof GEEKNOOK_DATA !== "undefined" && Array.isArray(GEEKNOOK_DATA?.allProducts) ? GEEKNOOK_DATA.allProducts : window.geekNookApp?.GEEKNOOK_DATA?.allProducts || [];
     const found = allProds.find((p) => p.id === prodId);
@@ -5115,201 +4805,6 @@
     }
     return updateOrderReceipt(std.orderNumberStr, { ...orderSummary, stockStatus: "confirmed" });
   };
-  var dispatchQuickBuyOrder = async (orderPayload) => {
-    return dispatchUnifiedOrder({
-      ...orderPayload,
-      type: "quick_buy"
-    });
-  };
-  var handleQuickBuySubmit = withActionLock(async (e) => {
-    if (e && e.preventDefault) e.preventDefault();
-    if (!checkQuickBuyStock()) return;
-    if (document.querySelector('#quickBuyModal button[type="submit"]')?.disabled) return;
-    const nameInput = document.getElementById("quickBuyName");
-    const phoneInput = document.getElementById("quickBuyPhone");
-    const qConsentInput = document.getElementById("quickBuyConsentCheckbox");
-    const qConsentErrEl = document.getElementById("quickBuyConsentError");
-    if (qConsentErrEl) qConsentErrEl.style.display = "none";
-    if (qConsentInput && !qConsentInput.checked) {
-      if (qConsentErrEl) {
-        qConsentErrEl.textContent = "Подтвердите согласие на обработку данных (152-ФЗ)";
-        qConsentErrEl.style.display = "block";
-      }
-      qConsentInput.focus();
-      showToast("Подтвердите согласие на обработку персональных данных", "error");
-      return;
-    }
-    if (nameInput) nameInput.classList.remove("input-error");
-    if (phoneInput) phoneInput.classList.remove("input-error");
-    const rawName = (nameInput ? nameInput.value : "").trim();
-    if (!rawName || rawName.length < 2) {
-      if (nameInput) {
-        nameInput.classList.add("input-error");
-        nameInput.focus();
-      }
-      showToast("Пожалуйста, укажите ваше имя", "error");
-      return;
-    }
-    const rawPhone = (phoneInput ? phoneInput.value : "").trim();
-    const digitsOnly = rawPhone.replace(/\D/g, "");
-    const phoneDigits = digitsOnly.startsWith("7") || digitsOnly.startsWith("8") ? digitsOnly.slice(1) : digitsOnly;
-    if (phoneDigits.length !== 10) {
-      if (phoneInput) {
-        phoneInput.classList.add("input-error");
-        phoneInput.focus();
-      }
-      showToast("Введите полный номер телефона (10 цифр)", "error");
-      return;
-    }
-    const formattedPhone = `+7 (${phoneDigits.slice(0, 3)}) ${phoneDigits.slice(3, 6)}-${phoneDigits.slice(6, 8)}-${phoneDigits.slice(8, 10)}`;
-    const safeName = escapeHTML(rawName);
-    const safePhone = escapeHTML(formattedPhone);
-    let prod = state.quickBuyProduct;
-    if (!prod) {
-      const summaryEl = document.getElementById("quickBuyProductSummary");
-      const fallbackId = summaryEl?.getAttribute("data-prod-id") || "focus-station-walnut";
-      prod = GEEKNOOK_DATA?.allProducts?.find((p) => p.id === fallbackId) || {
-        id: "focus-station-walnut",
-        title: "Focus Station Walnut",
-        price: 19999
-      };
-      state.quickBuyProduct = prod;
-    }
-    const qbSubmitBtn = document.querySelector('#quickBuyModal button[type="submit"]');
-    if (qbSubmitBtn) {
-      qbSubmitBtn.disabled = true;
-      qbSubmitBtn.innerHTML = '<span style="display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.6s linear infinite;margin-right:8px;vertical-align:middle;"></span><span>Оформляем заказ...</span>';
-    }
-    let option = state.quickBuyProductOption;
-    if (!option) {
-      const summaryEl = document.getElementById("quickBuyProductSummary");
-      option = summaryEl?.getAttribute("data-prod-opt") || "Стандарт";
-      state.quickBuyProductOption = option;
-    }
-    const basePrice = resolveQuickBuyBasePrice(prod, option);
-    const promoInput = document.getElementById("quickBuyPromo");
-    let promoCodeVal = promoInput ? promoInput.value.trim().toUpperCase() : "";
-    let promoPct = 0;
-    let appliedPromo = "";
-    if (promoCodeVal) {
-      if (PROMO_CODES[promoCodeVal]) {
-        const minSub = Number(PROMO_CODES[promoCodeVal].minSubtotal) || 0;
-        if (minSub > 0 && basePrice < minSub) {
-          showToast(`Промокод ${promoCodeVal} действует от ${formatPrice(minSub)}`, "error");
-          if (qbSubmitBtn) {
-            qbSubmitBtn.disabled = false;
-            qbSubmitBtn.innerHTML = "Подтвердить заказ в 1 клик";
-          }
-          return;
-        }
-        promoPct = PROMO_CODES[promoCodeVal].discount;
-        appliedPromo = promoCodeVal;
-      } else if (state.quickBuyPromoData && state.quickBuyPromoData.code === promoCodeVal) {
-        const minSub = Number(state.quickBuyPromoData.minSubtotal) || 0;
-        if (minSub > 0 && basePrice < minSub) {
-          showToast(`Промокод ${promoCodeVal} действует от ${formatPrice(minSub)}`, "error");
-          if (qbSubmitBtn) {
-            qbSubmitBtn.disabled = false;
-            qbSubmitBtn.innerHTML = "Подтвердить заказ в 1 клик";
-          }
-          return;
-        }
-        promoPct = Number(state.quickBuyPromoData.discount) || 0;
-        appliedPromo = promoCodeVal;
-      } else if (typeof GEEKNOOK_DATA?.stock?.validatePromo === "function") {
-        const res = await GEEKNOOK_DATA.stock.validatePromo(promoCodeVal, basePrice);
-        if (!res || !res.ok) {
-          showToast(res?.error || "Неверный или недействительный промокод", "error");
-          if (qbSubmitBtn) {
-            qbSubmitBtn.disabled = false;
-            qbSubmitBtn.innerHTML = "Подтвердить заказ в 1 клик";
-          }
-          return;
-        }
-        promoPct = Number(res.discountPct) || 0;
-        appliedPromo = res.code;
-        state.quickBuyPromoData = { code: res.code, discount: promoPct, minSubtotal: Number(res.minSubtotal) || 0, source: "server" };
-      } else {
-        showToast("Неверный промокод", "error");
-        if (qbSubmitBtn) {
-          qbSubmitBtn.disabled = false;
-          qbSubmitBtn.innerHTML = "Подтвердить заказ в 1 клик";
-        }
-        return;
-      }
-    }
-    const sitePct = Number(state.siteDiscountPercent) || 0;
-    const finalPrice = discountedUnitPrice(basePrice, sitePct, promoPct);
-    const discountAmount = Math.max(0, basePrice - finalPrice);
-    const safeTitle = escapeHTML(prod.title);
-    const safeOpt = escapeHTML(option !== "Стандарт" ? `(${option})` : "");
-    const orderNumber = "GN-1C-" + Math.floor(1e5 + Math.random() * 9e5);
-    const orderPayload = {
-      order_number: orderNumber,
-      name: rawName,
-      phone: formattedPhone,
-      product_id: prod.id,
-      product_title: prod.title,
-      product_option: option,
-      price: finalPrice,
-      base_price: basePrice,
-      discount_amount: discountAmount,
-      discount_percent: sitePct,
-      promo_discount_percent: promoPct,
-      promo_code: appliedPromo,
-      utm: getCapturedUtm(),
-      timestamp: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    try {
-      displayStockStatus(await dispatchQuickBuyOrder(orderPayload));
-    } catch (err) {
-      console.warn("[GeekNook] dispatchQuickBuyOrder error:", err);
-      showToast(err?.isStockError ? err.message : "Не удалось отправить заказ. Проверьте соединение и попробуйте ещё раз.", "error");
-      if (qbSubmitBtn) {
-        qbSubmitBtn.disabled = false;
-        qbSubmitBtn.innerHTML = "Подтвердить заказ в 1 клик";
-      }
-      return;
-    }
-    modalManager.close("quickBuyModal");
-    const detailsEl = document.getElementById("successOrderDetails");
-    if (detailsEl) {
-      const promoDesc = describeCartPromotion(sitePct, promoPct, appliedPromo, discountAmount);
-      const promoHtml = discountAmount > 0 ? `<div style="margin-bottom:8px;color:#10b981;"><strong>Скидка (${promoDesc}):</strong> -${formatPrice(discountAmount)}</div>` : "";
-      detailsEl.innerHTML = `
-      <div style="margin-bottom:8px;"><strong>Тип заказа:</strong> Быстрый заказ в 1 клик</div>
-      <div style="margin-bottom:8px;"><strong>Номер заказа:</strong> #${orderNumber}</div>
-      <div style="margin-bottom:8px;"><strong>Контактное лицо:</strong> ${safeName} (${safePhone})</div>
-      <div style="margin-bottom:8px;"><strong>Товар:</strong> ${safeTitle} ${safeOpt}</div>
-      ${promoHtml}
-      <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);font-weight:800;font-size:1.1rem;color:var(--primary);">
-        Сумма к оплате: ${formatPrice(finalPrice)}
-      </div>
-      <div style="margin-top:8px;font-size:0.85rem;color:var(--text-muted);">
-        Менеджер свяжется с вами по номеру ${safePhone} в течение 10 минут для подтверждения адреса доставки СДЭК.
-      </div>
-    `;
-    }
-    if (soundEngine && typeof soundEngine.play === "function") {
-      soundEngine.play("success");
-    }
-    if (window.geekNookAnalytics && typeof window.geekNookAnalytics.trackOrderSubmit === "function") {
-      window.geekNookAnalytics.trackOrderSubmit(orderNumber, finalPrice, [{
-        id: prod.id,
-        name: prod.title,
-        price: finalPrice,
-        quantity: 1,
-        option: safeOpt
-      }], "СДЭК Быстрый (1 клик)", "Уточнить при звонке");
-    }
-    trackGoal("quick_buy_submit");
-    modalManager.open("successModal");
-    showToast("Быстрый заказ оформлен! Менеджер свяжется с вами.", "success");
-    if (qbSubmitBtn) {
-      qbSubmitBtn.disabled = false;
-      qbSubmitBtn.innerHTML = "Подтвердить заказ в 1 клик";
-    }
-  }, 400);
   var getCapturedUtm = () => {
     if (window.geekNookAnalytics && typeof window.geekNookAnalytics.getUtmParams === "function") {
       return window.geekNookAnalytics.getUtmParams();
@@ -5339,11 +4834,6 @@
     } catch (e) {
     }
   };
-  var quickBuyViaTelegram = () => {
-    modalManager.close("quickBuyModal");
-    openCheckout();
-    showToast("Оформите заказ через официальную корзину", "info");
-  };
   var orderViaTelegram = () => {
     openCheckout();
     showToast("Оформите заказ через официальную корзину", "info");
@@ -5356,7 +4846,6 @@
 
   // js/src/engineering-labs.js
   var scrollToProductionBlock = (blockId) => {
-    soundEngine.play("click");
     const mapping = {
       "photos": "productionPhotosView",
       "3d": "production3dStudioView",
@@ -5394,7 +4883,6 @@
     document.querySelectorAll(".blueprint-hotspot.active").forEach((h) => h.classList.remove("active"));
     if (!wasActive) {
       hotspot.classList.add("active");
-      soundEngine.play("click");
     }
   };
   var feaState = {
@@ -5693,12 +5181,10 @@
     renderFeaCanvas();
   };
   var setFeaPreset = (weight) => {
-    soundEngine.play("click");
     trackGoal("FEA_RUN", { weight });
     updateFeaWeight(weight);
   };
   var runFeaShockTest = () => {
-    soundEngine.play("cart");
     feaState.isShockTesting = true;
     feaState.shockStartTime = performance.now();
     showToast("Дроп-тест: импульс 10 кг погашен пробковыми демпферами за 0.14 с!");
@@ -5852,7 +5338,6 @@
   var toggleCableDevice = (deviceId) => {
     if (!cableState.devices.hasOwnProperty(deviceId)) return;
     cableState.devices[deviceId] = !cableState.devices[deviceId];
-    soundEngine.play("click");
     const btnIdMap = {
       monitor: "devToggleMonitor",
       macbook: "devToggleMacbook",
@@ -5924,7 +5409,7 @@
         photonColor: "#38bdf8",
         width: 6.5,
         ledColor: "#38bdf8",
-        spec: "40 Gbps // 100W PD // Оплетка Kevlar // Ø6.5mm",
+        spec: "40 Gbps · 100W PD · Оплётка Kevlar · Ø6.5 мм",
         segs: 26,
         // Relative anchors
         getChaosTargets: (w, h, sX, sW, sY) => {
@@ -6110,7 +5595,6 @@
       });
       cableState.draggedPoint = closest;
       cableState.draggedCable = closestCable;
-      if (closest) soundEngine.play("click");
     });
     window.addEventListener("mousemove", (e) => {
       const pos = getPos(e);
@@ -6136,7 +5620,6 @@
       if (cableState.draggedPoint && cableState.draggedCable) {
         const shelfY = height * 0.42;
         if (cableState.mode !== "chaos" && Math.abs(cableState.draggedPoint.y - (shelfY + 18)) < 60) {
-          soundEngine.play("snap");
           for (let s = 0; s < 8; s++) {
             cableState.snapSparks.push({
               x: cableState.draggedPoint.x,
@@ -6187,7 +5670,6 @@
       cableState.draggedPoint = closest;
       cableState.draggedCable = closestCable;
       if (closest) {
-        soundEngine.play("click");
         window.addEventListener("touchmove", onActiveTouchMove, { passive: false });
       }
     }, { passive: true });
@@ -6707,7 +6189,7 @@
         ctx.fillStyle = "#10b981";
         ctx.font = `bold ${Math.max(7, Math.round(8 * uiScale))}px system-ui`;
         ctx.textAlign = "center";
-        ctx.fillText("⚡ 100%", phX, phY + phH * 0.55);
+        ctx.fillText("100%", phX, phY + phH * 0.55);
       }
       for (let i = cableState.snapSparks.length - 1; i >= 0; i--) {
         const spark = cableState.snapSparks[i];
@@ -6741,10 +6223,10 @@
           ctx.restore();
         };
         if (isMobile) {
-          drawWarning(width * 0.5, height * 0.86, "⚠️ Хаос: кабели свисают со стола");
+          drawWarning(width * 0.5, height * 0.86, "Кабели свисают со стола");
         } else {
-          drawWarning(width * 0.32, height * 0.78, "⚠️ Провод лежит на мышке");
-          drawWarning(width * 0.72, height * 0.76, "⚠️ Кабель цепляет чашку");
+          drawWarning(width * 0.32, height * 0.78, "Провод лежит на мышке");
+          drawWarning(width * 0.72, height * 0.76, "Кабель мешает на столе");
         }
       } else if (!isXray) {
         const drawZen = (zx, zy, text) => {
@@ -6875,7 +6357,6 @@
   };
   var setCableMode = (mode) => {
     cableState.mode = mode;
-    soundEngine.play(mode === "magnetic" ? "snap" : mode === "xray" ? "whoosh" : "toggle");
     const chaosBtn = document.getElementById("cableModeChaosBtn");
     const magneticBtn = document.getElementById("cableModeMagneticBtn");
     const xrayBtn = document.getElementById("cableModeXrayBtn");
@@ -6902,7 +6383,6 @@
     updateCableMetrics();
   };
   var shakeCables = () => {
-    soundEngine.play("snap");
     cableState.cables.forEach((c) => {
       c.points.forEach((p) => {
         if (!p.pinned) {
@@ -6926,13 +6406,12 @@
         }
       }
     }
-    showToast("⚡ Импульс: проверка упругости оплетки и неодимовых магнитов");
+    showToast("Импульс: проверка упругости оплётки и неодимовых магнитов");
   };
   var activeLabTab = "fea";
   var switchLabTab = (tabId) => {
     if (!["fea", "cables", "blueprint"].includes(tabId)) return;
     activeLabTab = tabId;
-    soundEngine.play("click");
     const btnFea = document.getElementById("labTabBtnFea");
     const btnCables = document.getElementById("labTabBtnCables");
     const btnBlueprint = document.getElementById("labTabBtnBlueprint");
@@ -6997,7 +6476,6 @@
   var openErgonomicsCalculator = () => {
     updateErgonomicsCalc();
     modalManager.open("ergonomicsModal");
-    soundEngine.play("click");
   };
   var selectErgoMonitor = (diag) => {
     ergoState.monitorDiag = Number(diag) || 27;
@@ -7009,7 +6487,6 @@
       }
     });
     updateErgonomicsCalc();
-    soundEngine.play("click");
   };
   var updateErgonomicsCalc = () => {
     const heightEl = document.getElementById("ergoUserHeight");
@@ -7042,7 +6519,6 @@
   var applyErgonomicsRecommendation = () => {
     closeModal("ergonomicsModal");
     openConfigurator();
-    soundEngine.play("click");
     showToast("Параметры эргономики применены к конфигуратору!");
   };
   var switchCadModalTab = (tabId) => {
@@ -7078,20 +6554,13 @@
         calcBtn.setAttribute("aria-selected", "true");
       }
     }
-    if (typeof soundEngine !== "undefined" && soundEngine.play) {
-      soundEngine.play("click");
-    }
   };
   var openCadModal = (defaultTab = "calc") => {
     renderB2bCalculatorUI();
     switchCadModalTab(defaultTab);
     modalManager.open("cadLibraryModal");
-    if (typeof soundEngine !== "undefined" && soundEngine.play) {
-      soundEngine.play("click");
-    }
   };
   var downloadCadAsset = (filename) => {
-    soundEngine.play("click");
     const reqTypeSelect = document.getElementById("b2bRequestType");
     if (reqTypeSelect) reqTypeSelect.value = "cad_library";
     const emailInput = document.getElementById("b2bEmail") || document.getElementById("b2bLandingEmail");
@@ -7218,19 +6687,16 @@
   var setB2bWorkplacesPreset = (count) => {
     b2bCalcState.workplaces = count;
     trackGoal("B2B_CALC", { count: b2bCalcState.workplaces, tier: b2bCalcState.selectedTierId });
-    soundEngine.play("click");
     renderB2bCalculatorUI();
   };
   var setB2bWorkplaces = setB2bWorkplacesPreset;
   var selectB2bTier = (tierId) => {
     b2bCalcState.selectedTierId = tierId;
-    soundEngine.play("click");
     renderB2bCalculatorUI();
   };
   var toggleB2bAddon = (key, checked) => {
     if (key === "branding") b2bCalcState.addonBranding = Boolean(checked);
     if (key === "matBranding") b2bCalcState.addonMatBranding = Boolean(checked);
-    soundEngine.play("toggle");
     renderB2bCalculatorUI();
   };
   var rublesToWordsRu = (amount) => {
@@ -7331,7 +6797,6 @@
   </svg>
 `;
   var generateB2bKp = () => {
-    soundEngine.play("cart");
     const company = document.getElementById("b2bCompany")?.value.trim() || "ООО «Заказчик»";
     const inn = document.getElementById("b2bInn")?.value.trim() || "";
     const contact = document.getElementById("b2bContactName")?.value.trim() || "Руководитель департамента";
@@ -7450,7 +6915,7 @@
         <li><strong>Электронный документооборот (ЭДО):</strong> Диадок (АО «ПФ «СКБ Контур») или СБИС (ООО «Компания «Тензор»).</li>
         <li><strong>Сроки производства и комплектации:</strong> 3–7 рабочих дней с даты зачисления денежных средств на расчетный счет.</li>
         <li><strong>Логистика:</strong> Прямая доставка логистической службой СДЭК / Деловые Линии до офиса заказчика с обязательным страхованием груза.</li>
-        <li><strong>Гарантия производителя:</strong> 12 месяцев на все несущие алюминиевые кронштейны Д16Т, массив древесины и систему T-Track. Замена любых элементов при рекламации за счет производителя.</li>
+        <li><strong>Гарантия производителя:</strong> 6 месяцев на все несущие алюминиевые кронштейны Д16Т, массив древесины и систему T-Track. Замена любых элементов при рекламации за счет производителя.</li>
       </ol>
     </div>
 
@@ -7483,11 +6948,9 @@
     }
   };
   var printB2bKp = () => {
-    soundEngine.play("click");
     window.print();
   };
   var copyB2bKpLink = () => {
-    soundEngine.play("click");
     const pricing = calculateB2bPricing();
     const text = `Коммерческое предложение GeekNook для ${b2bCalcState.clientCompany || "компании"}
 Пакет: ${pricing.tier.name} (${pricing.places} мест)
@@ -7510,7 +6973,6 @@
   };
   var handleB2bSubmit = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
-    soundEngine.play("cart");
     const form = e?.target || document.getElementById("b2bLeadForm");
     const submitBtn = form?.querySelector('button[type="submit"]') || document.getElementById("b2bSubmitBtn");
     const originalBtnHtml = submitBtn ? submitBtn.innerHTML : "";
@@ -7580,9 +7042,6 @@
     if (ping) {
       ping.style.display = isHidden ? "none" : "block";
     }
-    if (soundEngine && typeof soundEngine.play === "function") {
-      soundEngine.play("click");
-    }
   };
   var anatomyState = {
     activeIndex: 0,
@@ -7592,9 +7051,6 @@
   var jumpToAnatomyStep = (index) => {
     const idx = Math.max(0, Math.min(anatomyState.totalSlides - 1, index));
     anatomyState.activeIndex = idx;
-    if (typeof soundEngine !== "undefined" && soundEngine.play) {
-      soundEngine.play("click");
-    }
     trackGoal("ANATOMY_STEP", { step: idx + 1 });
     const pills = document.querySelectorAll(".anatomy-step-pill");
     pills.forEach((p, i) => {
@@ -8214,7 +7670,7 @@
         btn.setAttribute("aria-label", "Переключить новогодний снег");
         btn.setAttribute("onclick", "window.geekNookApp && window.geekNookApp.toggleHolidaySnow()");
         btn.innerHTML = SNOWFLAKE_SVG;
-        const anchor = document.getElementById("soundToggleBtn") || document.getElementById("themeToggleBtn");
+        const anchor = document.getElementById("themeToggleBtn");
         if (anchor && anchor.parentNode === navActions) {
           navActions.insertBefore(btn, anchor);
         } else {
@@ -8230,7 +7686,7 @@
         mBtn.setAttribute("aria-label", "Переключить новогодний снег");
         mBtn.setAttribute("onclick", "window.geekNookApp && window.geekNookApp.toggleHolidaySnow()");
         mBtn.innerHTML = SNOWFLAKE_SVG;
-        const mAnchor = document.getElementById("mobileSoundToggleBtn") || mobileActions.firstElementChild;
+        const mAnchor = mobileActions.firstElementChild;
         if (mAnchor) mobileActions.insertBefore(mBtn, mAnchor);
         else mobileActions.appendChild(mBtn);
       }
@@ -8429,7 +7885,6 @@
         this.stopLoop();
       }
       if (withFeedback) {
-        if (soundEngine && typeof soundEngine.play === "function") soundEngine.play("toggle");
         showToast(this.enabled ? "Новогодний снег включён" : "Новогодний снег выключен");
       }
       return this.enabled;
@@ -8551,18 +8006,6 @@
         }
       },
       {
-        id: "action-sound-toggle",
-        category: "Настройки",
-        title: "Тактильный звук (Micro-Haptics)",
-        sub: `Сейчас: ${soundEngine.enabled ? "Включен" : "Выключен"} (горячая клавиша: S)`,
-        badge: "Звук (S)",
-        icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>',
-        action: () => {
-          closeCommandPalette();
-          toggleSound();
-        }
-      },
-      {
         id: "action-snow-toggle",
         category: "Настройки",
         title: "Новогодний снег и зимнее оформление",
@@ -8677,7 +8120,7 @@
         title: "FEA Лаборатория сопромата & Краш-тест",
         sub: "Интерактивная тепловая карта деформации и тест прочности 5–85 кг",
         badge: "Сопромат",
-        icon: "⚙️",
+        icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>',
         action: () => {
           closeCommandPalette();
           const feaEl = document.getElementById("feaStressCanvas");
@@ -8729,7 +8172,7 @@
         title: "3D-Конструктор Focus Station",
         sub: "Собрать индивидуальный сетап подставки",
         badge: "Инструмент",
-        icon: "⚙️",
+        icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>',
         action: () => {
           closeCommandPalette();
           openConfigurator();
@@ -8751,7 +8194,7 @@
         id: "action-quiz",
         category: "Инструменты",
         title: "Квиз подбора сетапа",
-        sub: "Ответьте на 3 вопроса для идеальной станции",
+        sub: "Ответьте на 3 вопроса для подбора станции",
         badge: "Квиз",
         icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>',
         action: () => {
@@ -9000,7 +8443,6 @@
     renderMatcherVisualizer();
   };
   var selectMatcherDeskDepth = (depthCm) => {
-    soundEngine.play("click");
     matcherState.deskDepth = parseInt(depthCm, 10) || 70;
     document.querySelectorAll("#deskDepthChips .matcher-chip").forEach((btn) => {
       btn.classList.toggle("active", parseInt(btn.dataset.depth, 10) === matcherState.deskDepth);
@@ -9116,11 +8558,11 @@
   `;
     let depthTip = "";
     if (deskDepthCm === 60) {
-      depthTip = " 💡 Стол 60 см: Focus Station экономит +40% площади стола благодаря 90 мм нише под клавиатуру.";
+      depthTip = " Стол 60 см: Focus Station освобождает пространство на столе благодаря 90 мм нише под клавиатуру.";
     } else if (deskDepthCm === 70) {
-      depthTip = " 💡 Стол 70 см: идеальная глубина, свободно помещается коврик Desk Mat 80×40 см.";
+      depthTip = " Стол 70 см: оптимальная глубина, свободно помещается коврик Desk Mat 80×40 см.";
     } else {
-      depthTip = ` 💡 Стол ${deskDepthCm} см: профессиональный простор, комфортная дистанция до монитора (65–75 см до глаз).`;
+      depthTip = ` Стол ${deskDepthCm} см: комфортная дистанция до монитора (65–75 см до глаз).`;
     }
     specsRow.innerHTML = `
     <div class="matcher-spec-col">
@@ -9179,7 +8621,6 @@
       });
     };
     attachMask(document.getElementById("checkoutPhone"));
-    attachMask(document.getElementById("quickBuyPhone"));
     const nameInp = document.getElementById("checkoutName");
     if (nameInp && !nameInp.dataset.errListenerAttached) {
       nameInp.dataset.errListenerAttached = "true";
@@ -9235,16 +8676,6 @@
         if (e.key === "Enter") {
           e.preventDefault();
           applyCheckoutPromo();
-        }
-      });
-    }
-    const qInp = document.getElementById("quickBuyPromo");
-    if (qInp && !qInp.dataset.listenerAttached) {
-      qInp.dataset.listenerAttached = "true";
-      qInp.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          applyQuickBuyPromo();
         }
       });
     }
@@ -9392,10 +8823,6 @@
       hideOverlay();
       if (startBtn) startBtn.textContent = "Сбросить";
       window.geekNookAnalytics?.reachGoal?.("GAME_START", { game: "snake" });
-      try {
-        soundEngine?.play?.("click");
-      } catch (_) {
-      }
       draw();
       canvas.focus({ preventScroll: true });
       stopLoop();
@@ -9412,10 +8839,6 @@
         wonBefore = true;
         safeStorage.setItem("geeknook_snake_won", "1");
         window.geekNookAnalytics?.reachGoal?.("GAME_WIN", { game: "snake", score });
-        try {
-          soundEngine?.play?.("success");
-        } catch (_) {
-        }
         syncRewardUI();
         showOverlay("Промокод SNAKE5 открыт", "Скидка 5% разблокирована. Нажмите кнопку слева или под экраном.", "Сыграть ещё");
       } else {
@@ -9445,10 +8868,6 @@
           bestScore = score;
           if (bestEl) bestEl.textContent = String(bestScore);
           safeStorage.setItem("geeknook_snake_best", String(bestScore));
-        }
-        try {
-          soundEngine?.play?.("snap");
-        } catch (_) {
         }
         if (score >= TARGET_SCORE) {
           draw();
@@ -9848,7 +9267,6 @@ Secret developer promo code: %cDEVTOOLS10%c (10% off in cart)`,
     closeMobileNav,
     applyPromoCode,
     applyCheckoutPromo,
-    applyQuickBuyPromo,
     applySnakePromo,
     scrollToSnakeGame,
     removePromoCode,
@@ -9874,12 +9292,8 @@ Secret developer promo code: %cDEVTOOLS10%c (10% off in cart)`,
     closeModal,
     renderFAQ,
     toggleFAQ,
-    openQuickBuy,
-    handleQuickBuySubmit,
-    dispatchQuickBuyOrder,
     dispatchUnifiedOrder,
     displayStockStatus,
-    quickBuyViaTelegram,
     orderViaTelegram,
     orderConfigViaTelegram,
     openCdekMap,
@@ -9907,8 +9321,6 @@ Secret developer promo code: %cDEVTOOLS10%c (10% off in cart)`,
     setTheme,
     resetThemeToSystem,
     getTheme,
-    toggleSound,
-    soundEngine,
     renderBundles,
     addBundleToCart,
     initBeforeAfterSlider,
@@ -9979,7 +9391,6 @@ Secret developer promo code: %cDEVTOOLS10%c (10% off in cart)`,
     safeStorage,
     escapeHTML,
     checkStock,
-    checkQuickBuyStock,
     refreshCatalogStockUI,
     acceptCookies,
     initCookieConsent,

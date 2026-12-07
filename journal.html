@@ -71,6 +71,7 @@
 
   <style>
     :root {
+      --radius-button: 22px;
       --bg: #0b0d11;
       --card-bg: #12161d;
       --card-hover: #161c26;
@@ -79,12 +80,14 @@
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --text-subtle: rgba(255, 255, 255, 0.45);
-      --primary: #2b70f0;
-      --primary-hover: #1b5ed6;
-      --primary-glow: rgba(43, 112, 240, 0.28);
-      --primary-surface: rgba(43, 112, 240, 0.1);
-      --primary-border: rgba(43, 112, 240, 0.25);
+      --primary: #1d64e0;
+      --primary-hover: #1752ba;
+      --accent-ink: #60a5fa;
+      --primary-glow: rgba(29, 100, 224, 0.24);
+      --primary-surface: rgba(29, 100, 224, 0.1);
+      --primary-border: rgba(96, 165, 250, 0.28);
       --stat-blue: #38bdf8;
+      --radius-sm: 8px;
       --font-body: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-display: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -106,7 +109,7 @@
       -webkit-font-smoothing: antialiased;
     }
     a {
-      color: var(--primary);
+      color: var(--accent-ink);
       text-decoration: none;
       transition: color 0.2s ease;
     }
@@ -164,7 +167,7 @@
       font-weight: 700;
       font-size: 0.9rem;
       padding: 10px 18px;
-      border-radius: 8px;
+      border-radius: var(--radius-button);
       min-height: 44px;
       box-shadow: 0 4px 16px var(--primary-glow);
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -185,6 +188,7 @@
     }
     @media (max-width: 768px) {
       .journal-category-btn {
+        border-radius: var(--radius-button);
         display: none !important;
       }
     }
@@ -196,6 +200,7 @@
         font-size: 1rem;
       }
       .btn-to-shop {
+        border-radius: var(--radius-button);
         padding: 8px 12px;
         font-size: 0.8125rem;
       }
@@ -223,12 +228,10 @@
     .journal-hero h1 {
       font-family: var(--font-display);
       font-size: 2.35rem;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -0.02em;
       margin-bottom: 12px;
-      background: linear-gradient(135deg, #ffffff 45%, #60a5fa 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #ffffff;
     }
     .journal-hero p {
       color: var(--text-muted);
@@ -248,7 +251,7 @@
       height: 50px;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 12px;
+      border-radius: var(--radius-sm);
       padding: 0 20px 0 48px;
       color: #fff;
       font-size: 0.95rem;
@@ -304,10 +307,10 @@
       font-family: var(--font-body);
       font-size: 0.9rem;
       font-weight: 600;
-      border-radius: 10px;
+      border-radius: var(--radius-button);
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
       min-height: 44px;
       display: inline-flex;
       align-items: center;
@@ -490,7 +493,7 @@
       font-size: 0.9rem;
       font-weight: 600;
       padding: 10px 16px;
-      border-radius: 8px;
+      border-radius: var(--radius-button);
       cursor: pointer;
       transition: all 0.2s ease;
       min-height: 44px;
@@ -517,7 +520,7 @@
       font-size: 0.8rem;
       font-weight: 600;
       padding: 10px 14px;
-      border-radius: 8px;
+      border-radius: var(--radius-button);
       cursor: pointer;
       transition: all 0.2s ease;
       min-height: 44px;
@@ -536,7 +539,7 @@
       font-weight: 700;
       font-size: 0.85rem;
       padding: 10px 16px;
-      border-radius: 8px;
+      border-radius: var(--radius-button);
       min-height: 44px;
       transition: all 0.2s ease;
       text-decoration: none;
@@ -603,7 +606,7 @@
       font-family: var(--font-mono);
       font-size: 0.72rem;
       font-weight: 600;
-      color: #3b82f6;
+      color: #60a5fa;
       background: var(--primary-surface);
       border: 1px solid var(--primary-border);
       padding: 4px 10px;
@@ -670,12 +673,12 @@
     }
     .article-callout h4 {
       font-family: var(--font-display);
-      color: #3b82f6;
+      color: #60a5fa;
       font-size: 1.1rem;
       margin-bottom: 8px;
     }
     .cta-box {
-      background: linear-gradient(180deg, #12161d 0%, #0c0e12 100%);
+      background: #12161d;
       border: 1px solid var(--card-border);
       border-radius: 16px;
       padding: 36px 28px;
@@ -687,8 +690,8 @@
       font-family: var(--font-mono);
       font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.1em;
-      color: var(--primary);
+      letter-spacing: 0.08em;
+      color: var(--accent-ink);
       background: var(--primary-surface);
       border: 1px solid var(--primary-border);
       padding: 4px 12px;
@@ -740,7 +743,7 @@
       font-weight: 700;
       font-size: 0.95rem;
       padding: 12px 24px;
-      border-radius: 8px;
+      border-radius: var(--radius-button);
       min-height: 48px;
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       text-decoration: none;
@@ -764,7 +767,7 @@
       font-size: 0.9rem;
       font-weight: 500;
       padding: 12px 18px;
-      border-radius: 8px;
+      border-radius: var(--radius-button);
       min-height: 48px;
       transition: all 0.2s;
       text-decoration: none;
@@ -869,7 +872,7 @@
     
         <article class="journal-card" data-cat="mats" data-title="компьютерный коврик: как выбрать под свой стол, а не под картинку" data-query="компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~6 мин</span>
           </div>
           <h2 class="card-title">
@@ -886,7 +889,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="коврик для мыши или коврик на весь стол: какой формат нужен именно вам" data-query="коврик для компьютерной мыши">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~5 мин</span>
           </div>
           <h2 class="card-title">
@@ -903,7 +906,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="фетровый коврик для компьютерной мышки: что меняется в скольжении, звуке и тепле стола" data-query="коврик для компьютерной мышки">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~5 мин</span>
           </div>
           <h2 class="card-title">
@@ -920,7 +923,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="игровой компьютерный коврик: какой размер нужен при низкой чувствительности мыши" data-query="игровой компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~5 мин</span>
           </div>
           <h2 class="card-title">
@@ -937,7 +940,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="коврик для компьютерного стола: как он собирает рабочую зону в одну систему" data-query="коврик для компьютерного стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~5 мин</span>
           </div>
           <h2 class="card-title">
@@ -954,7 +957,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="большой компьютерный коврик на весь стол: когда он нужен, а когда мешает" data-query="большой компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~5 мин</span>
           </div>
           <h2 class="card-title">
@@ -971,7 +974,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="где купить компьютерный коврик и что проверить в карточке товара" data-query="компьютерные коврики купить">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -988,7 +991,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="сколько стоит компьютерный коврик и за что вы на самом деле платите" data-query="сколько стоит коврик компьютерный">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1005,7 +1008,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="компьютерный коврик на заказ или готовый: что выбрать для рабочего стола" data-query="компьютерный коврик на заказ">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1022,7 +1025,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="можно ли стирать компьютерный коврик: правила для ткани, резины и фетра" data-query="компьютерный коврик можно стирать">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1039,7 +1042,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора: зачем она нужна и как выбрать" data-query="подставка для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~5 мин</span>
           </div>
           <h2 class="card-title">
@@ -1056,7 +1059,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="настольная подставка для монитора как основа модульного рабочего места" data-query="подставка для монитора настольная">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~5 мин</span>
           </div>
           <h2 class="card-title">
@@ -1073,7 +1076,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора на стол: как подобрать ширину и глубину под свой стол" data-query="подставка для монитора на стол">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1090,7 +1093,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="чёрная подставка для монитора в тёмном и игровом сетапе" data-query="подставка для монитора черная">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1107,7 +1110,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="купить подставку для монитора: чек-лист перед заказом" data-query="купить подставку для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1124,7 +1127,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для двух мониторов: как разместить экраны и не потерять стол" data-query="подставка для 2 мониторов">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1141,7 +1144,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="высота подставки для монитора: как рассчитать за две минуты" data-query="высота подставки для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1158,7 +1161,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="регулируемая или фиксированная подставка для монитора: когда хватает 9 см" data-query="подставка для монитора с регулировкой">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1175,7 +1178,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="7 ошибок при выборе подставки для монитора компьютера" data-query="подставки для монитора компьютера">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1192,7 +1195,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка или кронштейн для монитора: разбор без маркетинга" data-query="подставка кронштейн для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1209,7 +1212,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора vesa: что это и когда она вам не нужна" data-query="подставка для монитора vesa">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1226,7 +1229,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="кабель-менеджмент рабочего стола: система вместо стяжек" data-query="кабель менеджмент">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1243,7 +1246,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="как сделать кабель-менеджмент за один вечер: пошаговая инструкция" data-query="как сделать кабель менеджмент">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1260,7 +1263,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="правильный кабель-менеджмент: 6 принципов, чтобы провода не вернулись" data-query="правильный кабель менеджмент">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1277,7 +1280,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="кабель-менеджмент для проводов зарядки: кабели под рукой, но не на столе" data-query="кабель менеджмент для проводов">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1294,7 +1297,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="кабель-менеджмент под столом: куда деть удлинитель и блоки питания" data-query="кабель менеджмент под столом">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1311,7 +1314,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация стола: система зон вместо разовой уборки" data-query="организация стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1328,7 +1331,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация рабочего стола за один вечер: пошаговый сценарий" data-query="организация рабочего стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1345,7 +1348,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация места на маленьком столе: как работать вертикалью" data-query="организация места на столе">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1362,7 +1365,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="организация рабочего места на столе для гибридной работы: ноутбук, монитор, телефон" data-query="организация рабочего места на столе">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1379,7 +1382,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="чек-лист организации пространства на столе: 12 пунктов" data-query="организация пространства на столе">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1396,7 +1399,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация стола на работе: порядок, который переживает рабочую неделю" data-query="организация стола на работе">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1413,7 +1416,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация стола руководителя: минимум предметов, максимум контроля" data-query="организация стола руководителя">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1430,7 +1433,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация стола учителя: зоны компьютера, проверки и хранения" data-query="организация стола учителя">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1447,7 +1450,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация хранения на столе: что оставить, что поднять, что спрятать" data-query="организация хранения на столе">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1464,7 +1467,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация учебного стола: чтобы стол помогал учиться, а не отвлекал" data-query="организация учебного стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1481,7 +1484,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация стола школьника-подростка с компьютером" data-query="организация стола школьника">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1498,7 +1501,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация письменного стола студента: учебники, ноутбук и телефон" data-query="организация письменного стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1515,7 +1518,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="эргономика рабочего места: пять точек настройки" data-query="эргономика рабочего места">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1532,7 +1535,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="эргономика рабочего места за компьютером: монитор, ноутбук и телефон на правильной высоте" data-query="эргономика рабочего места за компьютером">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1549,7 +1552,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="требования эргономики рабочего места: нормы на реальном столе" data-query="эргономика рабочего места требования">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1566,7 +1569,7 @@
 
         <article class="journal-card" data-cat="accessories" data-title="аксессуары для компьютерного стола: какие решают задачу, а какие добавляют хаос" data-query="аксессуары для компьютерного стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">🎮 Аксессуары и сетапы</span>
+            <span class="card-cat-badge">Аксессуары и сетапы</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1583,7 +1586,7 @@
 
         <article class="journal-card" data-cat="accessories" data-title="аксессуары для игрового стола: держатели для геймпада, гарнитуры и консоли" data-query="компьютерные аксессуары">
           <div class="card-top-row">
-            <span class="card-cat-badge">🎮 Аксессуары и сетапы</span>
+            <span class="card-cat-badge">Аксессуары и сетапы</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1600,7 +1603,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для наушников: зачем она нужна и как выбрать под свой стол" data-query="подставка для наушников">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1617,7 +1620,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="виды подставок для наушников: настольная, под столешницей или на подставке монитора" data-query="виды подставок для наушников">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1634,7 +1637,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для наушников: что проверить перед покупкой" data-query="подставка для наушников купить">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1651,7 +1654,7 @@
 
         <article class="journal-card" data-cat="accessories" data-title="держатель для телефона на стол: где поставить, чтобы помогал, а не отвлекал" data-query="держатель для телефона на стол">
           <div class="card-top-row">
-            <span class="card-cat-badge">🎮 Аксессуары и сетапы</span>
+            <span class="card-cat-badge">Аксессуары и сетапы</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1668,7 +1671,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="вертикальная подставка для ноутбука: когда ноутбук становится системным блоком" data-query="вертикальная подставка для ноутбука">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1685,7 +1688,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для геймпада: порядок в игровом углу стола" data-query="подставка для геймпада">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1702,7 +1705,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для геймпада xbox: как держать контроллер под рукой" data-query="подставка для геймпада xbox">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~4 мин</span>
           </div>
           <h2 class="card-title">
@@ -1719,7 +1722,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="компьютерный коврик" data-query="компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -1736,7 +1739,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация стола" data-query="организация стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -1753,7 +1756,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора" data-query="подставка для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -1770,7 +1773,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="кабель менеджмент" data-query="кабель менеджмент">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -1787,7 +1790,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="эргономика рабочего места" data-query="эргономика рабочего места">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -1804,7 +1807,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация рабочего стола" data-query="организация рабочего стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -1821,7 +1824,7 @@
 
         <article class="journal-card" data-cat="accessories" data-title="компьютерные аксессуары" data-query="компьютерные аксессуары">
           <div class="card-top-row">
-            <span class="card-cat-badge">🎮 Аксессуары и сетапы</span>
+            <span class="card-cat-badge">Аксессуары и сетапы</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -1838,7 +1841,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="коврик для компьютерной мыши" data-query="коврик для компьютерной мыши">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -1855,7 +1858,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="коврик для компьютерного стола" data-query="коврик для компьютерного стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -1872,7 +1875,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора на стол" data-query="подставка для монитора на стол">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -1889,7 +1892,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="компьютерные коврики купить" data-query="компьютерные коврики купить">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -1906,7 +1909,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="большой компьютерный коврик" data-query="большой компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -1923,7 +1926,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка кронштейн для монитора" data-query="подставка кронштейн для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -1940,7 +1943,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="как сделать кабель менеджмент" data-query="как сделать кабель менеджмент">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -1957,7 +1960,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора черная" data-query="подставка для монитора черная">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -1974,7 +1977,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="требования эргономики рабочего места" data-query="требования эргономики рабочего места">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -1991,7 +1994,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="сколько стоит компьютерный коврик" data-query="сколько стоит компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2008,7 +2011,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация учебного стола" data-query="организация учебного стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2025,7 +2028,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация стола школьника" data-query="организация стола школьника">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2042,7 +2045,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация стола учителя" data-query="организация стола учителя">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2059,7 +2062,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="высота подставки для монитора" data-query="высота подставки для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2076,7 +2079,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация места на столе" data-query="организация места на столе">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2093,7 +2096,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="можно ли стирать компьютерный коврик" data-query="можно ли стирать компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2110,7 +2113,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация письменного стола" data-query="организация письменного стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2127,7 +2130,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация стола на работе" data-query="организация стола на работе">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2144,7 +2147,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация детского стола" data-query="организация детского стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2161,7 +2164,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для двух мониторов" data-query="подставка для двух мониторов">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2178,7 +2181,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора с регулировкой по высоте" data-query="подставка для монитора с регулировкой по высоте">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2195,7 +2198,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="купить подставку для монитора" data-query="купить подставку для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2212,7 +2215,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="игровой компьютерный коврик" data-query="игровой компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2229,7 +2232,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="компьютерный коврик на заказ" data-query="компьютерный коврик на заказ">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2246,7 +2249,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора vesa" data-query="подставка для монитора vesa">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2263,7 +2266,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="эргономика рабочего места за компьютером" data-query="эргономика рабочего места за компьютером">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2280,7 +2283,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация стола руководителя" data-query="организация стола руководителя">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2297,7 +2300,7 @@
 
         <article class="journal-card" data-cat="accessories" data-title="аксессуары для компьютерного стола" data-query="аксессуары для компьютерного стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">🎮 Аксессуары и сетапы</span>
+            <span class="card-cat-badge">Аксессуары и сетапы</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2314,7 +2317,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="кабель менеджмент для проводов" data-query="кабель менеджмент для проводов">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2331,7 +2334,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация хранения на столе" data-query="организация хранения на столе">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2348,7 +2351,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="компьютерный стол с подставкой для монитора" data-query="компьютерный стол с подставкой для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2365,7 +2368,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация пространства на рабочем столе" data-query="организация пространства на рабочем столе">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2382,7 +2385,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="правильный кабель менеджмент" data-query="правильный кабель менеджмент">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2399,7 +2402,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для игрового монитора" data-query="подставка для игрового монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2416,7 +2419,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация стола в офисе" data-query="организация стола в офисе">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2433,7 +2436,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="правильная эргономика рабочего места" data-query="правильная эргономика рабочего места">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2450,7 +2453,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация стола идеи" data-query="организация стола идеи">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2467,7 +2470,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="кабель менеджмент под столом" data-query="кабель менеджмент под столом">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2484,7 +2487,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора белая" data-query="подставка для монитора белая">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2501,7 +2504,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация порядка на столе" data-query="организация порядка на столе">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2518,7 +2521,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="лучшие компьютерные коврики" data-query="лучшие компьютерные коврики">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2535,7 +2538,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="кабель менеджмент компьютерного стола" data-query="кабель менеджмент компьютерного стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2552,7 +2555,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="размеры компьютерных ковриков" data-query="размеры компьютерных ковриков">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2569,7 +2572,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="кабель менеджмент для стола" data-query="кабель менеджмент для стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2586,7 +2589,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="ножки для подставки монитора" data-query="ножки для подставки монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2603,7 +2606,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="как постирать компьютерный коврик" data-query="как постирать компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2620,7 +2623,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора 27 дюймов" data-query="подставка для монитора 27 дюймов">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2637,7 +2640,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для ноутбука и монитора" data-query="подставка для ноутбука и монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2654,7 +2657,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация над столом" data-query="организация над столом">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2671,7 +2674,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора с полкой" data-query="подставка для монитора с полкой">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2688,7 +2691,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="компьютерный коврик с подсветкой" data-query="компьютерный коврик с подсветкой">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2705,7 +2708,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="красивый кабель менеджмент" data-query="красивый кабель менеджмент">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2722,7 +2725,7 @@
 
         <article class="journal-card" data-cat="accessories" data-title="магазин компьютерных аксессуаров" data-query="магазин компьютерных аксессуаров">
           <div class="card-top-row">
-            <span class="card-cat-badge">🎮 Аксессуары и сетапы</span>
+            <span class="card-cat-badge">Аксессуары и сетапы</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2739,7 +2742,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора металлическая" data-query="подставка для монитора металлическая">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2756,7 +2759,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация игрового стола" data-query="организация игрового стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2773,7 +2776,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="резиновый компьютерный коврик" data-query="резиновый компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2790,7 +2793,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора с ящиком" data-query="подставка для монитора с ящиком">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2807,7 +2810,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора и клавиатуры" data-query="подставка для монитора и клавиатуры">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2824,7 +2827,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="как мыть компьютерный коврик" data-query="как мыть компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2841,7 +2844,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация компьютерного стола" data-query="организация компьютерного стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2858,7 +2861,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="белый компьютерный коврик" data-query="белый компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2875,7 +2878,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="универсальная подставка для монитора" data-query="универсальная подставка для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2892,7 +2895,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора с usb" data-query="подставка для монитора с usb">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2909,7 +2912,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для портативного монитора" data-query="подставка для портативного монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2926,7 +2929,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="компьютерный коврик с вырезом" data-query="компьютерный коврик с вырезом">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2943,7 +2946,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация ящика стола" data-query="организация ящика стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2960,7 +2963,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="уборка и организация стола" data-query="уборка и организация стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2977,7 +2980,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для трех мониторов" data-query="подставка для трех мониторов">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -2994,7 +2997,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="эргономика рабочего стола" data-query="эргономика рабочего стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3011,7 +3014,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="коврик на весь стол" data-query="коврик на весь стол">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3028,7 +3031,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора с подсветкой" data-query="подставка для монитора с подсветкой">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3045,7 +3048,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="как называется подставка для монитора" data-query="как называется подставка для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3062,7 +3065,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="угловая подставка для монитора" data-query="угловая подставка для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3079,7 +3082,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="эргономика рабочего места оператора" data-query="эргономика рабочего места оператора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3096,7 +3099,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="размеры подставки для монитора" data-query="размеры подставки для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3113,7 +3116,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="деревянная подставка для монитора" data-query="деревянная подставка для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3130,7 +3133,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="виды компьютерных ковриков" data-query="виды компьютерных ковриков">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3147,7 +3150,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="материал для компьютерного коврика" data-query="материал для компьютерного коврика">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3164,7 +3167,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="коврик для клавиатуры и мыши" data-query="коврик для клавиатуры и мыши">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3181,7 +3184,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="стяжки для кабель менеджмента" data-query="стяжки для кабель менеджмента">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3198,7 +3201,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="поворотная подставка для монитора" data-query="поворотная подставка для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3215,7 +3218,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="кабель менеджмент купить" data-query="кабель менеджмент купить">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3232,7 +3235,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="как почистить компьютерный коврик" data-query="как почистить компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3249,7 +3252,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="складная подставка для монитора" data-query="складная подставка для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3266,7 +3269,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="органайзер для кабель менеджмента" data-query="органайзер для кабель менеджмента">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3283,7 +3286,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="угловой компьютерный коврик" data-query="угловой компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3300,7 +3303,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка органайзер для монитора" data-query="подставка органайзер для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3317,7 +3320,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для маленького монитора" data-query="подставка для маленького монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3334,7 +3337,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для вертикального монитора" data-query="подставка для вертикального монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3351,7 +3354,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="как собрать подставку для монитора" data-query="как собрать подставку для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3368,7 +3371,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="компьютерный коврик икеа" data-query="компьютерный коврик икеа">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3385,7 +3388,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="кабель менеджмент рабочего места" data-query="кабель менеджмент рабочего места">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3402,7 +3405,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="безопасность и эргономика рабочего места" data-query="безопасность и эргономика рабочего места">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3419,7 +3422,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация рабочего стола дома" data-query="организация рабочего стола дома">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3436,7 +3439,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="как отмыть компьютерный коврик" data-query="как отмыть компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3453,7 +3456,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация рабочего стола в кабинете" data-query="организация рабочего стола в кабинете">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3470,7 +3473,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="сколько стоит кабель менеджмент" data-query="сколько стоит кабель менеджмент">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3487,7 +3490,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="без кабель менеджмента" data-query="без кабель менеджмента">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3504,7 +3507,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="как называется компьютерный коврик" data-query="как называется компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3521,7 +3524,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация стола подростка" data-query="организация стола подростка">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3538,7 +3541,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="крепления для кабель менеджмента" data-query="крепления для кабель менеджмента">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3555,7 +3558,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="кабель менеджмент белый" data-query="кабель менеджмент белый">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3572,7 +3575,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="улучшение эргономики рабочих мест" data-query="улучшение эргономики рабочих мест">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3589,7 +3592,7 @@
 
         <article class="journal-card" data-cat="accessories" data-title="аксессуары для компьютерного стола для геймеров" data-query="аксессуары для компьютерного стола для геймеров">
           <div class="card-top-row">
-            <span class="card-cat-badge">🎮 Аксессуары и сетапы</span>
+            <span class="card-cat-badge">Аксессуары и сетапы</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3606,7 +3609,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="кабель менеджмент примеры" data-query="кабель менеджмент примеры">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3623,7 +3626,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="компьютерный коврик 1200х600" data-query="компьютерный коврик 1200х600">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3640,7 +3643,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора своими руками" data-query="подставка для монитора своими руками">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3657,7 +3660,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора лдсп" data-query="подставка для монитора лдсп">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3674,7 +3677,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="вред компьютера и эргономика рабочего места" data-query="вред компьютера и эргономика рабочего места">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3691,7 +3694,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="липучки для кабель менеджмента" data-query="липучки для кабель менеджмента">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3708,7 +3711,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="эргономика рабочего места в офисе" data-query="эргономика рабочего места в офисе">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3725,7 +3728,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для офисных мониторов" data-query="подставка для офисных мониторов">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3742,7 +3745,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="набор для кабель менеджмента" data-query="набор для кабель менеджмента">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3759,7 +3762,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора и колонок" data-query="подставка для монитора и колонок">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3776,7 +3779,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="для чего нужен кабель менеджмент" data-query="для чего нужен кабель менеджмент">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3793,7 +3796,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация стола первоклассника" data-query="организация стола первоклассника">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3810,7 +3813,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="организация проводов на столе" data-query="организация проводов на столе">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3827,7 +3830,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="коврик с горячими клавишами" data-query="коврик с горячими клавишами">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3844,7 +3847,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="кабель менеджмент дома" data-query="кабель менеджмент дома">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3861,7 +3864,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="компьютерный коврик без запаха" data-query="компьютерный коврик без запаха">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3878,7 +3881,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="войлочный коврик для компьютерного стола" data-query="войлочный коврик для компьютерного стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3895,7 +3898,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="эргономика рабочего места школьника" data-query="эргономика рабочего места школьника">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3912,7 +3915,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="лента для кабель менеджмента" data-query="лента для кабель менеджмента">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3929,7 +3932,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="кабель менеджмент в офисе" data-query="кабель менеджмент в офисе">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3946,7 +3949,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="для чего нужен компьютерный коврик" data-query="для чего нужен компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3963,7 +3966,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="чем заменить компьютерный коврик" data-query="чем заменить компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3980,7 +3983,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="компьютерный коврик 140х60" data-query="компьютерный коврик 140х60">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -3997,7 +4000,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="оплетка для кабель менеджмента" data-query="оплетка для кабель менеджмента">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4014,7 +4017,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для телефона на монитор" data-query="подставка для телефона на монитор">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4031,7 +4034,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора икеа" data-query="подставка для монитора икеа">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4048,7 +4051,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="компьютерный коврик скользит" data-query="компьютерный коврик скользит">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4065,7 +4068,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="эргономика рабочего места простыми словами" data-query="эргономика рабочего места простыми словами">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4082,7 +4085,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="красивый коврик для компьютерного стола" data-query="красивый коврик для компьютерного стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4099,7 +4102,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="компьютерный коврик из экокожи" data-query="компьютерный коврик из экокожи">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4116,7 +4119,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="гофра для кабель менеджмента" data-query="гофра для кабель менеджмента">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4133,7 +4136,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="наклонная подставка для монитора" data-query="наклонная подставка для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4150,7 +4153,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="премиум подставки для мониторов" data-query="премиум подставки для мониторов">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4167,7 +4170,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="виды подставок для монитора" data-query="виды подставок для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4184,7 +4187,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="организация проводов под столом" data-query="организация проводов под столом">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4201,7 +4204,7 @@
 
         <article class="journal-card" data-cat="cables" data-title="клипсы для кабель менеджмента" data-query="клипсы для кабель менеджмента">
           <div class="card-top-row">
-            <span class="card-cat-badge">⚡ Кабель-менеджмент</span>
+            <span class="card-cat-badge">Кабель-менеджмент</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4218,7 +4221,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="компьютерный коврик с подогревом" data-query="компьютерный коврик с подогревом">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4235,7 +4238,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="коврик на стол с прозрачным верхом" data-query="коврик на стол с прозрачным верхом">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4252,7 +4255,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация рабочего стола юриста" data-query="организация рабочего стола юриста">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4269,7 +4272,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="для чего нужна подставка под монитор" data-query="для чего нужна подставка под монитор">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4286,7 +4289,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для монитора 49 дюймов" data-query="подставка для монитора 49 дюймов">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4303,7 +4306,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для графического монитора" data-query="подставка для графического монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4320,7 +4323,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="эргономика рабочего места дома" data-query="эргономика рабочего места дома">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4337,7 +4340,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="низкая подставка для монитора" data-query="низкая подставка для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4354,7 +4357,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="организация канцелярии на рабочем столе" data-query="организация канцелярии на рабочем столе">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4371,7 +4374,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="маленький компьютерный коврик" data-query="маленький компьютерный коврик">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4388,7 +4391,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="компьютерный коврик 80х40" data-query="компьютерный коврик 80х40">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4405,7 +4408,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="эргономика рабочего места для правши и левши" data-query="эргономика рабочего места для правши и левши">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4422,7 +4425,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="компьютерный коврик 150 см" data-query="компьютерный коврик 150 см">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4439,7 +4442,7 @@
 
         <article class="journal-card" data-cat="accessories" data-title="новинки компьютерных аксессуаров" data-query="новинки компьютерных аксессуаров">
           <div class="card-top-row">
-            <span class="card-cat-badge">🎮 Аксессуары и сетапы</span>
+            <span class="card-cat-badge">Аксессуары и сетапы</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4456,7 +4459,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="штатная подставка для монитора" data-query="штатная подставка для монитора">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4473,7 +4476,7 @@
 
         <article class="journal-card" data-cat="stands" data-title="подставка для бумаг под монитор" data-query="подставка для бумаг под монитор">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖥 Подставки под монитор</span>
+            <span class="card-cat-badge">Подставки под монитор</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4490,7 +4493,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="премиальные компьютерные коврики" data-query="премиальные компьютерные коврики">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4507,7 +4510,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="ортопедический коврик для мыши" data-query="ортопедический коврик для мыши">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4524,7 +4527,7 @@
 
         <article class="journal-card" data-cat="ergonomics" data-title="эргономика рабочего места дизайнера" data-query="эргономика рабочего места дизайнера">
           <div class="card-top-row">
-            <span class="card-cat-badge">🧘 Эргономика и здоровье</span>
+            <span class="card-cat-badge">Эргономика и здоровье</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4541,7 +4544,7 @@
 
         <article class="journal-card" data-cat="organization" data-title="полезные вещи для организации стола" data-query="полезные вещи для организации стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">📐 Организация стола</span>
+            <span class="card-cat-badge">Организация стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">
@@ -4558,7 +4561,7 @@
 
         <article class="journal-card" data-cat="mats" data-title="коврик органайзер для компьютерного стола" data-query="коврик органайзер для компьютерного стола">
           <div class="card-top-row">
-            <span class="card-cat-badge">🖱 Коврики для стола</span>
+            <span class="card-cat-badge">Коврики для стола</span>
             <span class="card-read-time">~2 мин</span>
           </div>
           <h2 class="card-title">

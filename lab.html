@@ -56,7 +56,6 @@
       <div class="container">
         <div class="production-header-row" style="margin-bottom: 16px;">
           <div class="production-header-text">
-            <span class="section-kicker kicker-dark" style="color:var(--primary);display:block;margin-bottom:8px;">GEEK NOOK LAB</span>
             <h1 class="block-title" style="margin-bottom: 8px;">Инженерная лаборатория и 3D-студия</h1>
             <p class="production-lead">
               Проверьте геометрию Focus Station в WebGL 3D, испытайте балку на прогиб методом МКЭ (FEA) и протестируйте магнитную укладку кабелей в паз T-Track.
@@ -82,8 +81,7 @@
         <div class="fea-lab-card" style="margin-top:40px;">
           <div class="fea-lab-header">
             <div class="fea-lab-title-group">
-              <span class="section-kicker kicker-dark" style="color:var(--primary);">3D ИНТЕРАКТИВНЫЙ СТЕНД WEBGL</span>
-              <h3 class="fea-lab-title">Интерактивная 3D Студия Focus Station</h3>
+              <h2 class="fea-lab-title">Интерактивная 3D Студия Focus Station</h2>
               <p class="fea-lab-subtitle">
                 Вращайте модель на 360°, проверяйте геометрию Т-паза, меняйте текстуру дерева в реальном времени и разбирайте подставку кинематической взрыв-схемой.
               </p>
@@ -276,11 +274,11 @@
                 <canvas id="feaStressCanvas" width="900" height="260" class="fea-stress-canvas"></canvas>
                 
                 <div class="fea-colormap-scale">
-                  <span class="fea-scale-step" style="background:#1d4ed8;">-25 МПа (Сжатие)</span>
-                  <span class="fea-scale-step" style="background:#0284c7;">-10 МПа</span>
-                  <span class="fea-scale-step" style="background:#10b981;">0 МПа (Нейтраль)</span>
-                  <span class="fea-scale-step" style="background:#eab308;">+10 МПа</span>
-                  <span class="fea-scale-step" style="background:#ef4444;">+25 МПа (Растяжение)</span>
+                  <span class="fea-scale-step" style="background:#1d4ed8;color:#ffffff;">-25 МПа (Сжатие)</span>
+                  <span class="fea-scale-step" style="background:#0369a1;color:#ffffff;">-10 МПа</span>
+                  <span class="fea-scale-step" style="background:#047857;color:#ffffff;">0 МПа (Нейтраль)</span>
+                  <span class="fea-scale-step" style="background:#eab308;color:#0f172a;">+10 МПа</span>
+                  <span class="fea-scale-step" style="background:#b91c1c;color:#ffffff;">+25 МПа (Растяжение)</span>
                 </div>
               </div>
 
@@ -320,8 +318,7 @@
             <div class="cable-physics-card" id="cableSimulatorCard">
               <div class="cable-card-header">
                 <div class="cable-header-text">
-                  <span class="section-kicker" style="color:var(--primary);">Скрытый кабель-менеджмент сетапа</span>
-                  <h3 class="cable-card-title">Интерактивный сетап: Как GeekNook побеждает хаос проводов</h3>
+                  <h2 class="cable-card-title">Интерактивный симулятор скрытой укладки кабелей</h2>
                   <p class="cable-card-subtitle">
                     Взгляните на реальный рабочий стол с монитором 5K, MacBook и гаджетами. В режиме «Хаос» провода свисают со стола и путаются под руками. Активируйте <strong>GeekNook Stealth</strong> — магнитный Т-паз подставки Focus Station мгновенно уложит все кабели в скрытый лоток, а в режиме «Рентген» вы увидите распределение потоков энергии и данных изнутри.
                   </p>
@@ -334,7 +331,7 @@
                     </button>
                     <button type="button" class="cable-mode-btn active" id="cableModeMagneticBtn" onclick="window.geekNookApp.setCableMode('magnetic')">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-4a2 2 0 0 0-4 0v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4z"></path></svg>
-                      <span>GeekNook Stealth (Дзен)</span>
+                      <span>GeekNook Stealth</span>
                     </button>
                     <button type="button" class="cable-mode-btn" id="cableModeXrayBtn" onclick="window.geekNookApp.setCableMode('xray')">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
@@ -425,19 +422,19 @@
 
               <div class="cable-legend-row">
                 <div class="cable-legend-item">
-                  <span class="cable-dot" style="background:#38bdf8;box-shadow:0 0 8px #38bdf8;"></span>
-                  <span>Thunderbolt 4 (40 Gbps // 100W PD)</span>
+                  <span class="cable-dot" style="background:#38bdf8;"></span>
+                  <span>Thunderbolt 4 (40 Gbps · 100W PD)</span>
                 </div>
                 <div class="cable-legend-item">
-                  <span class="cable-dot" style="background:#fbbf24;box-shadow:0 0 8px #fbbf24;"></span>
-                  <span>DisplayPort 2.1 (5K Retina // 120Hz)</span>
+                  <span class="cable-dot" style="background:#fbbf24;"></span>
+                  <span>DisplayPort 2.1 (5K Retina · 120Hz)</span>
                 </div>
                 <div class="cable-legend-item">
-                  <span class="cable-dot" style="background:#10b981;box-shadow:0 0 8px #10b981;"></span>
+                  <span class="cable-dot" style="background:#10b981;"></span>
                   <span>MagSafe 3 Fast Charge (140W)</span>
                 </div>
                 <div class="cable-legend-item">
-                  <span class="cable-dot" style="background:#f97316;box-shadow:0 0 8px #f97316;"></span>
+                  <span class="cable-dot" style="background:#f97316;"></span>
                   <span>AC Mains Power 220V (Скрытый блок питания)</span>
                 </div>
               </div>
@@ -449,8 +446,7 @@
             <div class="production-blueprint-container" id="productionExplodedView">
               <div class="fea-lab-header" style="margin-bottom:16px;">
                 <div class="fea-lab-title-group">
-                  <span class="section-kicker kicker-dark" style="color:var(--primary);">ИНЖЕНЕРНЫЙ ЧЕРТЁЖ И ВЗРЫВ-СХЕМА</span>
-                  <h3 class="fea-lab-title">Взрыв-схема компонентов Focus Station</h3>
+                  <h2 class="fea-lab-title">Взрыв-схема компонентов Focus Station</h2>
                   <p class="fea-lab-subtitle">
                     Интерактивные хотспоты раскрывают устройство каждого узла: от вакуумной сушки древесины до прессованных резьбовых муфт и пробки.
                   </p>

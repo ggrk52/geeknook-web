@@ -84,11 +84,12 @@ test.describe('Live Stock Management & Cloudflare Worker Security', () => {
     // Public navigation / footers must NOT expose links to stock.html
     await expect(page.locator('a[href*="stock.html"]')).toHaveCount(0);
 
-    // Out-of-stock card disables quick-buy and quick-add buttons
+    // Out-of-stock card removes 1-click buy and disables quick-add button
     const doubleCard = page.locator('#desk-mat-double');
     await expect(doubleCard.locator('.card-stock-indicator')).toHaveClass(/out-of-stock/);
     await expect(doubleCard.locator('.stock-text')).toContainText('Нет в наличии');
-    await expect(doubleCard.locator('.btn-card-one-click')).toBeDisabled();
+    await expect(page.locator('.btn-card-one-click')).toHaveCount(0);
+    await expect(page.locator('#quickBuyModal')).toHaveCount(0);
     await expect(doubleCard.locator('.btn-card-quick-add')).toBeDisabled();
 
     // QuickView & category pages hide large stock numbers and allow >6 when capped
@@ -117,16 +118,21 @@ test.describe('Live Stock Management & Cloudflare Worker Security', () => {
     await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.geekNookApp && window.GEEKNOOK_DATA?.stock?.getMeta().serverConnected);
 
-    // Quick-buy the single remaining 80x40 Light Grey mat (20240408)
+    // Buy the single remaining 80x40 Light Grey mat (20240408) via cart checkout
     await page.locator('#desk-mat-light .btn-card-details').click();
     const modal = page.locator('#quickViewModal');
     await expect(modal.locator('.qv-live-stock-badge')).toContainText('Осталось: 1 шт.');
-    await modal.getByRole('button', { name: 'Купить в 1 клик' }).click();
+    await expect(modal.getByRole('button', { name: 'Купить в 1 клик' })).toHaveCount(0);
+    await modal.getByRole('button', { name: 'Добавить в корзину', exact: true }).click();
+    await expect(page.locator('#cartDrawerOverlay')).toHaveClass(/active/);
+    await page.getByRole('button', { name: 'Перейти к оформлению' }).click();
 
-    await page.locator('#quickBuyName').fill('Иван Иванов');
-    await page.locator('#quickBuyPhone').fill('9990001122');
-    await page.locator('#quickBuyConsentCheckbox').check();
-    await page.locator('#quickBuyModal button[type="submit"]').click();
+    await page.locator('#checkoutName').fill('Иван Иванов');
+    await page.locator('#checkoutPhone').fill('9990001122');
+    await page.locator('#checkoutEmail').fill('ivan@example.com');
+    await page.locator('#checkoutAddressInput').fill('MSK2181');
+    await page.locator('#checkoutConsentCheckbox').check();
+    await page.locator('#checkoutForm button[type="submit"]').click();
 
     await expect(page.locator('#successModal')).toHaveClass(/active/);
 

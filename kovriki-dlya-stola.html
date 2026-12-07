@@ -224,8 +224,9 @@
       --card-hover-border: rgba(43, 112, 240, 0.4);
       --text: #f0f0f3;
       --text-muted: #94a3b8;
-      --primary: #2b70f0;
-      --primary-hover: #1b5ed6;
+      --primary: #1d64e0;
+      --primary-hover: #1752ba;
+      --accent-ink: #60a5fa;
       --primary-glow: rgba(43, 112, 240, 0.28);
       --primary-surface: rgba(43, 112, 240, 0.1);
       --stat-blue: #38bdf8;
@@ -393,13 +394,11 @@
     .cat-hero h1 {
       font-family: var(--font-display);
       font-size: clamp(2rem, 4vw, 3.2rem);
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -0.03em;
       line-height: 1.15;
       margin-bottom: 18px;
-      background: linear-gradient(135deg, #ffffff 40%, #94a3b8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #ffffff;
     }
     .cat-hero-desc {
       font-size: clamp(1rem, 1.3vw, 1.15rem);
@@ -577,7 +576,7 @@
       gap: 6px;
       background: rgba(255, 255, 255, 0.03);
       padding: 4px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid var(--card-border);
       margin-bottom: 18px;
       max-width: 100%;
@@ -592,7 +591,7 @@
       font-size: 0.8rem;
       font-weight: 600;
       white-space: nowrap;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
       min-height: 44px;
       display: flex;
@@ -652,7 +651,7 @@
     }
     .price-old {
       font-size: 0.82rem;
-      color: #64748b;
+      color: #94a3b8;
       text-decoration: line-through;
       margin-top: -2px;
     }
@@ -931,10 +930,10 @@
       text-align: center;
       margin: 40px 0 60px;
     }
-    .bottom-cta h3 {
+    .bottom-cta h2 {
       font-family: var(--font-display);
       font-size: clamp(1.6rem, 2.5vw, 2.2rem);
-      font-weight: 800;
+      font-weight: 700;
       margin-bottom: 12px;
       color: #fff;
     }
@@ -1003,7 +1002,7 @@
       gap: 36px;
       margin-bottom: 36px;
     }
-    .footer-col h5 {
+    .footer-col h3 {
       color: #fff;
       font-family: var(--font-display);
       font-size: 0.95rem;
@@ -1021,7 +1020,7 @@
       padding-top: 24px;
       text-align: center;
       font-size: 0.8rem;
-      color: #64748b;
+      color: #94a3b8;
     }
 
     /* Toast Notification */
@@ -1115,7 +1114,7 @@
         <p>Войлочные и двусторонние коврики Geek Nook защищают столешницу. Подберите размер под клавиатуру, мышь или всю рабочую зону.</p>
         <a href="#productGrid">Выбрать коврик <span aria-hidden="true">&nbsp;↓</span></a>
       </div>
-      <img src="images/products/20240404-01.webp" width="800" height="800" fetchpriority="high" alt="Клавиатура на тёмном войлочном коврике Geek Nook" />
+      <img src="images/products/20240403-02.webp" width="800" height="800" fetchpriority="high" alt="Большой войлочный коврик Desk Mat XL на рабочем столе" />
     </section>
 
     <!-- Catalog Bar & Filter -->
@@ -1183,7 +1182,7 @@
           <h3 class="card-title">Desk Mat Dark</h3>
           <div class="card-material">Акустический шерстяной фетр 4 мм, лазерная кромка</div>
           <p class="card-desc">
-            Глубокий графитовый оттенок. Самый практичный коврик для тёмных рабочих сетапов и подставок из ореха. Высокая плотность фетра даёт идеальный баланс между скоростью и контролем мыши.
+            Глубокий графитовый оттенок. Самый практичный коврик для тёмных рабочих сетапов и подставок из ореха. Высокая плотность фетра даёт точный баланс между скоростью и контролем мыши.
           </p>
 
           <div class="card-size-switch" role="group" aria-label="Выбор размера коврика">
@@ -1506,7 +1505,7 @@
 
     <!-- Bottom Conversion CTA -->
     <section class="bottom-cta">
-      <h3>Соберите идеальный рабочий сетап с GeekNook</h3>
+      <h2>Подберите коврик Desk Mat под ваш рабочий стол</h2>
       <p>Оформите заказ на коврик Desk Mat с бесплатной доставкой СДЭК или напишите нашему инженеру в Telegram — мы поможем подобрать формат под ваш стол и ответим на любые вопросы.</p>
       <div class="cta-btns">
         <a href="#productGrid" class="btn-cta-primary">Выбрать модель коврика</a>
@@ -1528,10 +1527,10 @@
             <span style="font-weight:900;letter-spacing:0.05em;color:#fff;font-size:1.15rem;font-family:var(--font-display);">GEEK NOOK</span>
           </div>
           <p>Инженерия и эстетика рабочего пространства. Премиальные настольные подставки, органайзеры и коврики из массива дуба, ореха и войлока.</p>
-          <p style="margin-top:12px;font-size:0.8rem;color:#64748b;">Производство и разработка: г. Москва</p>
+          <p style="margin-top:12px;font-size:0.8rem;color:#94a3b8;">Производство и разработка: г. Москва</p>
         </div>
         <div class="footer-col">
-          <h5>Каталог и навигация</h5>
+          <h3>Каталог и навигация</h3>
           <a href="https://geeknook.ru/#boards">Все подставки Focus Station</a>
           <a href="https://geeknook.ru/podstavki-pod-monitor">Подставки под монитор (Категория)</a>
           <a href="https://geeknook.ru/kovriki-dlya-stola">Коврики Desk Mat</a>
@@ -1541,7 +1540,7 @@
           <a href="https://geeknook.ru/b2b">Корпоративные заказы B2B</a>
         </div>
         <div class="footer-col">
-          <h5>Контакты и сервис</h5>
+          <h3>Контакты и сервис</h3>
           <p>Телефон: <a href="tel:+70000000000" style="color:#fff;font-weight:600;display:inline;">+7 (000) 000-00-00</a></p>
           <p>Email: <a href="mailto:info@geeknook.ru" style="color:#fff;display:inline;">info@geeknook.ru</a></p>
           <p>Telegram: <a href="https://t.me/geeknook" target="_blank" rel="noopener" style="color:#38bdf8;display:inline;">@geeknook</a></p>

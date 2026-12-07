@@ -1,5 +1,5 @@
 // GeekNook module: cart-checkout.js
-import { PROMO_CODES, cartFlags, clampItemsToStock, dismissToasts, escapeHTML, formatPrice, modalManager, safeStorage, saveCart, showToast, soundEngine, state, toAssetUrl, trackGoal, triggerBadgeBounce, withActionLock } from './core.js';
+import { PROMO_CODES, cartFlags, clampItemsToStock, dismissToasts, escapeHTML, formatPrice, modalManager, safeStorage, saveCart, showToast, state, toAssetUrl, trackGoal, triggerBadgeBounce, withActionLock } from './core.js';
 import { closeModal, renderBundles, renderConfiguratorUI } from './catalog-modals.js';
 
 
@@ -143,9 +143,6 @@ export const checkStock = (additions = [], includeCart = true) => {
   return true;
 };
 
-export const checkQuickBuyStock = () => state.quickBuyProduct &&
-  checkStock([{ id: state.quickBuyProduct.id, option: state.quickBuyProductOption }], false);
-
 export const reconcileCartWithStock = (notify = false) => {
   const { items, adjusted } = clampItemsToStock(state.cart);
   if (adjusted) {
@@ -173,12 +170,8 @@ export const refreshCatalogStockUI = (opts = {}) => {
       if (textEl) textEl.textContent = info.text;
     }
     cardEl.classList.toggle('is-out-of-stock', unavailable);
-    cardEl.querySelectorAll('.quick-add-btn, .btn-card-quick-add, .btn-card-one-click').forEach(btn => {
+    cardEl.querySelectorAll('.quick-add-btn, .btn-card-quick-add').forEach(btn => {
       btn.disabled = unavailable;
-      if (btn.classList.contains('btn-card-one-click')) {
-        const span = btn.querySelector('span');
-        if (span) span.textContent = unavailable ? 'Нет в наличии' : 'В 1 клик';
-      }
     });
   });
 
@@ -254,7 +247,6 @@ export const addToCart = (productId, optionName = 'Стандарт', openDrawer
 
   saveCart();
   triggerBadgeBounce();
-  soundEngine.play('cart');
   showToast(`«${product.title} (${cleanOption})» добавлен в корзину!`);
 
   // Track Analytics & Ecommerce
@@ -310,7 +302,6 @@ export const quickAddWithFeedback = withActionLock((btnEl, productId, optionName
 
   saveCart();
   triggerBadgeBounce();
-  soundEngine.play('cart');
   showToast(`«${product.title}» добавлен в корзину!`, 'success');
 
   if (btnEl) {
@@ -588,7 +579,7 @@ export const updateCartUI = () => {
           <div class="cart-bundle-header">
             <div class="cart-bundle-badge">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-              <span>Комплект // Скидка 15%</span>
+              <span>Комплект · Скидка 15%</span>
             </div>
             <div class="cart-bundle-title">Коврик Desk Mat к полке</div>
           </div>
@@ -675,7 +666,6 @@ export const updateStickyBuyBarUI = () => {
 };
 
 export const handleStickyBuyAction = () => {
-  soundEngine.play('click');
   const totalCount = state.cart.reduce((sum, i) => sum + (parseInt(i.quantity, 10) || 0), 0);
   if (totalCount > 0) {
     openCartDrawer();
@@ -731,12 +721,10 @@ export const initMobileStickyBuyBar = () => {
 
 export const selectBundleMatVariant = (matId) => {
   state.selectedBundleMatId = matId;
-  soundEngine.play('click');
   updateCartUI();
 };
 
 export const addBundleMatToCart = (matId, sizeStr, customPrice) => {
-  soundEngine.play('cart');
   const matProduct = (typeof GEEKNOOK_DATA !== 'undefined' && GEEKNOOK_DATA.allProducts) 
     ? GEEKNOOK_DATA.allProducts.find(p => p.id === matId) 
     : null;
@@ -766,7 +754,7 @@ export const addBundleMatToCart = (matId, sizeStr, customPrice) => {
   }
   saveCart();
   triggerBadgeBounce();
-  showToast(`🎉 «${title}» добавлен в комплект со скидкой 15%!`, 'success');
+  showToast(`«${title}» добавлен в комплект со скидкой 15%`, 'success');
   updateCartUI();
 };
 
@@ -811,7 +799,6 @@ export const openMobileNav = () => {
   const nav = document.getElementById('mobileNavOverlay');
   if (nav) {
     modalManager.open(nav.id, { initialFocus: '.mobile-close-btn' });
-    soundEngine.updateButtonUI();
     const mobileCartBadge = document.getElementById('mobileNavCartCount');
     if (mobileCartBadge) {
       mobileCartBadge.textContent = state.cart.reduce((sum, i) => sum + (parseInt(i.quantity, 10) || 0), 0);
@@ -898,7 +885,7 @@ export const calculateCdekDelivery = async (city) => {
   const badgeCalc = document.getElementById('checkoutPvzBadgeCalc');
   const shipVal = document.getElementById('checkoutShippingVal');
   if (badgeCalc) {
-    badgeCalc.textContent = '🚚 Расчёт тарифа СДЭК...';
+    badgeCalc.textContent = 'Расчёт тарифа СДЭК...';
     badgeCalc.style.color = 'var(--text-muted)';
   }
   if (shipVal) {
@@ -1158,7 +1145,6 @@ export const toggleCardXRay = (productId, event) => {
     event.stopPropagation();
     event.preventDefault();
   }
-  soundEngine.play('snap');
   const blueprint = document.getElementById(`cardXray_${productId}`);
   if (!blueprint) return;
   const isActive = blueprint.classList.toggle('active');
@@ -1233,7 +1219,6 @@ export const addConfiguredBundleToCart = () => {
 
   saveCart();
   triggerBadgeBounce();
-  soundEngine.play('cart');
   closeModal('configuratorModal');
   showToast('Индивидуальный комплект добавлен в корзину!', 'success');
   openCartDrawer();
@@ -1613,157 +1598,6 @@ export const handleCheckoutSubmit = withActionLock(async (e) => {
 
 }, 400);
 
-// --- 1-CLICK QUICK BUY ---
-export const resolveQuickBuyBasePrice = (product, chosenOption) => {
-  let basePrice = Number(product?.price) || 19999;
-  if (chosenOption && chosenOption !== 'Стандарт') {
-    if (product?.skus?.[chosenOption]?.price) {
-      basePrice = Number(product.skus[chosenOption].price) || basePrice;
-    } else if (product?.optionPrices?.[chosenOption]) {
-      basePrice = Number(product.optionPrices[chosenOption]) || basePrice;
-    }
-  }
-  return basePrice;
-};
-
-export const renderQuickBuySummary = (product, chosenOption, promoMeta = null) => {
-  const summaryEl = document.getElementById('quickBuyProductSummary');
-  if (!summaryEl || !product) return;
-  summaryEl.setAttribute('data-prod-id', product.id);
-  summaryEl.setAttribute('data-prod-opt', chosenOption);
-  const safeTitle = escapeHTML(product.title);
-  const safeOpt = escapeHTML(chosenOption !== 'Стандарт' ? `(${chosenOption})` : '');
-  const basePrice = resolveQuickBuyBasePrice(product, chosenOption);
-  const sitePct = Number(state.siteDiscountPercent) || 0;
-  const minSub = Number(promoMeta?.minSubtotal) || 0;
-  const promoUnmet = Boolean(promoMeta && minSub > 0 && basePrice < minSub);
-  const promoPct = (promoMeta && !promoUnmet) ? (Number(promoMeta.discount) || 0) : 0;
-  const discountedPrice = discountedUnitPrice(basePrice, sitePct, promoPct);
-  const badgeLabel = GEEKNOOK_DATA?.formatDiscountBadge
-    ? GEEKNOOK_DATA.formatDiscountBadge(sitePct, promoPct)
-    : (promoPct > 0 ? `−${promoPct}%` : (sitePct > 0 ? `−${sitePct}%` : ''));
-  const hasDiscount = discountedPrice < basePrice;
-
-  summaryEl.innerHTML = `
-    <img class="quick-buy-prod-img" src="${toAssetUrl(product.images && product.images[0])}" alt="${safeTitle}" onerror="this.onerror=null;this.src=toAssetUrl('images/products/202404201-01.webp')" />
-    <div>
-      <div class="quick-buy-prod-title">${safeTitle} ${safeOpt}</div>
-      <div class="quick-buy-prod-price" style="display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
-        ${hasDiscount ? `<span style="text-decoration:line-through;color:var(--text-muted);font-size:0.9rem;opacity:0.75;">${formatPrice(basePrice)}</span>` : ''}
-        <span style="color:var(--text-main);font-weight:800;">${formatPrice(discountedPrice)}</span>
-        ${hasDiscount && badgeLabel ? `<span class="cart-item-discount-badge" style="background:rgba(16,185,129,0.15);color:#10b981;font-size:0.75rem;padding:2px 6px;border-radius:4px;font-weight:700;">${badgeLabel}</span>` : ''}
-      </div>
-    </div>
-  `;
-
-  const qbStatus = document.getElementById('quickBuyPromoStatus');
-  if (qbStatus) {
-    if (promoUnmet) {
-      qbStatus.textContent = `Промокод ${promoMeta.code} (−${promoMeta.discount}%) действует от ${formatPrice(minSub)}.`;
-      qbStatus.className = 'promo-status-msg';
-      qbStatus.style.display = 'block';
-    } else if (promoMeta && promoPct > 0) {
-      qbStatus.textContent = `✓ Промокод ${promoMeta.code} (−${promoPct}%) применён`;
-      qbStatus.className = 'promo-status-msg is-success';
-      qbStatus.style.display = 'block';
-    } else {
-      qbStatus.style.display = 'none';
-      qbStatus.textContent = '';
-    }
-  }
-};
-
-export const applyQuickBuyPromo = async () => {
-  const product = state.quickBuyProduct;
-  const option = state.quickBuyProductOption || 'Стандарт';
-  const basePrice = resolveQuickBuyBasePrice(product, option);
-  const input = document.getElementById('quickBuyPromo');
-  const code = input ? input.value.trim().toUpperCase() : '';
-  const qbStatus = document.getElementById('quickBuyPromoStatus');
-
-  if (!code) {
-    state.quickBuyPromoData = null;
-    renderQuickBuySummary(product, option, null);
-    if (qbStatus) { qbStatus.style.display = 'none'; qbStatus.textContent = ''; }
-    return false;
-  }
-
-  let resolved = null;
-  if (PROMO_CODES[code]) {
-    const p = PROMO_CODES[code];
-    const minSub = Number(p.minSubtotal) || 0;
-    if (minSub > 0 && basePrice < minSub) {
-      const msg = `Промокод ${code} действует от ${formatPrice(minSub)}`;
-      if (qbStatus) { qbStatus.textContent = msg; qbStatus.className = 'promo-status-msg is-error'; qbStatus.style.display = 'block'; }
-      showToast(msg, 'error');
-      return false;
-    }
-    resolved = { code, discount: p.discount, label: p.label || `${code} (−${p.discount}%)`, minSubtotal: minSub, source: 'local' };
-  } else if (typeof GEEKNOOK_DATA?.stock?.validatePromo === 'function') {
-    const res = await GEEKNOOK_DATA.stock.validatePromo(code, basePrice);
-    if (res && res.ok) {
-      resolved = { code: res.code, discount: res.discountPct, label: res.label, minSubtotal: Number(res.minSubtotal) || 0, source: 'server' };
-    } else {
-      const errMsg = res?.error || 'Неверный промокод';
-      state.quickBuyPromoData = null;
-      renderQuickBuySummary(product, option, null);
-      if (qbStatus) { qbStatus.textContent = errMsg; qbStatus.className = 'promo-status-msg is-error'; qbStatus.style.display = 'block'; }
-      showToast(errMsg, 'error');
-      return false;
-    }
-  }
-
-  if (!resolved) {
-    state.quickBuyPromoData = null;
-    if (qbStatus) { qbStatus.textContent = 'Неверный промокод'; qbStatus.className = 'promo-status-msg is-error'; qbStatus.style.display = 'block'; }
-    showToast('Неверный промокод', 'error');
-    return false;
-  }
-
-  state.quickBuyPromoData = resolved;
-  renderQuickBuySummary(product, option, resolved);
-  showToast(`Промокод ${resolved.code} (−${resolved.discount}%) применён`, 'success');
-  return true;
-};
-
-export const openQuickBuy = (productId) => {
-  if (window.geekNookCdekPicker && typeof window.geekNookCdekPicker.preload === 'function') {
-    window.geekNookCdekPicker.preload();
-  }
-  const product = GEEKNOOK_DATA?.allProducts?.find(p => p.id === productId);
-  if (!product) return;
-  state.quickBuyProduct = product;
-
-  // Check if quick view is open and has an active option
-  const qvModal = document.getElementById('quickViewModal');
-  let chosenOption = 'Стандарт';
-  if (qvModal && qvModal.classList.contains('active')) {
-    const activeChip = qvModal.querySelector('.option-chip.active');
-    if (activeChip) chosenOption = activeChip.getAttribute('data-val') || 'Стандарт';
-    modalManager.close('quickViewModal');
-  }
-  state.quickBuyProductOption = resolveOptionForProduct(product, chosenOption);
-  chosenOption = state.quickBuyProductOption;
-  if (!checkQuickBuyStock()) return;
-
-  const activePromoMeta = getActivePromoData();
-  state.quickBuyPromoData = activePromoMeta;
-  renderQuickBuySummary(product, chosenOption, activePromoMeta);
-
-  const qPromoInput = document.getElementById('quickBuyPromo');
-  if (qPromoInput) {
-    qPromoInput.value = activePromoMeta ? activePromoMeta.code : '';
-  }
-
-  const qbSubmitBtn = document.querySelector('#quickBuyModal button[type="submit"]');
-  if (qbSubmitBtn) {
-    qbSubmitBtn.disabled = false;
-    qbSubmitBtn.innerHTML = 'Подтвердить заказ в 1 клик';
-  }
-
-  modalManager.open('quickBuyModal');
-};
-
 export const getProductMeta = (prodId, optionStr = '') => {
   const allProds = (typeof GEEKNOOK_DATA !== 'undefined' && Array.isArray(GEEKNOOK_DATA?.allProducts))
     ? GEEKNOOK_DATA.allProducts
@@ -2092,214 +1926,6 @@ export const dispatchUnifiedOrder = async (orderPayload) => {
   return updateOrderReceipt(std.orderNumberStr, { ...orderSummary, stockStatus: 'confirmed' });
 };
 
-export const dispatchQuickBuyOrder = async (orderPayload) => {
-  return dispatchUnifiedOrder({
-    ...orderPayload,
-    type: 'quick_buy'
-  });
-};
-
-export const handleQuickBuySubmit = withActionLock(async (e) => {
-  if (e && e.preventDefault) e.preventDefault();
-  if (!checkQuickBuyStock()) return;
-  if (document.querySelector('#quickBuyModal button[type="submit"]')?.disabled) return;
-  const nameInput = document.getElementById('quickBuyName');
-  const phoneInput = document.getElementById('quickBuyPhone');
-
-  // 152-FZ Personal Data Consent Validation
-  const qConsentInput = document.getElementById('quickBuyConsentCheckbox');
-  const qConsentErrEl = document.getElementById('quickBuyConsentError');
-  if (qConsentErrEl) qConsentErrEl.style.display = 'none';
-
-  if (qConsentInput && !qConsentInput.checked) {
-    if (qConsentErrEl) {
-      qConsentErrEl.textContent = 'Подтвердите согласие на обработку данных (152-ФЗ)';
-      qConsentErrEl.style.display = 'block';
-    }
-    qConsentInput.focus();
-    showToast('Подтвердите согласие на обработку персональных данных', 'error');
-    return;
-  }
-
-  if (nameInput) nameInput.classList.remove('input-error');
-  if (phoneInput) phoneInput.classList.remove('input-error');
-
-  const rawName = (nameInput ? nameInput.value : '').trim();
-  if (!rawName || rawName.length < 2) {
-    if (nameInput) {
-      nameInput.classList.add('input-error');
-      nameInput.focus();
-    }
-    showToast('Пожалуйста, укажите ваше имя', 'error');
-    return;
-  }
-
-  const rawPhone = (phoneInput ? phoneInput.value : '').trim();
-  const digitsOnly = rawPhone.replace(/\D/g, '');
-  const phoneDigits = (digitsOnly.startsWith('7') || digitsOnly.startsWith('8')) ? digitsOnly.slice(1) : digitsOnly;
-  if (phoneDigits.length !== 10) {
-    if (phoneInput) {
-      phoneInput.classList.add('input-error');
-      phoneInput.focus();
-    }
-    showToast('Введите полный номер телефона (10 цифр)', 'error');
-    return;
-  }
-
-  const formattedPhone = `+7 (${phoneDigits.slice(0, 3)}) ${phoneDigits.slice(3, 6)}-${phoneDigits.slice(6, 8)}-${phoneDigits.slice(8, 10)}`;
-  const safeName = escapeHTML(rawName);
-  const safePhone = escapeHTML(formattedPhone);
-  let prod = state.quickBuyProduct;
-  if (!prod) {
-    const summaryEl = document.getElementById('quickBuyProductSummary');
-    const fallbackId = summaryEl?.getAttribute('data-prod-id') || 'focus-station-walnut';
-    prod = GEEKNOOK_DATA?.allProducts?.find(p => p.id === fallbackId) || {
-      id: 'focus-station-walnut',
-      title: 'Focus Station Walnut',
-      price: 19999
-    };
-    state.quickBuyProduct = prod;
-  }
-
-  const qbSubmitBtn = document.querySelector('#quickBuyModal button[type="submit"]');
-  if (qbSubmitBtn) {
-    qbSubmitBtn.disabled = true;
-    qbSubmitBtn.innerHTML = '<span style="display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.6s linear infinite;margin-right:8px;vertical-align:middle;"></span><span>Оформляем заказ...</span>';
-  }
-
-  let option = state.quickBuyProductOption;
-  if (!option) {
-    const summaryEl = document.getElementById('quickBuyProductSummary');
-    option = summaryEl?.getAttribute('data-prod-opt') || 'Стандарт';
-    state.quickBuyProductOption = option;
-  }
-  const basePrice = resolveQuickBuyBasePrice(prod, option);
-
-  const promoInput = document.getElementById('quickBuyPromo');
-  let promoCodeVal = promoInput ? promoInput.value.trim().toUpperCase() : '';
-  let promoPct = 0;
-  let appliedPromo = '';
-
-  if (promoCodeVal) {
-    if (PROMO_CODES[promoCodeVal]) {
-      const minSub = Number(PROMO_CODES[promoCodeVal].minSubtotal) || 0;
-      if (minSub > 0 && basePrice < minSub) {
-        showToast(`Промокод ${promoCodeVal} действует от ${formatPrice(minSub)}`, 'error');
-        if (qbSubmitBtn) { qbSubmitBtn.disabled = false; qbSubmitBtn.innerHTML = 'Подтвердить заказ в 1 клик'; }
-        return;
-      }
-      promoPct = PROMO_CODES[promoCodeVal].discount;
-      appliedPromo = promoCodeVal;
-    } else if (state.quickBuyPromoData && state.quickBuyPromoData.code === promoCodeVal) {
-      const minSub = Number(state.quickBuyPromoData.minSubtotal) || 0;
-      if (minSub > 0 && basePrice < minSub) {
-        showToast(`Промокод ${promoCodeVal} действует от ${formatPrice(minSub)}`, 'error');
-        if (qbSubmitBtn) { qbSubmitBtn.disabled = false; qbSubmitBtn.innerHTML = 'Подтвердить заказ в 1 клик'; }
-        return;
-      }
-      promoPct = Number(state.quickBuyPromoData.discount) || 0;
-      appliedPromo = promoCodeVal;
-    } else if (typeof GEEKNOOK_DATA?.stock?.validatePromo === 'function') {
-      const res = await GEEKNOOK_DATA.stock.validatePromo(promoCodeVal, basePrice);
-      if (!res || !res.ok) {
-        showToast(res?.error || 'Неверный или недействительный промокод', 'error');
-        if (qbSubmitBtn) { qbSubmitBtn.disabled = false; qbSubmitBtn.innerHTML = 'Подтвердить заказ в 1 клик'; }
-        return;
-      }
-      promoPct = Number(res.discountPct) || 0;
-      appliedPromo = res.code;
-      state.quickBuyPromoData = { code: res.code, discount: promoPct, minSubtotal: Number(res.minSubtotal) || 0, source: 'server' };
-    } else {
-      showToast('Неверный промокод', 'error');
-      if (qbSubmitBtn) { qbSubmitBtn.disabled = false; qbSubmitBtn.innerHTML = 'Подтвердить заказ в 1 клик'; }
-      return;
-    }
-  }
-
-  const sitePct = Number(state.siteDiscountPercent) || 0;
-  const finalPrice = discountedUnitPrice(basePrice, sitePct, promoPct);
-  const discountAmount = Math.max(0, basePrice - finalPrice);
-
-  const safeTitle = escapeHTML(prod.title);
-  const safeOpt = escapeHTML(option !== 'Стандарт' ? `(${option})` : '');
-  const orderNumber = 'GN-1C-' + Math.floor(100000 + Math.random() * 900000);
-
-  const orderPayload = {
-    order_number: orderNumber,
-    name: rawName,
-    phone: formattedPhone,
-    product_id: prod.id,
-    product_title: prod.title,
-    product_option: option,
-    price: finalPrice,
-    base_price: basePrice,
-    discount_amount: discountAmount,
-    discount_percent: sitePct,
-    promo_discount_percent: promoPct,
-    promo_code: appliedPromo,
-    utm: getCapturedUtm(),
-    timestamp: new Date().toISOString()
-  };
-
-  // Dispatch the order to all channels (API, Telegram, LocalStorage)
-  try {
-    displayStockStatus(await dispatchQuickBuyOrder(orderPayload));
-  } catch(err) {
-    console.warn('[GeekNook] dispatchQuickBuyOrder error:', err);
-    showToast(err?.isStockError ? err.message : 'Не удалось отправить заказ. Проверьте соединение и попробуйте ещё раз.', 'error');
-    if (qbSubmitBtn) { qbSubmitBtn.disabled = false; qbSubmitBtn.innerHTML = 'Подтвердить заказ в 1 клик'; }
-    return;
-  }
-
-  modalManager.close('quickBuyModal');
-
-  const detailsEl = document.getElementById('successOrderDetails');
-  if (detailsEl) {
-    const promoDesc = describeCartPromotion(sitePct, promoPct, appliedPromo, discountAmount);
-    const promoHtml = discountAmount > 0
-      ? `<div style="margin-bottom:8px;color:#10b981;"><strong>Скидка (${promoDesc}):</strong> -${formatPrice(discountAmount)}</div>`
-      : '';
-
-    detailsEl.innerHTML = `
-      <div style="margin-bottom:8px;"><strong>Тип заказа:</strong> Быстрый заказ в 1 клик</div>
-      <div style="margin-bottom:8px;"><strong>Номер заказа:</strong> #${orderNumber}</div>
-      <div style="margin-bottom:8px;"><strong>Контактное лицо:</strong> ${safeName} (${safePhone})</div>
-      <div style="margin-bottom:8px;"><strong>Товар:</strong> ${safeTitle} ${safeOpt}</div>
-      ${promoHtml}
-      <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);font-weight:800;font-size:1.1rem;color:var(--primary);">
-        Сумма к оплате: ${formatPrice(finalPrice)}
-      </div>
-      <div style="margin-top:8px;font-size:0.85rem;color:var(--text-muted);">
-        Менеджер свяжется с вами по номеру ${safePhone} в течение 10 минут для подтверждения адреса доставки СДЭК.
-      </div>
-    `;
-  }
-
-  if (soundEngine && typeof soundEngine.play === 'function') {
-    soundEngine.play('success');
-  }
-
-  // Track Analytics & Ecommerce
-  if (window.geekNookAnalytics && typeof window.geekNookAnalytics.trackOrderSubmit === 'function') {
-    window.geekNookAnalytics.trackOrderSubmit(orderNumber, finalPrice, [{
-      id: prod.id,
-      name: prod.title,
-      price: finalPrice,
-      quantity: 1,
-      option: safeOpt
-    }], 'СДЭК Быстрый (1 клик)', 'Уточнить при звонке');
-  }
-  trackGoal('quick_buy_submit');
-
-  modalManager.open('successModal');
-  showToast('Быстрый заказ оформлен! Менеджер свяжется с вами.', 'success');
-
-  if (qbSubmitBtn) {
-    qbSubmitBtn.disabled = false;
-    qbSubmitBtn.innerHTML = 'Подтвердить заказ в 1 клик';
-  }
-}, 400);
-
 export const getCapturedUtm = () => {
   if (window.geekNookAnalytics && typeof window.geekNookAnalytics.getUtmParams === 'function') {
     return window.geekNookAnalytics.getUtmParams();
@@ -2337,12 +1963,6 @@ export const formatUtmForMessage = () => {
     .filter(k => params[k])
     .map(k => `${k}: ${params[k]}`);
   return pairs.length > 0 ? pairs.join(', ') : '';
-};
-
-export const quickBuyViaTelegram = () => {
-  modalManager.close('quickBuyModal');
-  openCheckout();
-  showToast('Оформите заказ через официальную корзину', 'info');
 };
 
 // --- OFFICIAL CHECKOUT REDIRECTION ---

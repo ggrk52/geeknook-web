@@ -42,5 +42,5 @@ To guarantee rapid First Contentful Paint (FCP) and zero blocking on mobile (320
    - Implemented via `window.geekNookApp.ensureThreeLoaded(callback)`.
 
 2. **CDEK Points Catalog (`js/data/cdek-popular.js`, ~348 KB)**:
-   - **Lazy-loaded on demand**: Only fetched when the user triggers the checkout process (`openCheckout` or `openQuickBuy`) or opens the PVZ selector.
+   - **Lazy-loaded on demand**: Only fetched when the user triggers the checkout process (`openCheckout`) or opens the PVZ selector.
    - Implemented via `window.geekNookCdekPicker.preload()`.
