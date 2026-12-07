@@ -17,14 +17,14 @@
   <meta property="og:title" content="Коврики для рабочего стола из войлока и кожи | GeekNook Desk Mat">
   <meta property="og:description" content="Премиальные настольные коврики для рабочего стола: натуральный шерстяной войлок 4 мм, противоскользящая силиконовая основа, размеры до 120×60 см. Сделано в России.">
   <meta property="og:url" content="https://geeknook.ru/kovriki-dlya-stola">
-  <meta property="og:image" content="https://geeknook.ru/images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg">
+  <meta property="og:image" content="https://geeknook.ru/images/products/20240404-01.webp">
   <meta property="og:site_name" content="GeekNook">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Коврики для рабочего стола из войлока и кожи | GeekNook Desk Mat">
   <meta name="twitter:description" content="Премиальные настольные коврики: войлок 4 мм, лазерная запайка кромки, размеры от 80×40 до 120×60 см.">
-  <meta name="twitter:image" content="https://geeknook.ru/images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg">
+  <meta name="twitter:image" content="https://geeknook.ru/images/products/20240404-01.webp">
 
   <!-- Schema.org Microdata: CollectionPage, BreadcrumbList, ItemList, FAQPage, Organization -->
   <script type="application/ld+json">
@@ -92,7 +92,7 @@
               "name": "Desk Mat Light (Светло-серый фетр)",
               "description": "Коврик для стола из натурального войлока толщиной 4 мм с силиконовой противоскользящей основой. Размеры 80×40, 100×50 и 120×60 см.",
               "url": "https://geeknook.ru/kovriki-dlya-stola#desk-mat-light",
-              "image": "https://geeknook.ru/images/tild3332-3332-4262-b533-663938666636__1_4.jpg",
+              "image": "https://geeknook.ru/images/products/20240408-01.webp",
               "brand": { "@type": "Brand", "name": "GeekNook" },
               "offers": {
                 "@type": "AggregateOffer",
@@ -112,7 +112,7 @@
               "name": "Desk Mat Dark (Графитовый фетр)",
               "description": "Практичный тёмный коврик из акустического фетра с лазерной запайкой кромки. Размеры 80×40, 100×50 и 120×60 см.",
               "url": "https://geeknook.ru/kovriki-dlya-stola#desk-mat-dark",
-              "image": "https://geeknook.ru/images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg",
+              "image": "https://geeknook.ru/images/products/20240404-01.webp",
               "brand": { "@type": "Brand", "name": "GeekNook" },
               "offers": {
                 "@type": "AggregateOffer",
@@ -132,7 +132,7 @@
               "name": "Desk Mat XL (Формат 120×60 см)",
               "description": "Увеличенный коврик на весь рабочий стол. Полное зонирование клавиатуры, мыши и гаджетов на плотном 4 мм войлоке.",
               "url": "https://geeknook.ru/kovriki-dlya-stola#desk-mat-xl",
-              "image": "https://geeknook.ru/images/tild3139-3036-4738-b765-383337383336__dsc_3319.jpg",
+              "image": "https://geeknook.ru/images/products/20240403-01.webp",
               "brand": { "@type": "Brand", "name": "GeekNook" },
               "offers": {
                 "@type": "Offer",
@@ -150,7 +150,7 @@
               "name": "Desk Mat Double (Шерсть + Экокожа)",
               "description": "Двусторонний премиальный коврик 90×45 см. Одна сторона — натуральный серый фетр, вторая — гладкая влагозащитная экокожа.",
               "url": "https://geeknook.ru/kovriki-dlya-stola#desk-mat-double",
-              "image": "https://geeknook.ru/images/tild3163-3433-4266-a564-373463643232__dsc_3411_.jpg",
+              "image": "https://geeknook.ru/images/products/mats-common-layers.webp",
               "brand": { "@type": "Brand", "name": "GeekNook" },
               "offers": {
                 "@type": "Offer",
@@ -498,7 +498,8 @@
     .card-img-wrap {
       position: relative;
       width: 100%;
-      height: 250px;
+      aspect-ratio: 4 / 3;
+      height: auto;
       background: #07090c;
       overflow: hidden;
       display: flex;
@@ -572,22 +573,25 @@
     /* Size Switcher */
     .card-size-switch {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
       background: rgba(255, 255, 255, 0.03);
       padding: 4px;
       border-radius: 8px;
       border: 1px solid var(--card-border);
       margin-bottom: 18px;
-      overflow-x: auto;
+      max-width: 100%;
     }
     .size-btn {
-      flex: 1;
+      flex: 1 1 auto;
+      min-width: 0;
       padding: 8px 6px;
       background: transparent;
       border: none;
       color: var(--text-muted);
       font-size: 0.8rem;
       font-weight: 600;
+      white-space: nowrap;
       border-radius: 6px;
       cursor: pointer;
       min-height: 44px;
@@ -1111,7 +1115,7 @@
         <p>Войлочные и двусторонние коврики Geek Nook защищают столешницу. Подберите размер под клавиатуру, мышь или всю рабочую зону.</p>
         <a href="#productGrid">Выбрать коврик <span aria-hidden="true">&nbsp;↓</span></a>
       </div>
-      <img src="images/catalog-desk-mat.webp" width="800" height="800" fetchpriority="high" alt="Клавиатура на тёмном войлочном коврике Geek Nook" />
+      <img src="images/products/20240404-01.webp" width="800" height="800" fetchpriority="high" alt="Клавиатура на тёмном войлочном коврике Geek Nook" />
     </section>
 
     <!-- Catalog Bar & Filter -->
@@ -1132,7 +1136,7 @@
       <article class="prod-card" id="desk-mat-light" data-category="felt">
         <div class="card-img-wrap">
           <span class="card-badge">Светло-серый войлок</span>
-          <img src="images/tild3332-3332-4262-b533-663938666636__1_4.jpg" alt="Коврик для стола Desk Mat Light" loading="lazy" decoding="async">
+          <img src="images/products/20240408-01.webp" alt="Коврик для стола Desk Mat Light" loading="lazy" decoding="async">
         </div>
         <div class="card-info">
           <h3 class="card-title">Desk Mat Light</h3>
@@ -1173,7 +1177,7 @@
       <article class="prod-card" id="desk-mat-dark" data-category="felt">
         <div class="card-img-wrap">
           <span class="card-badge">Тёмный графит</span>
-          <img src="images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg" alt="Коврик для стола Desk Mat Dark" loading="lazy" decoding="async">
+          <img src="images/products/20240404-01.webp" alt="Коврик для стола Desk Mat Dark" loading="lazy" decoding="async">
         </div>
         <div class="card-info">
           <h3 class="card-title">Desk Mat Dark</h3>
@@ -1214,7 +1218,7 @@
       <article class="prod-card" id="desk-mat-xl" data-category="xl">
         <div class="card-img-wrap">
           <span class="card-badge">Формат XL (120×60)</span>
-          <img src="images/tild3139-3036-4738-b765-383337383336__dsc_3319.jpg" alt="Большой коврик на весь стол Desk Mat XL" loading="lazy" decoding="async">
+          <img src="images/products/20240403-01.webp" alt="Большой коврик на весь стол Desk Mat XL" loading="lazy" decoding="async">
         </div>
         <div class="card-info">
           <h3 class="card-title">Desk Mat XL (120 × 60 см)</h3>
@@ -1253,7 +1257,7 @@
       <article class="prod-card" id="desk-mat-double" data-category="double">
         <div class="card-img-wrap">
           <span class="card-badge">Двусторонний</span>
-          <img src="images/tild3163-3433-4266-a564-373463643232__dsc_3411_.jpg" alt="Двусторонний кожаный коврик Desk Mat Double" loading="lazy" decoding="async">
+          <img src="images/products/mats-common-layers.webp" alt="Двусторонний кожаный коврик Desk Mat Double" loading="lazy" decoding="async">
         </div>
         <div class="card-info">
           <h3 class="card-title">Desk Mat Double (Шерсть + Кожа)</h3>
@@ -1740,10 +1744,10 @@
       };
 
       const images = {
-        'desk-mat-light': 'images/tild3332-3332-4262-b533-663938666636__1_4.jpg',
-        'desk-mat-dark': 'images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg',
-        'desk-mat-xl': 'images/tild3139-3036-4738-b765-383337383336__dsc_3319.jpg',
-        'desk-mat-double': 'images/tild6138-3463-4138-b133-323262633039__2.jpg'
+        'desk-mat-light': 'images/products/20240408-01.webp',
+        'desk-mat-dark': 'images/products/20240404-01.webp',
+        'desk-mat-xl': 'images/products/20240403-01.webp',
+        'desk-mat-double': 'images/products/mats-common-layers.webp'
       };
 
       let price = 1499;

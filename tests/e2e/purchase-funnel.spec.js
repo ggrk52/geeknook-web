@@ -273,3 +273,62 @@ test('QuickView announces variant switch via aria-live and focus management hold
   await expect(openDetails).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+
+test('Catalog product photos load cleanly and QuickView switches images and thumb strips across variants', async ({ page }) => {
+  await setupPageRoutes(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.geekNookApp && window.GEEKNOOK_DATA?.allProducts?.length));
+
+  // Verify every catalog & bundle image loads cleanly after bringing cards into view
+  await page.evaluate(async () => {
+    const imgs = Array.from(document.querySelectorAll('.product-item-card img, .bundle-card img'));
+    imgs.forEach(img => { img.loading = 'eager'; });
+    for (const img of imgs) {
+      img.scrollIntoView({ behavior: 'instant', block: 'center' });
+      if (!img.complete) {
+        await new Promise(res => {
+          img.addEventListener('load', res, { once: true });
+          img.addEventListener('error', res, { once: true });
+          setTimeout(res, 4000);
+        });
+      }
+    }
+  });
+  const brokenCatalogImgs = await page.evaluate(() => {
+    return Array.from(document.querySelectorAll('.product-item-card img, .bundle-card img'))
+      .filter(img => !img.complete || img.naturalWidth <= 0)
+      .map(img => img.getAttribute('src'));
+  });
+  expect(brokenCatalogImgs).toEqual([]);
+
+  // Check Focus Station Walnut 85 см -> 116 см image + thumb strip switch
+  await page.evaluate(() => window.geekNookApp.openQuickView('focus-station-walnut'));
+  const modal = page.locator('#quickViewModal');
+  await expect(modal).toHaveClass(/active/);
+  await expect(modal.locator('#qvMainImg')).toHaveAttribute('src', /202404201-01\.webp/);
+  await modal.locator('.option-chip[data-val="116 см"]').click();
+  await expect(modal.locator('#qvMainImg')).toHaveAttribute('src', /202404202-01\.webp/);
+  await expect(modal.locator('.quick-thumb img').first()).toHaveAttribute('src', /202404202-01\.webp/);
+
+  // Check Gamepad Stand Xbox/PS5 -> Nintendo Switch switch
+  await page.evaluate(() => window.geekNookApp.openQuickView('gamepad-stand'));
+  await expect(modal.locator('#qvMainImg')).toHaveAttribute('src', /202404210-01\.webp/);
+  await modal.locator('.option-chip[data-val="Nintendo Switch"]').click();
+  await expect(modal.locator('#qvMainImg')).toHaveAttribute('src', /202404209-01\.webp/);
+  await expect(modal.locator('.qv-verified-article')).toHaveText('202404209');
+
+  // Check Phone Dock Black steel -> Walnut switch
+  await page.evaluate(() => window.geekNookApp.openQuickView('phone-dock'));
+  await expect(modal.locator('#qvMainImg')).toHaveAttribute('src', /202404208-01\.webp/);
+  await modal.locator('.option-chip[data-val="Орех (Walnut)"]').click();
+  await expect(modal.locator('#qvMainImg')).toHaveAttribute('src', /202404220-01\.webp/);
+  await expect(modal.locator('.qv-verified-article')).toHaveText('202404220');
+  await expect(modal.locator('#qvPriceCurrent')).toContainText('4 999');
+
+  // Check Desk Mat Light 80x40 -> 120x60 dimensional diagram thumb switch
+  await page.evaluate(() => window.geekNookApp.openQuickView('desk-mat-light'));
+  await modal.locator('.option-chip[data-val="120 × 60 см"]').click();
+  const light120Thumbs = await modal.locator('.quick-thumb img').evaluateAll(els => els.map(e => e.getAttribute('src') || ''));
+  expect(light120Thumbs.some(s => s.includes('20240411-spec-120x60.webp'))).toBe(true);
+});

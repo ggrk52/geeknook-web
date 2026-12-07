@@ -187,7 +187,7 @@ def render_slide_1(c):
     draw_card(c, rx, ry, rw, rh)
     
     img_h = 185
-    draw_clipped_image(c, rx + 12, ry + rh - img_h - 12, rw - 24, img_h, 'images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg', radius=6)
+    draw_clipped_image(c, rx + 12, ry + rh - img_h - 12, rw - 24, img_h, 'images/products/202404201-01.webp', radius=6)
     
     draw_badge(c, rx + 16, ry + 56, "Флагманская серия Focus Station", "blue")
     

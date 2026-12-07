@@ -264,7 +264,7 @@ export const sanitizeCart = (raw) => {
       }
     }
     if (!image) {
-      image = 'images/tild6138-3463-4138-b133-323262633039__2.jpg';
+      image = 'images/products/202404201-01.webp';
     }
 
     if (sanitizedMap.has(cartKey)) {

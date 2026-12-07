@@ -991,8 +991,10 @@ textarea:focus-visible {
 }
 
 .product-img-box {
-  background: #f8fafc;
-  height: 230px;
+  background: #ffffff;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
   border-radius: var(--radius-md);
   overflow: hidden;
   display: flex;
@@ -1003,14 +1005,15 @@ textarea:focus-visible {
   position: relative;
   border: 1px solid rgba(0, 0, 0, 0.04);
   transform: translateZ(10px);
-  padding: 10px;
+  padding: 0;
 }
 
 .product-img-box img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
+  display: block;
   transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -2047,6 +2050,7 @@ textarea:focus-visible {
   width: 100%;
   max-width: 960px;
   max-height: 90vh;
+  overflow-x: hidden;
   overflow-y: auto;
   position: relative;
   box-shadow: var(--shadow-lg);
@@ -2096,16 +2100,22 @@ textarea:focus-visible {
 /* Quick View Inner Grid */
 .quick-view-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 36px;
   padding: 40px;
 }
 
+.quick-view-grid > * {
+  min-width: 0;
+}
+
 .quick-gallery-main {
-  height: 380px;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
   border-radius: var(--radius-md);
   overflow: hidden;
-  background: var(--surface);
+  background: #ffffff;
   border: 1px solid var(--border);
   margin-bottom: 12px;
   display: flex;
@@ -2117,23 +2127,27 @@ textarea:focus-visible {
 .quick-gallery-main img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
-  padding: 14px;
+  padding: 0;
+  display: block;
 }
 
 .quick-gallery-thumbs {
   display: flex;
   gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding-block: 4px;
+  -webkit-overflow-scrolling: touch;
 }
 
 .quick-thumb {
-  width: 64px;
-  height: 64px;
+  width: 72px;
+  height: 54px;
   border-radius: var(--radius-sm);
-  object-fit: contain;
-  object-position: center;
-  padding: 4px;
+  padding: 0;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
   cursor: pointer;
@@ -2400,6 +2414,7 @@ textarea:focus-visible {
 
 .mobile-nav-body {
   flex: 1;
+  overflow-x: hidden;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
@@ -2970,6 +2985,7 @@ textarea:focus-visible {
 
 .config-addons-list {
   max-height: 220px;
+  overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -3217,6 +3233,7 @@ textarea:focus-visible {
 .cart-scrollable-body {
   flex: 1 1 auto;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   display: flex;
@@ -3717,19 +3734,21 @@ textarea:focus-visible {
     grid-template-columns: 1fr;
   }
   .quick-view-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 24px 20px;
     gap: 24px;
   }
   .quick-gallery-main {
-    height: 280px;
+    aspect-ratio: 4 / 3;
+    height: auto;
   }
   .product-img-box {
-    height: 210px;
-    padding: 8px;
+    aspect-ratio: 4 / 3;
+    height: auto;
+    padding: 0;
   }
   .product-img-box .card-img-hover {
-    padding: 8px;
+    padding: 0;
   }
   .configurator-callout-box {
     flex-direction: column;
@@ -3954,18 +3973,20 @@ textarea:focus-visible {
     gap: 18px;
   }
   .quick-gallery-main {
-    height: 220px;
+    aspect-ratio: 4 / 3;
+    height: auto;
   }
   .product-img-box {
-    height: 190px;
-    padding: 6px;
+    aspect-ratio: 4 / 3;
+    height: auto;
+    padding: 0;
   }
   .product-img-box .card-img-hover {
-    padding: 6px;
+    padding: 0;
   }
   .quick-thumb {
-    width: 52px;
-    height: 52px;
+    width: 60px;
+    height: 45px;
   }
 
   /* Cart Drawer on Phones */
@@ -4166,8 +4187,9 @@ textarea:focus-visible {
 .product-img-box .card-img-main {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
+  display: block;
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
 }
 
@@ -4177,9 +4199,10 @@ textarea:focus-visible {
   left: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
-  padding: 10px;
+  padding: 0;
+  display: block;
   opacity: 0;
   transform: scale(1.01);
   transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
@@ -5140,6 +5163,7 @@ textarea:focus-visible {
   line-height: 1.75;
   color: var(--text-main);
   max-height: 60vh;
+  overflow-x: hidden;
   overflow-y: auto;
   padding-right: 8px;
 }
@@ -5302,6 +5326,7 @@ textarea:focus-visible {
 
 .cmd-palette-results {
   max-height: 380px;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 8px;
 }
@@ -6246,7 +6271,7 @@ textarea:focus-visible {
 .bundle-card-img-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--surface-secondary);
 }
@@ -6254,9 +6279,10 @@ textarea:focus-visible {
 .bundle-card-img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
-  padding: 12px;
+  padding: 0;
+  display: block;
   transition: transform 0.5s ease;
 }
 
@@ -10075,6 +10101,7 @@ body.modal-open .support-widget-wrap {
 
 .cdek-points-scroll {
   flex: 1;
+  overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding: 10px;
@@ -10844,11 +10871,12 @@ body:has(.modal-backdrop.active) .cookie-consent-banner {
 
 @media (max-width: 360px) {
   .product-img-box {
-    height: 175px;
-    padding: 4px;
+    aspect-ratio: 4 / 3;
+    height: auto;
+    padding: 0;
   }
   .product-img-box .card-img-hover {
-    padding: 4px;
+    padding: 0;
   }
   .cookie-consent-actions {
     flex-direction: column;
@@ -11861,6 +11889,7 @@ body:has(.modal-backdrop.active) .cookie-consent-banner {
   max-width: 920px;
   width: 95vw;
   max-height: 92vh;
+  overflow-x: hidden;
   overflow-y: auto;
   background: #0f172a;
   padding: 0;
@@ -15148,8 +15177,8 @@ body:has(.modal-backdrop.active) .cookie-consent-banner {
   outline-offset: 3px;
 }
 .quick-thumb { flex-shrink: 0; }
-.quick-thumb img { width: 100%; height: 100%; object-fit: contain; }
-.quick-gallery-thumbs { overflow-x: auto; padding-block: 4px; }
+.quick-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.quick-gallery-thumbs { max-width: 100%; overflow-x: auto; padding-block: 4px; }
 .quick-thumb:focus-visible, .qv-fit-guide summary { cursor: pointer; padding-block: 8px; }
 .qv-fit-guide summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
 .qv-stand-comparison { display: grid; gap: 12px; margin-block: 12px; }

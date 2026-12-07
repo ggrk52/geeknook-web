@@ -247,7 +247,7 @@ export const addToCart = (productId, optionName = 'Стандарт', openDrawer
       title: product.title,
       option: cleanOption,
       price: finalPrice,
-      image: variantObj?.image || (product.images && product.images[0]) || 'images/tild6138-3463-4138-b133-323262633039__2.jpg',
+      image: variantObj?.image || (product.images && product.images[0]) || 'images/products/202404201-01.webp',
       quantity: 1
     });
   }
@@ -303,7 +303,7 @@ export const quickAddWithFeedback = withActionLock((btnEl, productId, optionName
       title: product.title,
       option: cleanOption,
       price: finalPrice,
-      image: variantObj?.image || (product.images && product.images[0]) || 'images/tild6138-3463-4138-b133-323262633039__2.jpg',
+      image: variantObj?.image || (product.images && product.images[0]) || 'images/products/202404201-01.webp',
       quantity: 1
     });
   }
@@ -535,7 +535,7 @@ export const updateCartUI = () => {
 
         return `
           <div class="cart-item-row">
-            <img class="cart-item-thumb" src="${toAssetUrl(item.image)}" alt="${safeTitle}" onerror="this.onerror=null;this.src=toAssetUrl('images/tild6138-3463-4138-b133-323262633039__2.jpg')" />
+            <img class="cart-item-thumb" src="${toAssetUrl(item.image)}" alt="${safeTitle}" onerror="this.onerror=null;this.src=toAssetUrl('images/products/202404201-01.webp')" />
             <div class="cart-item-info">
               <div class="cart-item-top">
                 <div class="cart-item-title">${safeTitle}</div>
@@ -571,9 +571,9 @@ export const updateCartUI = () => {
     if (hasShelf && !hasMat) {
       const selectedMatId = state.selectedBundleMatId || 'desk-mat-dark';
       const matOptions = [
-        { id: 'desk-mat-dark', name: 'Тёмный фетр', size: '80 × 40 см', price: 1499, discPrice: 1274, img: 'images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg' },
-        { id: 'desk-mat-light', name: 'Серый меланж', size: '80 × 40 см', price: 1499, discPrice: 1274, img: 'images/tild3139-3036-4738-b765-383337383336__dsc_3319.jpg' },
-        { id: 'desk-mat-xl', name: 'XL Формат', size: '120 × 60 см', price: 2999, discPrice: 2549, img: 'images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg' }
+        { id: 'desk-mat-dark', name: 'Тёмный фетр', size: '80 × 40 см', price: 1499, discPrice: 1274, img: 'images/products/20240404-01.webp' },
+        { id: 'desk-mat-light', name: 'Серый меланж', size: '80 × 40 см', price: 1499, discPrice: 1274, img: 'images/products/20240408-01.webp' },
+        { id: 'desk-mat-xl', name: 'XL Формат', size: '120 × 60 см', price: 2999, discPrice: 2549, img: 'images/products/20240403-01.webp' }
       ];
       for (const mat of matOptions) {
         const variant = GEEKNOOK_DATA.getVariant(mat.id, mat.size);
@@ -745,7 +745,7 @@ export const addBundleMatToCart = (matId, sizeStr, customPrice) => {
   const price = variant ? Math.round((variant.price ?? matProduct.price) * 0.85) : customPrice || 1274;
   const image = (matProduct && matProduct.images && matProduct.images[0]) 
     ? matProduct.images[0] 
-    : 'images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg';
+    : 'images/products/20240404-01.webp';
   const option = `В комплекте со скидкой 15% (${sizeStr || '80 × 40 см'})`;
   if (!checkStock([{ id: matId, option }])) return;
   const cartKey = `${matId}_${option}`;
@@ -1645,7 +1645,7 @@ export const renderQuickBuySummary = (product, chosenOption, promoMeta = null) =
   const hasDiscount = discountedPrice < basePrice;
 
   summaryEl.innerHTML = `
-    <img class="quick-buy-prod-img" src="${toAssetUrl(product.images && product.images[0])}" alt="${safeTitle}" onerror="this.onerror=null;this.src=toAssetUrl('images/tild6138-3463-4138-b133-323262633039__2.jpg')" />
+    <img class="quick-buy-prod-img" src="${toAssetUrl(product.images && product.images[0])}" alt="${safeTitle}" onerror="this.onerror=null;this.src=toAssetUrl('images/products/202404201-01.webp')" />
     <div>
       <div class="quick-buy-prod-title">${safeTitle} ${safeOpt}</div>
       <div class="quick-buy-prod-price" style="display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">

@@ -35,11 +35,17 @@ const GEEKNOOK_DATA = {
       shortDescr: "Премиальная подставка под монитор из американского ореха. Доступна в 2 размерах: 85 см и 116 см.",
       fullDescr: "Подставка под монитор GEEK NOOK Focus Station из натурального американского ореха с модульной системой T-Track. Поднимает монитор на эргономичную высоту 9 см для глаз, снижая напряжение в шее. Верхний и нижний пазы позволяют закрепить держатели для ноутбука, планшета, наушников или смартфона. Доступна в двух версиях: 85 см (85×9×23 см) и 116 см (116×9×23 см).",
       images: [
-        "images/focus-station-walnut-studio.jpg",
-        "images/tild6465-3266-4533-a430-386238316561__noroot.webp",
-        "images/tild6337-3037-4130-b431-313237393034__noroot.webp",
-        "images/tild3863-6135-4434-b961-646561306333__noroot.webp",
-        "images/laptop-open-walnut.jpg"
+        "images/products/202404201-01.webp",
+        "images/products/202404201-02.webp",
+        "images/products/202404201-03.webp",
+        "images/products/202404201-04.webp",
+        "images/products/202404201-05.webp",
+        "images/products/202404201-06.webp",
+        "images/products/202404201-07.webp",
+        "images/products/202404201-08.webp",
+        "images/products/202404201-09.webp",
+        "images/products/202404201-10.webp",
+        "images/products/202404201-11.webp"
       ],
       options: {
         lengths: ["85 см", "116 см"]
@@ -53,8 +59,8 @@ const GEEKNOOK_DATA = {
         "116 см": 29000
       },
       skus: {
-        "85 см": { sku: "1000830012", part: "202404201", barcode: "460042888801", officialName: "Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Орех", dimensions: "85 × 9 × 23 см", price: 19999, oldPrice: 25000, weight: "3,85 кг" },
-        "116 см": { sku: "1000830013", part: "202404202", barcode: "460042888804", officialName: "Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Орех", dimensions: "116 × 9 × 23 см", price: 24999, oldPrice: 29000, weight: "5,75 кг" }
+        "85 см": { sku: "1000830012", part: "202404201", barcode: "460042888801", officialName: "Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Орех", dimensions: "85 × 9 × 23 см", price: 19999, oldPrice: 25000, weight: "3,85 кг", image: "images/products/202404201-01.webp", images: ["images/products/202404201-01.webp", "images/products/202404201-02.webp", "images/products/202404201-03.webp", "images/products/202404201-04.webp", "images/products/202404201-05.webp", "images/products/202404201-06.webp", "images/products/202404201-07.webp", "images/products/202404201-08.webp", "images/products/202404201-09.webp", "images/products/202404201-10.webp", "images/products/202404201-11.webp"] },
+        "116 см": { sku: "1000830013", part: "202404202", barcode: "460042888804", officialName: "Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Орех", dimensions: "116 × 9 × 23 см", price: 24999, oldPrice: 29000, weight: "5,75 кг", image: "images/products/202404202-01.webp", images: ["images/products/202404202-01.webp", "images/products/202404202-02.webp", "images/products/202404202-03.webp", "images/products/202404202-04.webp", "images/products/202404202-05.webp", "images/products/202404202-06.webp", "images/products/202404202-07.webp", "images/products/202404202-08.webp", "images/products/202404202-09.webp", "images/products/202404202-10.webp", "images/products/202404202-11.webp", "images/products/202404202-12.webp"] }
       }
     },
     {
@@ -86,11 +92,15 @@ const GEEKNOOK_DATA = {
       shortDescr: "Компактная настольная подставка из натурального дуба с тёплым золотистым отливом. 2 размера: 85 см и 116 см.",
       fullDescr: "Тёплый оттенок натурального дуба придает рабочему месту скандинавский уют и визуальную лёгкость. Фирменная модульная система T-Track позволяет закрепить любые аксессуары GeekNook. Доступна в двух версиях: 85 см (85×9×23 см) и 116 см (116×9×23 см).",
       images: [
-        "images/tild3136-6262-4465-a663-376665626135__photo.jpg",
-        "images/tild3637-3261-4364-b133-386465326266__16.jpg",
-        "images/tild3061-6130-4334-b165-653434346664__noroot.webp",
-        "images/tild3336-6362-4438-b464-353462393033__noroot.webp",
-        "images/tild3865-6364-4366-b431-633031353238__27.jpg"
+        "images/products/2024042003-01.webp",
+        "images/products/2024042003-02.webp",
+        "images/products/2024042003-03.webp",
+        "images/products/2024042003-04.webp",
+        "images/products/2024042003-05.webp",
+        "images/products/2024042003-06.webp",
+        "images/products/2024042003-07.webp",
+        "images/products/2024042003-08.webp",
+        "images/products/2024042003-09.webp"
       ],
       options: {
         lengths: ["85 см", "116 см"]
@@ -104,8 +114,8 @@ const GEEKNOOK_DATA = {
         "116 см": 29000
       },
       skus: {
-        "85 см": { sku: "1000830014", part: "2024042003", barcode: "460042888802", officialName: "Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Дуб", dimensions: "85 × 9 × 23 см", price: 19999, oldPrice: 25000, weight: "3,85 кг" },
-        "116 см": { sku: "1000830015", part: "2024042004", barcode: "460042888805", officialName: "Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Дуб", dimensions: "116 × 9 × 23 см", price: 24999, oldPrice: 29000, weight: "5,75 кг" }
+        "85 см": { sku: "1000830014", part: "2024042003", barcode: "460042888802", officialName: "Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Дуб", dimensions: "85 × 9 × 23 см", price: 19999, oldPrice: 25000, weight: "3,85 кг", image: "images/products/2024042003-01.webp", images: ["images/products/2024042003-01.webp", "images/products/2024042003-02.webp", "images/products/2024042003-03.webp", "images/products/2024042003-04.webp", "images/products/2024042003-05.webp", "images/products/2024042003-06.webp", "images/products/2024042003-07.webp", "images/products/2024042003-08.webp", "images/products/2024042003-09.webp"] },
+        "116 см": { sku: "1000830015", part: "2024042004", barcode: "460042888805", officialName: "Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Дуб", dimensions: "116 × 9 × 23 см", price: 24999, oldPrice: 29000, weight: "5,75 кг", image: "images/products/2024042004-01.webp", images: ["images/products/2024042004-01.webp", "images/products/2024042004-02.webp", "images/products/2024042004-03.webp", "images/products/2024042004-04.webp", "images/products/2024042004-05.webp", "images/products/2024042004-06.webp", "images/products/2024042004-07.webp", "images/products/2024042004-08.webp", "images/products/2024042004-09.webp", "images/products/2024042004-10.webp", "images/products/2024042004-11.webp"] }
       }
     },
     {
@@ -137,12 +147,16 @@ const GEEKNOOK_DATA = {
       shortDescr: "Флагманская подставка под монитор с модульной направляющей T-Track. Идеальная геометрия и премиальная текстура тёмного дерева. 2 размера: 85 см и 116 см.",
       fullDescr: "Подставка под монитор GEEK NOOK Focus Station из натурального чёрного дерева с модульной системой T-Track для удобной настройки под себя. Поднимает монитор на эргономичную высоту 9 см для глаз, снижая напряжение в шее. Верхний и нижний пазы позволяют закрепить держатели для ноутбука, планшета, наушников или смартфона. Доступна в двух версиях: 85 см (85×9×23 см) и 116 см (116×9×23 см).",
       images: [
-        "images/tild6138-3463-4138-b133-323262633039__2.jpg",
-        "images/tild6165-6131-4832-b030-623064313136__15.jpg",
-        "images/tild6264-3532-4630-b339-653731393531__noroot.webp",
-        "images/tild6166-6164-4438-a332-393734376130__noroot.webp",
-        "images/tild6466-6435-4637-b438-346463303531__12.jpg",
-        "images/tild6633-3236-4433-a537-306430356538__6.jpg"
+        "images/products/202404205-01.webp",
+        "images/products/202404205-02.webp",
+        "images/products/202404205-03.webp",
+        "images/products/202404205-04.webp",
+        "images/products/202404205-05.webp",
+        "images/products/202404205-06.webp",
+        "images/products/202404205-07.webp",
+        "images/products/202404205-08.webp",
+        "images/products/202404205-09.webp",
+        "images/products/202404205-10.webp"
       ],
       options: {
         lengths: ["85 см", "116 см"]
@@ -156,8 +170,8 @@ const GEEKNOOK_DATA = {
         "116 см": 29000
       },
       skus: {
-        "85 см": { sku: "1000830016", part: "202404205", barcode: "460042888803", officialName: "Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Чёрный", dimensions: "85 × 9 × 23 см", price: 19999, oldPrice: 25000, weight: "3,85 кг" },
-        "116 см": { sku: "1000830017", part: "2024042006", barcode: "460042888806", officialName: "Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Чёрный", dimensions: "116 × 9 × 23 см", price: 24999, oldPrice: 29000, weight: "5,75 кг" }
+        "85 см": { sku: "1000830016", part: "202404205", barcode: "460042888803", officialName: "Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Чёрный", dimensions: "85 × 9 × 23 см", price: 19999, oldPrice: 25000, weight: "3,85 кг", image: "images/products/202404205-01.webp", images: ["images/products/202404205-01.webp", "images/products/202404205-02.webp", "images/products/202404205-03.webp", "images/products/202404205-04.webp", "images/products/202404205-05.webp", "images/products/202404205-06.webp", "images/products/202404205-07.webp", "images/products/202404205-08.webp", "images/products/202404205-09.webp", "images/products/202404205-10.webp"] },
+        "116 см": { sku: "1000830017", part: "2024042006", barcode: "460042888806", officialName: "Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Чёрный", dimensions: "116 × 9 × 23 см", price: 24999, oldPrice: 29000, weight: "5,75 кг", image: "images/products/2024042006-01.webp", images: ["images/products/2024042006-01.webp", "images/products/2024042006-02.webp", "images/products/2024042006-03.webp", "images/products/2024042006-04.webp", "images/products/2024042006-05.webp", "images/products/2024042006-06.webp", "images/products/2024042006-07.webp", "images/products/2024042006-08.webp", "images/products/2024042006-09.webp", "images/products/2024042006-10.webp", "images/products/2024042006-11.webp", "images/products/2024042006-12.webp"] }
       }
     }
   ],
@@ -190,8 +204,17 @@ const GEEKNOOK_DATA = {
       shortDescr: "Кронштейн для наушников с фетровой подложкой. Крепится в паз T-Track и всегда держит наушники под рукой.",
       fullDescr: "Кронштейн для наушников подходит для всех полноразмерных моделей. Крепится к любой модели подставки GEEK NOOK Focus Station, свободно перемещается по длине и фиксируется. Изготавливается из стали, контактная дуга проложена плотным фетром, исключающим царапины и деформацию оголовья.",
       images: [
-        "images/tild3031-6663-4663-a262-613532636338__photo.jpg",
-        "images/headphone-stand-walnut.jpg"
+        "images/products/202404207-01.webp",
+        "images/products/202404207-02.webp",
+        "images/products/202404207-03.webp",
+        "images/products/202404207-04.webp",
+        "images/products/202404207-05.webp",
+        "images/products/202404207-06.webp",
+        "images/products/202404207-07.webp",
+        "images/products/202404207-08.webp",
+        "images/products/202404207-09.webp",
+        "images/products/202404207-10.webp",
+        "images/products/202404207-11.webp"
       ]
     },
     {
@@ -219,8 +242,12 @@ const GEEKNOOK_DATA = {
       shortDescr: "Эргономичная подставка для геймпадов PlayStation, Xbox и Nintendo Switch. Фиксирует контроллер под удобным углом.",
       fullDescr: "Держатель для контроллера спроектирован с учетом геометрии современных геймпадов. Фетровые демпферы бережно фиксируют корпус, не допуская люфтов и потертостей.",
       images: [
-        "images/tild3039-3737-4533-b936-653936613663__2_2.jpg",
-        "images/tild3165-3839-4064-b237-353264643561__3_1.jpg"
+        "images/products/202404210-01.webp",
+        "images/products/202404210-02.webp",
+        "images/products/202404210-03.webp",
+        "images/products/202404210-04.webp",
+        "images/products/202404210-05.webp",
+        "images/products/202404210-06.webp"
       ],
       options: {
         variants: ["Xbox / PS5", "Nintendo Switch"]
@@ -230,8 +257,8 @@ const GEEKNOOK_DATA = {
         "Nintendo Switch": 2999
       },
       skus: {
-        "Xbox / PS5": { sku: "GN-ACC-002", part: "202404210", barcode: "460042888815", price: 2999, dimensions: "19,1 × 6 × 8 см" },
-        "Nintendo Switch": { sku: "GN-ACC-002-NS", part: "202404209", barcode: "460042888814", price: 2999, dimensions: "19,1 × 5,6 × 11,6 см" }
+        "Xbox / PS5": { sku: "GN-ACC-002", part: "202404210", barcode: "460042888815", price: 2999, dimensions: "19,1 × 6 × 8 см", image: "images/products/202404210-01.webp", images: ["images/products/202404210-01.webp", "images/products/202404210-02.webp", "images/products/202404210-03.webp", "images/products/202404210-04.webp", "images/products/202404210-05.webp", "images/products/202404210-06.webp"] },
+        "Nintendo Switch": { sku: "GN-ACC-002-NS", part: "202404209", barcode: "460042888814", price: 2999, dimensions: "19,1 × 5,6 × 11,6 см", image: "images/products/202404209-01.webp", images: ["images/products/202404209-01.webp", "images/products/202404209-02.webp", "images/products/202404209-03.webp", "images/products/202404209-04.webp", "images/products/202404209-05.webp", "images/products/202404209-06.webp", "images/products/202404209-07.webp", "images/products/202404209-08.webp", "images/products/202404209-09.webp", "images/products/202404209-10.webp", "images/products/202404209-11.webp"] }
       }
     },
     {
@@ -259,8 +286,12 @@ const GEEKNOOK_DATA = {
       shortDescr: "Подвесная или настольная док-станция для смартфона. Доступна в матовой стали и массиве ореха.",
       fullDescr: "Закрепляется по центру или сбоку подставки Focus Station (стальная версия) либо устанавливается отдельно на столе (версия из американского ореха). Позволяет считывать уведомления и разблокировать телефон через FaceID во время работы.",
       images: [
-        "images/tild6566-3439-4264-a237-633566656531__6.jpg",
-        "images/phone-dock-walnut.jpg"
+        "images/products/202404208-01.webp",
+        "images/products/202404208-02.webp",
+        "images/products/202404208-03.webp",
+        "images/products/202404208-04.webp",
+        "images/products/202404208-05.webp",
+        "images/products/202404208-06.webp"
       ],
       options: {
         variants: ["Чёрный (сталь)", "Орех (Walnut)"]
@@ -270,8 +301,8 @@ const GEEKNOOK_DATA = {
         "Орех (Walnut)": 4999
       },
       skus: {
-        "Чёрный (сталь)": { sku: "GN-ACC-003", part: "202404208", barcode: "460042888811", price: 2999, dimensions: "14,6 × 4 × 6,1 см", image: "images/tild6566-3439-4264-a237-633566656531__6.jpg" },
-        "Орех (Walnut)": { sku: "GN-ACC-003-W", part: "202404220", barcode: "460042888823", price: 4999, dimensions: "11 × 10,3 × 11 см", image: "images/phone-dock-walnut.jpg" }
+        "Чёрный (сталь)": { sku: "GN-ACC-003", part: "202404208", barcode: "460042888811", price: 2999, dimensions: "14,6 × 4 × 6,1 см", image: "images/products/202404208-01.webp", images: ["images/products/202404208-01.webp", "images/products/202404208-02.webp", "images/products/202404208-03.webp", "images/products/202404208-04.webp", "images/products/202404208-05.webp", "images/products/202404208-06.webp"] },
+        "Орех (Walnut)": { sku: "GN-ACC-003-W", part: "202404220", barcode: "460042888823", price: 4999, dimensions: "11 × 10,3 × 11 см", image: "images/products/202404220-01.webp", images: ["images/products/202404220-01.webp", "images/products/202404220-02.webp", "images/products/202404220-03.webp", "images/products/202404220-04.webp", "images/products/202404220-05.webp", "images/products/202404220-06.webp", "images/products/202404220-07.webp", "images/products/202404220-08.webp", "images/products/202404220-09.webp"] }
       }
     },
     {
@@ -299,8 +330,15 @@ const GEEKNOOK_DATA = {
       shortDescr: "Подвесной металлический кабель-менеджер для сетевых фильтров и блоков питания. Никаких проводов на столе.",
       fullDescr: "Скрывает визуальный шум проводов позади подставки. Все блоки питания и излишки кабелей аккуратно укладываются в вентилируемый металлический лоток.",
       images: [
-        "images/tild3931-6666-4933-a466-373836393933__1.jpg",
-        "images/tild3164-3565-4065-b830-316632303363__3_2.jpg"
+        "images/products/202404206-01.webp",
+        "images/products/202404206-02.webp",
+        "images/products/202404206-03.webp",
+        "images/products/202404206-04.webp",
+        "images/products/202404206-05.webp",
+        "images/products/202404206-06.webp",
+        "images/products/202404206-07.webp",
+        "images/products/202404206-08.webp",
+        "images/products/202404206-09.webp"
       ]
     },
     {
@@ -328,9 +366,22 @@ const GEEKNOOK_DATA = {
       shortDescr: "Поднимает экран ноутбука в одну линию с основным монитором, разгружая шею.",
       fullDescr: "Позволяет комфортно работать с двумя экранами. Устанавливается в боковой паз подставки Focus Station.",
       images: [
-        "images/tild6164-3836-4261-b133-303933386431__1_3.jpg",
-        "images/laptop-open-walnut.jpg",
-        "images/tild3964-6430-4136-a462-383932396266___.jpg"
+        "images/products/202404204-01.webp",
+        "images/products/202404204-02.webp",
+        "images/products/202404204-03.webp",
+        "images/products/202404204-04.webp",
+        "images/products/202404204-05.webp",
+        "images/products/202404204-06.webp",
+        "images/products/202404204-07.webp",
+        "images/products/202404204-08.webp",
+        "images/products/202404204-09.webp",
+        "images/products/202404204-10.webp",
+        "images/products/202404204-11.webp",
+        "images/products/202404204-12.webp",
+        "images/products/202404204-13.webp",
+        "images/products/202404204-14.webp",
+        "images/products/202404204-15.webp",
+        "images/products/202404204-16.webp"
       ]
     },
     {
@@ -358,8 +409,15 @@ const GEEKNOOK_DATA = {
       shortDescr: "Вертикальный фиксатор закрытого ноутбука. Освобождает максимум места на столе.",
       fullDescr: "Специальный карман с мягким фетровым ложем удерживает ноутбук вертикально. Идеально для работы с внешним монитором.",
       images: [
-        "images/tild6336-3964-4636-b638-653866643238__1_2.jpg",
-        "images/tild6164-3836-4261-b133-303933386431__1_3.jpg"
+        "images/products/202404203-01.webp",
+        "images/products/202404203-02.webp",
+        "images/products/202404203-03.webp",
+        "images/products/202404203-04.webp",
+        "images/products/202404203-05.webp",
+        "images/products/202404203-06.webp",
+        "images/products/202404203-07.webp",
+        "images/products/202404203-08.webp",
+        "images/products/202404203-09.webp"
       ]
     },
     {
@@ -387,8 +445,15 @@ const GEEKNOOK_DATA = {
       shortDescr: "Подвешивает Mac Studio или Mac mini под полку Focus Station. Полное освобождение стола.",
       fullDescr: "Специальная инженерная полка подвешивает ваш Mac снизу основания, сохраняя идеальную циркуляцию воздуха и свободный доступ к разъёмам.",
       images: [
-        "images/tild3132-6562-4533-a638-646132613661__1_1.jpg",
-        "images/tild6565-3263-4938-b233-376334646532__14.jpg"
+        "images/products/202404217-01.webp",
+        "images/products/202404217-02.webp",
+        "images/products/202404217-03.webp",
+        "images/products/202404217-04.webp",
+        "images/products/202404217-05.webp",
+        "images/products/202404217-06.webp",
+        "images/products/202404217-07.webp",
+        "images/products/202404217-08.webp",
+        "images/products/202404217-09.webp"
       ]
     },
     {
@@ -416,8 +481,15 @@ const GEEKNOOK_DATA = {
       shortDescr: "Подвесной кронштейн-полка для размещения вспомогательной техники и девайсов.",
       fullDescr: "Кронштейн-полка для размещения техники габаритом до 19,5 × 4 × 19,5 см. Крепится к любой модели подставки GEEK NOOK Focus Station, регулируется под удобное положение. Сделан из прочного металла — долговечный и надёжный.",
       images: [
-        "images/tild3163-3638-4266-a466-333336306565__3_3.jpg",
-        "images/u-shelf-side.jpg"
+        "images/products/202404219-01.webp",
+        "images/products/202404219-02.webp",
+        "images/products/202404219-03.webp",
+        "images/products/202404219-04.webp",
+        "images/products/202404219-05.webp",
+        "images/products/202404219-06.webp",
+        "images/products/202404219-07.webp",
+        "images/products/202404219-08.webp",
+        "images/products/202404219-09.webp"
       ]
     },
     {
@@ -443,8 +515,15 @@ const GEEKNOOK_DATA = {
       shortDescr: "Широкая металлическая полка 45 см для размещения аудиоинтерфейсов, планшетов и документов.",
       fullDescr: "Прочная стальная полка подвешивается под столешницу подставки Focus Station, организуя второй ярус хранения.",
       images: [
-        "images/bracket-shelf-45.jpg",
-        "images/shelf-45-setup.jpg"
+        "images/products/202404214-01.webp",
+        "images/products/202404214-02.webp",
+        "images/products/202404214-03.webp",
+        "images/products/202404214-04.webp",
+        "images/products/202404214-05.webp",
+        "images/products/202404214-06.webp",
+        "images/products/202404214-07.webp",
+        "images/products/202404214-08.webp",
+        "images/products/202404214-09.webp"
       ]
     },
     {
@@ -470,8 +549,17 @@ const GEEKNOOK_DATA = {
       shortDescr: "Специальный кронштейн для консоли Nintendo Switch OLED / V2 с фетровой защитой.",
       fullDescr: "Надежно фиксирует игровую консоль под рукой, сохраняя свободное пространство стола.",
       images: [
-        "images/tild3837-6338-4566-a662-396338323238__2_3.jpg",
-        "images/tild3039-3737-4533-b936-653936613663__2_2.jpg"
+        "images/products/202404218-01.webp",
+        "images/products/202404218-02.webp",
+        "images/products/202404218-03.webp",
+        "images/products/202404218-04.webp",
+        "images/products/202404218-05.webp",
+        "images/products/202404218-06.webp",
+        "images/products/202404218-07.webp",
+        "images/products/202404218-08.webp",
+        "images/products/202404218-09.webp",
+        "images/products/202404218-10.webp",
+        "images/products/202404218-11.webp"
       ]
     },
     {
@@ -497,7 +585,14 @@ const GEEKNOOK_DATA = {
       shortDescr: "Миниатюрный клипс-органайзер для точечной фиксации проводов зарядки и периферии.",
       fullDescr: "Удерживает кабели в направляющем пазе, предотвращая их соскальзывание со стола.",
       images: [
-        "images/tild3931-6666-4933-a466-373836393933__1.jpg"
+        "images/products/202404213-01.webp",
+        "images/products/202404213-02.webp",
+        "images/products/202404213-03.webp",
+        "images/products/202404213-04.webp",
+        "images/products/202404213-05.webp",
+        "images/products/202404213-06.webp",
+        "images/products/202404213-07.webp",
+        "images/products/202404213-08.webp"
       ]
     }
   ],
@@ -528,8 +623,18 @@ const GEEKNOOK_DATA = {
       shortDescr: "Светло-серый шерстяной войлок. Акустический комфорт, глухой приятный звук клавиатуры и тепло для рук.",
       fullDescr: "Плотный прессованный фетр гасит паразитные резонансы при быстрой печати, согревает запястья в прохладной комнате и защищает столешницу.",
       images: [
-        "images/tild3332-3332-4262-b533-663938666636__1_4.jpg",
-        "images/tild3163-3433-4266-a564-373463643232__dsc_3411_.jpg"
+        "images/products/20240408-01.webp",
+        "images/products/20240408-spec-80x40.webp",
+        "images/products/20240408-02.webp",
+        "images/products/20240408-03.webp",
+        "images/products/20240408-04.webp",
+        "images/products/20240408-05.webp",
+        "images/products/20240408-06.webp",
+        "images/products/20240408-07.webp",
+        "images/products/20240408-08.webp",
+        "images/products/20240408-09.webp",
+        "images/products/mats-common-box.webp",
+        "images/products/mats-common-unbox.webp"
       ],
       options: {
         sizes: ["80 × 40 см", "100 × 50 см", "120 × 60 см"]
@@ -540,9 +645,9 @@ const GEEKNOOK_DATA = {
         "120 × 60 см": 2999
       },
       skus: {
-        "80 × 40 см": { sku: "GN-MAT-001-S", part: "20240408", barcode: "460040420208", price: 1499, dimensions: "80 × 40 см" },
-        "100 × 50 см": { sku: "GN-MAT-001-M", part: "20240410", barcode: "460040420210", price: 2499, dimensions: "100 × 50 см" },
-        "120 × 60 см": { sku: "GN-MAT-001-L", part: "20240411", barcode: "460040420211", price: 2999, dimensions: "120 × 60 см" }
+        "80 × 40 см": { sku: "GN-MAT-001-S", part: "20240408", barcode: "460040420208", price: 1499, dimensions: "80 × 40 см", image: "images/products/20240408-01.webp", images: ["images/products/20240408-01.webp", "images/products/20240408-spec-80x40.webp", "images/products/20240408-02.webp", "images/products/20240408-03.webp", "images/products/20240408-04.webp", "images/products/20240408-05.webp", "images/products/mats-common-box.webp"] },
+        "100 × 50 см": { sku: "GN-MAT-001-M", part: "20240410", barcode: "460040420210", price: 2499, dimensions: "100 × 50 см", image: "images/products/20240408-01.webp", images: ["images/products/20240408-01.webp", "images/products/20240410-spec-100x50.webp", "images/products/20240408-08.webp", "images/products/20240408-02.webp", "images/products/20240408-06.webp", "images/products/mats-common-unbox.webp"] },
+        "120 × 60 см": { sku: "GN-MAT-001-L", part: "20240411", barcode: "460040420211", price: 2999, dimensions: "120 × 60 см", image: "images/products/20240408-01.webp", images: ["images/products/20240408-01.webp", "images/products/20240411-spec-120x60.webp", "images/products/20240408-09.webp", "images/products/20240408-06.webp", "images/products/20240408-07.webp", "images/products/mats-common-boxes.webp"] }
       }
     },
     {
@@ -569,8 +674,13 @@ const GEEKNOOK_DATA = {
       shortDescr: "Классический тёмный графитовый коврик. Прекрасно гармонирует с чёрными девайсами и тёмным деревом.",
       fullDescr: "Самый практичный коврик для темных сетапов. Высокая плотность фетра обеспечивает плавное и четкое скольжение мыши.",
       images: [
-        "images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg",
-        "images/tild3139-3036-4738-b765-383337383336__dsc_3319.jpg"
+        "images/products/20240404-01.webp",
+        "images/products/20240404-spec-80x40.webp",
+        "images/products/20240404-02.webp",
+        "images/products/20240404-03.webp",
+        "images/products/20240404-04.webp",
+        "images/products/mats-common-box.webp",
+        "images/products/mats-common-unbox.webp"
       ],
       options: {
         sizes: ["80 × 40 см", "100 × 50 см", "120 × 60 см"]
@@ -581,9 +691,9 @@ const GEEKNOOK_DATA = {
         "120 × 60 см": 2999
       },
       skus: {
-        "80 × 40 см": { sku: "GN-MAT-002-S", part: "20240404", barcode: "460040420204", price: 1499, dimensions: "80 × 40 см" },
-        "100 × 50 см": { sku: "GN-MAT-002-M", part: "20240406", barcode: "460040420206", price: 2499, dimensions: "100 × 50 см" },
-        "120 × 60 см": { sku: "GN-MAT-002-L", part: "20240407", barcode: "460040420207", price: 2999, dimensions: "120 × 60 см" }
+        "80 × 40 см": { sku: "GN-MAT-002-S", part: "20240404", barcode: "460040420204", price: 1499, dimensions: "80 × 40 см", image: "images/products/20240404-01.webp", images: ["images/products/20240404-01.webp", "images/products/20240404-spec-80x40.webp", "images/products/20240404-02.webp", "images/products/20240404-03.webp", "images/products/mats-common-box.webp"] },
+        "100 × 50 см": { sku: "GN-MAT-002-M", part: "20240406", barcode: "460040420206", price: 2499, dimensions: "100 × 50 см", image: "images/products/20240404-01.webp", images: ["images/products/20240404-01.webp", "images/products/20240406-spec-100x50.webp", "images/products/20240404-02.webp", "images/products/20240404-04.webp", "images/products/mats-common-unbox.webp"] },
+        "120 × 60 см": { sku: "GN-MAT-002-L", part: "20240407", barcode: "460040420207", price: 2999, dimensions: "120 × 60 см", image: "images/products/20240404-01.webp", images: ["images/products/20240404-01.webp", "images/products/20240407-spec-120x60.webp", "images/products/20240404-03.webp", "images/products/20240404-04.webp", "images/products/mats-common-boxes.webp"] }
       }
     },
     {
@@ -610,8 +720,15 @@ const GEEKNOOK_DATA = {
       shortDescr: "Большой коврик для полной организации рабочей зоны. Вмещает полноразмерную клавиатуру и мышь с широким размахом.",
       fullDescr: "Формат XL покрывает всё ключевое пространство перед монитором. Руки полностью лежат на приятном материале, не касаясь холодного стола.",
       images: [
-        "images/tild3139-3036-4738-b765-383337383336__dsc_3319.jpg",
-        "images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg"
+        "images/products/20240403-01.webp",
+        "images/products/20240403-spec-120x60.webp",
+        "images/products/20240403-02.webp",
+        "images/products/20240403-03.webp",
+        "images/products/20240403-04.webp",
+        "images/products/20240403-05.webp",
+        "images/products/20240403-06.webp",
+        "images/products/mats-common-box.webp",
+        "images/products/mats-common-unbox.webp"
       ],
       options: {
         sizes: ["120 × 60 см", "100 × 50 см", "80 × 40 см"]
@@ -622,9 +739,9 @@ const GEEKNOOK_DATA = {
         "80 × 40 см": 1499
       },
       skus: {
-        "120 × 60 см": { sku: "GN-MAT-003", part: "20240403", barcode: "460040420203", price: 2999, dimensions: "120 × 60 см" },
-        "100 × 50 см": { sku: "GN-MAT-003-M", part: "20240402", barcode: "460040420202", price: 2499, dimensions: "100 × 50 см" },
-        "80 × 40 см": { sku: "GN-MAT-003-S", part: "20240400", barcode: "460040420200", price: 1499, dimensions: "80 × 40 см" }
+        "120 × 60 см": { sku: "GN-MAT-003", part: "20240403", barcode: "460040420203", price: 2999, dimensions: "120 × 60 см", image: "images/products/20240403-01.webp", images: ["images/products/20240403-01.webp", "images/products/20240403-spec-120x60.webp", "images/products/20240403-03.webp", "images/products/20240403-02.webp", "images/products/20240403-06.webp", "images/products/mats-common-boxes.webp"] },
+        "100 × 50 см": { sku: "GN-MAT-003-M", part: "20240402", barcode: "460040420202", price: 2499, dimensions: "100 × 50 см", image: "images/products/20240403-01.webp", images: ["images/products/20240403-01.webp", "images/products/20240402-spec-100x50.webp", "images/products/20240403-04.webp", "images/products/20240403-02.webp", "images/products/mats-common-unbox.webp"] },
+        "80 × 40 см": { sku: "GN-MAT-003-S", part: "20240400", barcode: "460040420200", price: 1499, dimensions: "80 × 40 см", image: "images/products/20240403-01.webp", images: ["images/products/20240403-01.webp", "images/products/20240400-spec-80x40.webp", "images/products/20240403-05.webp", "images/products/20240403-02.webp", "images/products/mats-common-box.webp"] }
       }
     },
     {
@@ -651,16 +768,19 @@ const GEEKNOOK_DATA = {
       shortDescr: "Универсальный двусторонний коврик: уютный фетр с одной стороны и влагостойкая кожа с другой.",
       fullDescr: "Меняйте настроение стола за одну секунду. Фетровая сторона идеальна для печати и комфорта, кожаная — для быстрого скольжения и лёгкой очистки от кофе.",
       images: [
-        "images/tild3163-3433-4266-a564-373463643232__dsc_3411_.jpg",
-        "images/tild3332-3332-4262-b533-663938666636__1_4.jpg"
+        "images/products/mats-common-layers.webp",
+        "images/products/20240403-02.webp",
+        "images/products/mats-common-unbox.webp",
+        "images/products/mats-common-box.webp",
+        "images/products/mats-common-collage.webp"
       ],
       options: {
         sizes: ["90 × 45 см", "80 × 40 см"]
       },
       skus: {
-        "90 × 45 см": { sku: "GN-MAT-004", part: "20240417", barcode: "460040420217", dimensions: "90 × 45 см" },
-        "80 × 40 см": { sku: "GN-MAT-004-S", part: "20240416", barcode: "460040420216", dimensions: "80 × 40 см" },
-        "85 × 40 см": { sku: "GN-MAT-004-S", part: "20240416", barcode: "460040420216", dimensions: "80 × 40 см" }
+        "90 × 45 см": { sku: "GN-MAT-004", part: "20240417", barcode: "460040420217", dimensions: "90 × 45 см", image: "images/products/mats-common-layers.webp" },
+        "80 × 40 см": { sku: "GN-MAT-004-S", part: "20240416", barcode: "460040420216", dimensions: "80 × 40 см", image: "images/products/mats-common-layers.webp" },
+        "85 × 40 см": { sku: "GN-MAT-004-S", part: "20240416", barcode: "460040420216", dimensions: "80 × 40 см", image: "images/products/mats-common-layers.webp" }
       }
     }
   ],
@@ -723,92 +843,92 @@ const GEEKNOOK_DATA = {
   // --- 6. РАБОЧИЕ МЕСТА НАШИХ КЛИЕНТОВ (Реальные отзывы и фото) ---
   clientSetups: [
     {
-      src: "images/tild6264-3532-4630-b339-653731393531__noroot.webp",
-      title: "Тёмный минималистичный сетап",
-      tag: "Focus Station Чёрное дерево + Mac Studio",
-      author: "Алексей Романов",
-      role: "Lead Product Designer",
-      rating: 5.0,
-      text: "Полка полностью преобразила рабочий процесс. Пространство под монитором освободилось для клавиатуры и трекпада, а подвес под Mac Studio решил проблему охлаждения и проводов раз и навсегда."
-    },
-    {
-      src: "images/tild6465-3266-4533-a430-386238316561__noroot.webp",
-      title: "Творческая аудио-станция",
-      tag: "Focus Station Орех + Наушники",
-      author: "Михаил Савельев",
-      role: "Sound Producer & Composer",
-      rating: 5.0,
-      text: "Натуральный американский орех выглядит благородно и дорого. Стойка для наушников в пазу T-Track сидит как влитая, фетровая вставка бережёт оголовье. Тактильность на высоте."
-    },
-    {
-      src: "images/tild6337-3037-4130-b431-313237393034__noroot.webp",
-      title: "Рабочее место разработчика",
-      tag: "Focus Station 116 см + Два монитора",
+      src: "images/products/20240403-06.webp",
+      title: "Станция разработки с двумя экранами",
+      tag: "Focus Station + Кронштейн ноутбука",
       author: "Константин Мельников",
       role: "Senior Go Developer",
       rating: 5.0,
-      text: "База 116 см без проблем держит два 27-дюймовых монитора. Шея перестала болеть уже к концу первой недели, потому что экраны встали ровно на линию горизонтали глаз."
+      text: "База 116 см и наклонный держатель ноутбука поставили оба экрана в одну линию взгляда. Шея перестала уставать уже в первую неделю, а место под подставкой осталось свободным для блокнота и клавиатуры."
     },
     {
-      src: "images/tild3336-6362-4438-b464-353462393033__noroot.webp",
-      title: "Чистый стол для концентрации",
-      tag: "Focus Station Дуб + Войлочный коврик",
+      src: "images/products/20240403-03.webp",
+      title: "Тёмный минималистичный сетап",
+      tag: "Mac Studio + Войлочный коврик XL",
+      author: "Алексей Романов",
+      role: "Lead Product Designer",
+      rating: 5.0,
+      text: "Плотный акустический войлок гасит шум клавиш и визуально объединяет рабочую зону. Все устройства и периферия встали на свои места без лишнего визуального шума."
+    },
+    {
+      src: "images/products/20240404-04.webp",
+      title: "Гибридное место с iPad и MacBook",
+      tag: "Focus Station Орех + Desk Mat Dark",
       author: "Екатерина Волкова",
       role: "Архитектор-урбанист",
       rating: 5.0,
-      text: "Светлый дуб и плотный войлочный коврик создают идеальную скандинавскую атмосферу. Никакого визуального шума — садишься за стол и моментально входишь в состояние глубокого фокуса."
+      text: "Светлый стол, натуральный орех и тёмный фетровый коврик идеально сбалансировали рабочее место. Планшет для эскизов всегда под рукой, а ноутбук аккуратно убран под полку."
     },
     {
-      src: "images/tild6166-6164-4438-a332-393734376130__noroot.webp",
-      title: "Архитектурная симметрия",
-      tag: "Focus Station Чёрное дерево + Геймпад",
+      src: "images/products/20240408-08.webp",
+      title: "Чистый сканди-стол без визуального шума",
+      tag: "Desk Mat Light + Настольная организация",
+      author: "Илья Соколов",
+      role: "Staff Frontend Engineer",
+      rating: 5.0,
+      text: "Светло-серый войлок 4 мм даёт мягкую опору для запястий и отлично сочетается с деревянными лотками для мелочей. Каждая вещь на своём месте, ничего не катается по столешнице."
+    },
+    {
+      src: "images/products/202404207-11.webp",
+      title: "Рабочий и игровой узел в чёрном",
+      tag: "Focus Station Black + Держатель наушников",
       author: "Даниил Морозов",
       role: "3D Motion Artist",
       rating: 5.0,
-      text: "Качество обработки металла и фрезеровки дерева поражает. Ни единого люфта, идеальная геометрия. Все кабели спрятаны в задний кабель-канал, стол идеально чистый."
+      text: "Полноразмерные наушники и геймпад больше не занимают место перед клавиатурой — всё висит сбоку в пазу T-Track без единого люфта."
     },
     {
-      src: "images/tild3061-6130-4334-b165-653434346664__noroot.webp",
-      title: "Скандинавская студия",
-      tag: "Focus Station Натуральный дуб",
-      author: "Сергей Ковалёв",
-      role: "Tech Lead & Creator",
+      src: "images/products/202404202-12.webp",
+      title: "Творческая аудио-станция",
+      tag: "Focus Station Орех 116 см + Док-станция",
+      author: "Михаил Савельев",
+      role: "Sound Producer & Composer",
       rating: 5.0,
-      text: "Лучшая инвестиция в рабочее место за последние годы. Ощущение премиальной инженерной вещи, сделанной с душой и пониманием эргономики."
+      text: "Натуральный американский орех выглядит благородно и дорого, а док-станция держит iPhone прямо в зоне взгляда. Лучшая инвестиция в рабочий комфорт."
     }
   ],
 
   // --- 7. ГАЛЕРЕЯ (6 эстетичных фото деталей) ---
   gallery: [
     {
-      src: "images/tild3031-6663-4663-a262-613532636338__photo.jpg",
+      src: "images/products/202404207-04.webp",
       title: "Кронштейн для наушников",
       subtitle: "Матовая сталь и защитный фетр"
     },
     {
-      src: "images/focus-station-walnut-studio.jpg",
+      src: "images/products/202404201-07.webp",
       title: "Шпон американского ореха",
       subtitle: "Глубокая натуральная текстура"
     },
     {
-      src: "images/tild6163-6538-4533-b663-343731613565__noroot.webp",
-      title: "Вечерний рабочий фокус",
-      subtitle: "Организация стола с мягким светом"
+      src: "images/products/202404220-08.webp",
+      title: "Док-станция MagSafe из ореха",
+      subtitle: "Надёжная фиксация и свободный стол"
     },
     {
-      src: "images/tild6633-3236-4433-a537-306430356538__6.jpg",
-      title: "Прецизионный паз T-Track",
-      subtitle: "Модульное подключение аксессуаров"
+      src: "images/products/202404201-11.webp",
+      title: "Фирменная гравировка и фрезеровка",
+      subtitle: "Паз T-Track с обратной стороны полки"
     },
     {
-      src: "images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg",
-      title: "Акустический войлочный коврик",
-      subtitle: "Глухой благородный звук клавиш"
+      src: "images/products/202404203-07.webp",
+      title: "Вертикальный кронштейн ноутбука",
+      subtitle: "Экономия пространства и паз T-Track"
     },
     {
-      src: "images/tild3739-6130-4661-a434-643832633933__4.jpg",
-      title: "Радиусное скругление кромки",
-      subtitle: "Идеальная эргономика и тактильность"
+      src: "images/products/202404214-08.webp",
+      title: "Подвесная полка Shelf 45",
+      subtitle: "Хранение планшета, тетрадей и хабов"
     }
   ],
 
@@ -832,22 +952,22 @@ const GEEKNOOK_DATA = {
   // --- КОНФИГУРАТОР FOCUS STATION ---
   configurator: {
     finishes: [
-      { id: "black", name: "Чёрное дерево", subtitle: "Глубокий тёмный тон", hex: "#1c1d22", img: "images/tild6138-3463-4138-b133-323262633039__2.jpg", priceDelta: 0 },
-      { id: "oak", name: "Натуральный дуб", subtitle: "Светлый сканди-уют", hex: "#d8be9b", img: "images/tild3136-6262-4465-a663-376665626135__photo.jpg", priceDelta: 0 },
-      { id: "walnut", name: "Американский орех", subtitle: "Благородный шоколад", hex: "#684832", img: "images/focus-station-walnut-studio.jpg", priceDelta: 0 }
+      { id: "black", name: "Чёрное дерево", subtitle: "Глубокий тёмный тон", hex: "#1c1d22", img: "images/products/202404205-01.webp", priceDelta: 0 },
+      { id: "oak", name: "Натуральный дуб", subtitle: "Светлый сканди-уют", hex: "#d8be9b", img: "images/products/2024042003-01.webp", priceDelta: 0 },
+      { id: "walnut", name: "Американский орех", subtitle: "Благородный шоколад", hex: "#684832", img: "images/products/202404201-01.webp", priceDelta: 0 }
     ],
     lengths: [
       { id: "85", title: "85 см (Компакт)", descr: "Габариты 85 × 9 × 23 см • Для 1 монитора до 34\"", priceBase: 19999, dimensions: "85 × 9 × 23 см" },
       { id: "116", title: "116 см (Простор)", descr: "Габариты 116 × 9 × 23 см • Для 2 мониторов или экрана + ноутбук", priceBase: 24999, dimensions: "116 × 9 × 23 см" }
     ],
     addons: [
-      { id: "addon-laptop", name: "Кронштейн для ноутбука (открытый)", price: 4999, img: "images/tild6164-3836-4261-b133-303933386431__1_3.jpg" },
-      { id: "addon-headphones", name: "Стойка для наушников с фетром", price: 2999, img: "images/tild3031-6663-4663-a262-613532636338__photo.jpg" },
-      { id: "addon-gamepad", name: "Подставка для геймпада PS5 / Xbox", price: 2999, img: "images/tild3039-3737-4533-b936-653936613663__2_2.jpg" },
-      { id: "addon-phone", name: "Док-станция для смартфона", price: 2999, img: "images/tild6566-3439-4264-a237-633566656531__6.jpg" },
-      { id: "addon-mac", name: "Подвесная полка Mac Studio / Mini", price: 4999, img: "images/tild3132-6562-4533-a638-646132613661__1_1.jpg" },
-      { id: "addon-cable", name: "Кабель-органайзер Power Strip", price: 4999, img: "images/tild3931-6666-4933-a466-373836393933__1.jpg" },
-      { id: "addon-mat", name: "Войлочный коврик Desk Mat XL", price: 2999, img: "images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg" }
+      { id: "addon-laptop", name: "Кронштейн для ноутбука (открытый)", price: 4999, img: "images/products/202404204-01.webp" },
+      { id: "addon-headphones", name: "Стойка для наушников с фетром", price: 2999, img: "images/products/202404207-01.webp" },
+      { id: "addon-gamepad", name: "Подставка для геймпада PS5 / Xbox", price: 2999, img: "images/products/202404210-01.webp" },
+      { id: "addon-phone", name: "Док-станция для смартфона", price: 2999, img: "images/products/202404208-01.webp" },
+      { id: "addon-mac", name: "Подвесная полка Mac Studio / Mini", price: 4999, img: "images/products/202404217-01.webp" },
+      { id: "addon-cable", name: "Кабель-органайзер Power Strip", price: 4999, img: "images/products/202404206-01.webp" },
+      { id: "addon-mat", name: "Войлочный коврик Desk Mat XL", price: 2999, img: "images/products/20240403-01.webp" }
     ]
   },
 
@@ -922,7 +1042,7 @@ const GEEKNOOK_DATA = {
       id: "workspace-productivity",
       title: "Как изменение рабочего пространства может повлиять на работоспособность?",
       readTime: "6–7 минут",
-      image: "images/tild3139-3036-4738-b765-383337383336__dsc_3319.jpg",
+      image: "images/products/20240403-04.webp",
       preview: "Разбираем, как организация рабочего стола влияет на концентрацию, продуктивность и комфорт, почему мозг реагирует на беспорядок и какие простые изменения помогут работать легче каждый день.",
       content: `
         <p class="article-lead">В этой статье вы узнаете, как рабочее место влияет на продуктивность, почему мозг реагирует на беспорядок и какие простые изменения помогут работать с большим комфортом каждый день.</p>
@@ -978,7 +1098,7 @@ const GEEKNOOK_DATA = {
       id: "minimalist-desk-essentials",
       title: "Минималистичный рабочий стол: что действительно стоит купить?",
       readTime: "4 минуты",
-      image: "images/tild3163-3433-4266-a564-373463643232__dsc_3411_.jpg",
+      image: "images/products/20240408-06.webp",
       preview: "Собрали аксессуары, которые действительно делают рабочее место комфортнее и помогают сосредоточиться на работе, без бесполезных безделушек.",
       content: `
         <p class="article-lead">Минимализм — это не стерильная пустота, а осознанная концентрация на предметах, приносящих максимальную пользу. Когда вы организуете стол для ежедневной 8-часовой работы, каждый элемент должен работать на ваш комфорт.</p>
@@ -1007,7 +1127,7 @@ const GEEKNOOK_DATA = {
       id: "5-desk-mistakes",
       title: "5 ошибок в организации рабочего стола, которые снижают продуктивность",
       readTime: "7–8 минут",
-      image: "images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg",
+      image: "images/products/202404204-10.webp",
       preview: "Рассказываем о 5 самых распространенных эргономических ошибках на рабочих местах и простых способах их избежать раз и навсегда.",
       content: `
         <p class="article-lead">Большинство людей винят в усталости к концу дня нехватку сна или сложный проект. Но очень часто настоящая причина — скрытые микронагрузки, возникающие из-за неочевидных ошибок в расстановке техники на столе.</p>
@@ -1068,7 +1188,7 @@ const GEEKNOOK_DATA = {
       sku: "GN-BDL-001",
       part: "GN-BDL-001",
       savings: "Экономия 4 506 ₽",
-      image: "images/tild3637-3261-4364-b133-386465326266__16.jpg",
+      image: "images/products/202404206-09.webp",
       items: [
         "Focus Station 85 (Массив дуба, 85 × 9 × 23 см)",
         "Держатель ноутбука Laptop Stand Closed",
@@ -1087,7 +1207,7 @@ const GEEKNOOK_DATA = {
       sku: "GN-BDL-002",
       part: "GN-BDL-002",
       savings: "Экономия 5 006 ₽",
-      image: "images/tild3863-6135-4434-b961-646561306333__noroot.webp",
+      image: "images/products/202404217-09.webp",
       items: [
         "Focus Station 116 (Американский орех, 116 × 9 × 23 см)",
         "Держатель ноутбука Laptop Stand Open",
@@ -1106,7 +1226,7 @@ const GEEKNOOK_DATA = {
       sku: "GN-BDL-003",
       part: "GN-BDL-003",
       savings: "Экономия 4 506 ₽",
-      image: "images/tild3136-6262-4465-a663-376665626135__photo.jpg",
+      image: "images/products/20240408-09.webp",
       items: [
         "Focus Station 85 (Светлый дуб, 85 × 9 × 23 см)",
         "Док-станция для телефона Phone Dock",
@@ -1562,7 +1682,7 @@ const legacyAliases = [
     sku: "GN-ACC-011",
     part: "202404213",
     barcode: "460042888822",
-    images: ["images/tild3164-3565-4065-b830-316632303363__3_2.jpg"],
+    images: ["images/products/202404213-01.webp", "images/products/202404213-02.webp", "images/products/202404213-03.webp", "images/products/202404213-04.webp"],
     specs: {
       "Артикул": "202404213 (SKU GN-ACC-011)",
       "Штрихкод (EAN13)": "460042888822",
@@ -1579,7 +1699,7 @@ const legacyAliases = [
     sku: "GN-MAG-4",
     part: "GN-MAG-4",
     barcode: "460042888890",
-    images: ["images/tild6565-3263-4938-b233-376334646532__14.jpg"],
+    images: ["images/products/202404213-02.webp"],
     specs: {
       "Артикул": "GN-MAG-4",
       "Штрихкод (EAN13)": "460042888890",
@@ -1596,7 +1716,7 @@ const legacyAliases = [
     sku: "GN-STEALTH-KIT",
     part: "GN-STEALTH-KIT",
     barcode: "460042888891",
-    images: ["images/tild3931-6666-4933-a466-373836393933__1.jpg"],
+    images: ["images/products/202404206-01.webp", "images/products/202404213-01.webp"],
     specs: {
       "Артикул": "GN-STEALTH-KIT",
       "Штрихкод (EAN13)": "460042888891",

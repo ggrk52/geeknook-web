@@ -85,7 +85,7 @@
               "name": "Focus Station Walnut (Американский орех)",
               "description": "Подставка под монитор из благородного американского ореха с модульной направляющей T-Track. Размеры 85x9x23 см и 116x9x23 см.",
               "url": "https://geeknook.ru/tproduct/777379134633-focus-station-walnut",
-              "image": "https://geeknook.ru/images/focus-station-walnut-studio.jpg",
+              "image": "https://geeknook.ru/images/products/202404201-01.webp",
               "brand": { "@type": "Brand", "name": "GeekNook" },
               "offers": {
                 "@type": "AggregateOffer",
@@ -105,7 +105,7 @@
               "name": "Focus Station Oak (Кавказский дуб)",
               "description": "Настольная подставка под монитор из натурального светлого массива дуба. Анатомический подъем на 9 см, нагрузка до 50 кг.",
               "url": "https://geeknook.ru/tproduct/502058338873-focus-station-oak",
-              "image": "https://geeknook.ru/images/tild3136-6262-4465-a663-376665626135__photo.jpg",
+              "image": "https://geeknook.ru/images/products/2024042003-01.webp",
               "brand": { "@type": "Brand", "name": "GeekNook" },
               "offers": {
                 "@type": "AggregateOffer",
@@ -125,7 +125,7 @@
               "name": "Focus Station Black (Матовый чёрный)",
               "description": "Подставка под монитор в глубоком черном матовом исполнении для темных и минималистичных сетапов. Размеры 85 см и 116 см.",
               "url": "https://geeknook.ru/tproduct/251091866813-focus-station-black",
-              "image": "https://geeknook.ru/images/tild3061-6130-4334-b165-653434346664__noroot.webp",
+              "image": "https://geeknook.ru/images/products/202404205-01.webp",
               "brand": { "@type": "Brand", "name": "GeekNook" },
               "offers": {
                 "@type": "AggregateOffer",
@@ -454,19 +454,22 @@
     }
     .card-img-wrap {
       width: 100%;
-      height: 240px;
-      background: #090b0e;
+      aspect-ratio: 4 / 3;
+      height: auto;
+      background: #ffffff;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 0;
       overflow: hidden;
     }
     .card-img-wrap img {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
       transition: transform 0.3s ease;
     }
     .prod-card:hover .card-img-wrap img {
@@ -528,6 +531,7 @@
     /* Size selector pills */
     .card-size-switch {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       background: rgba(255, 255, 255, 0.03);
       padding: 4px;
@@ -1034,7 +1038,7 @@
       <article class="prod-card" id="walnut" data-lengths="85 116">
         <div class="card-img-wrap">
           <span class="card-badge">Американский орех</span>
-          <img src="images/focus-station-walnut-studio.jpg" alt="Деревянная подставка под монитор Focus Station Walnut" loading="lazy" decoding="async">
+          <img src="images/products/202404201-01.webp" alt="Деревянная подставка под монитор Focus Station Walnut" loading="lazy" decoding="async">
         </div>
         <div class="card-info">
           <h3 class="card-title">Focus Station Walnut</h3>
@@ -1074,7 +1078,7 @@
       <article class="prod-card" id="oak" data-lengths="85 116">
         <div class="card-img-wrap">
           <span class="card-badge">Кавказский дуб</span>
-          <img src="images/tild3136-6262-4465-a663-376665626135__photo.jpg" alt="Деревянная подставка под монитор Focus Station Oak" loading="lazy" decoding="async">
+          <img src="images/products/2024042003-01.webp" alt="Деревянная подставка под монитор Focus Station Oak" loading="lazy" decoding="async">
         </div>
         <div class="card-info">
           <h3 class="card-title">Focus Station Oak</h3>
@@ -1114,7 +1118,7 @@
       <article class="prod-card" id="black" data-lengths="85 116">
         <div class="card-img-wrap">
           <span class="card-badge">Чёрный матовый</span>
-          <img src="images/tild3061-6130-4334-b165-653434346664__noroot.webp" alt="Чёрная подставка под монитор Focus Station Black" loading="lazy" decoding="async">
+          <img src="images/products/202404205-01.webp" alt="Чёрная подставка под монитор Focus Station Black" loading="lazy" decoding="async">
         </div>
         <div class="card-info">
           <h3 class="card-title">Focus Station Black</h3>
@@ -1397,16 +1401,16 @@
     // Product data state for interactive size toggling
     const productSpecs = {
       walnut: {
-        '85': { price: '19 999 ₽', dim: '85.0 × 9.0 × 23.0 см', sku: '202404201', weight: '3.85 кг' },
-        '116': { price: '24 999 ₽', dim: '116.0 × 9.0 × 23.0 см', sku: '202404202', weight: '5.75 кг' }
+        '85': { price: '19 999 ₽', dim: '85.0 × 9.0 × 23.0 см', sku: '202404201', weight: '3.85 кг', image: 'images/products/202404201-01.webp' },
+        '116': { price: '24 999 ₽', dim: '116.0 × 9.0 × 23.0 см', sku: '202404202', weight: '5.75 кг', image: 'images/products/202404202-01.webp' }
       },
       oak: {
-        '85': { price: '19 999 ₽', dim: '85.0 × 9.0 × 23.0 см', sku: '2024042003', weight: '3.85 кг' },
-        '116': { price: '24 999 ₽', dim: '116.0 × 9.0 × 23.0 см', sku: '2024042004', weight: '5.75 кг' }
+        '85': { price: '19 999 ₽', dim: '85.0 × 9.0 × 23.0 см', sku: '2024042003', weight: '3.85 кг', image: 'images/products/2024042003-01.webp' },
+        '116': { price: '24 999 ₽', dim: '116.0 × 9.0 × 23.0 см', sku: '2024042004', weight: '5.75 кг', image: 'images/products/2024042004-01.webp' }
       },
       black: {
-        '85': { price: '19 999 ₽', dim: '85.0 × 9.0 × 23.0 см', sku: '202404205', weight: '3.85 кг' },
-        '116': { price: '24 999 ₽', dim: '116.0 × 9.0 × 23.0 см', sku: '2024042006', weight: '5.75 кг' }
+        '85': { price: '19 999 ₽', dim: '85.0 × 9.0 × 23.0 см', sku: '202404205', weight: '3.85 кг', image: 'images/products/202404205-01.webp' },
+        '116': { price: '24 999 ₽', dim: '116.0 × 9.0 × 23.0 см', sku: '2024042006', weight: '5.75 кг', image: 'images/products/2024042006-01.webp' }
       }
     };
 
@@ -1423,6 +1427,10 @@
       btn.classList.add('active');
 
       const data = productSpecs[model][size];
+      const cardImg = card.querySelector('.card-img-wrap img');
+      if (cardImg && data.image) {
+        cardImg.src = data.image;
+      }
       document.getElementById(`${model}-price`).textContent = data.price;
       const oldEl = document.getElementById(`${model}-oldprice`);
       if (oldEl) oldEl.textContent = data.oldPrice || '';
@@ -1568,13 +1576,13 @@
         'focus-station-oak': 'Focus Station Oak',
         'focus-station-black': 'Focus Station Black'
       };
-      const images = {
-        'focus-station-walnut': 'images/focus-station-walnut-studio.jpg',
-        'focus-station-oak': 'images/tild3136-6262-4465-a663-376665626135__photo.jpg',
-        'focus-station-black': 'images/tild3061-6130-4334-b165-653434346664__noroot.webp'
-      };
       const modelKey = productId.replace('focus-station-', '');
       const itemData = productSpecs[modelKey][size];
+      const images = {
+        'focus-station-walnut': itemData?.image || 'images/products/202404201-01.webp',
+        'focus-station-oak': itemData?.image || 'images/products/2024042003-01.webp',
+        'focus-station-black': itemData?.image || 'images/products/202404205-01.webp'
+      };
       const optionStr = `${size} см`;
       const title = names[productId] || 'Focus Station';
       const numPrice = parseInt(itemData.price.replace(/\D/g, ''), 10);

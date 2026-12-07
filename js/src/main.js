@@ -32,7 +32,7 @@ const init = () => {
       const img = e.target;
       if (!img.dataset.hasFallback) {
         img.dataset.hasFallback = 'true';
-        img.src = toAssetUrl('images/tild6138-3463-4138-b133-323262633039__2.jpg');
+        img.src = toAssetUrl('images/products/202404201-01.webp');
       }
     }
   }, true);

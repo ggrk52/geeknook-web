@@ -229,7 +229,7 @@
         }
       }
       if (!image) {
-        image = "images/tild6138-3463-4138-b133-323262633039__2.jpg";
+        image = "images/products/202404201-01.webp";
       }
       if (sanitizedMap.has(cartKey)) {
         const existing = sanitizedMap.get(cartKey);
@@ -2069,10 +2069,7 @@
     const badgeHtml = p.badge ? `<span class="card-badge">${p.badge}</span>` : "";
     const materialTag = p.materials ? p.materials.split(",")[0].trim() : "Инженерный массив";
     const hasHoverImg = p.images && p.images.length > 1;
-    let rawMainImg = p.images && p.images[0] ? p.images[0] : p.image || "";
-    if (p.id === "focus-station-walnut") {
-      rawMainImg = "images/focus-station-walnut-studio.jpg";
-    }
+    const rawMainImg = p.images && p.images[0] ? p.images[0] : p.image || "images/products/202404201-01.webp";
     const mainImg = toAssetUrl(rawMainImg);
     const hoverImg = hasHoverImg ? toAssetUrl(p.images[1]) : "";
     const isFocusStation = p.id.includes("focus-station") || p.id.startsWith("board-") || Boolean(p.options && p.options.lengths);
@@ -2148,7 +2145,7 @@
           </button>
         </div>
       </div>
-      <div class="card-meta-tag">${materialTag}${p.options && p.options.lengths ? " • 2 размера: 85 и 116 см" : ""}</div>
+      <div class="card-meta-tag">${materialTag}${p.options?.lengths ? " • 2 размера: 85 и 116 см" : p.options?.sizes ? ` • ${p.options.sizes.length} размера` : p.options?.variants ? ` • ${p.options.variants.length} варианта` : ""}</div>
       ${p.catalogUrl ? `<h4 class="product-card-title"><a href="${escapeHTML(p.catalogUrl)}" style="color:inherit;text-decoration:none">${escapeHTML(p.title)}</a></h4>` : `<h4 class="product-card-title"><a href="#${p.id}" onclick="window.geekNookApp.openQuickView('${p.id}'); return false;">${escapeHTML(p.title)}</a></h4>`}
 
       <div class="product-card-sub">${p.subtitle || p.shortDescr || ""}</div>
@@ -2419,27 +2416,30 @@
       <h3>Focus Station на столе</h3>
       <div class="qv-comparison-photos">
         <figure>
-          <img src="${toAssetUrl("images/tild3163-3433-4266-a564-373463643232__dsc_3411_.jpg")}" alt="" loading="lazy" decoding="async">
+          <img src="${toAssetUrl("images/products/20240403-06.webp")}" alt="" loading="lazy" decoding="async">
           <figcaption>Монитор и ноутбук на рабочем месте</figcaption>
         </figure>
         <figure>
-          <img src="${toAssetUrl("images/tild6566-3439-4264-a237-633566656531__6.jpg")}" alt="" loading="lazy" decoding="async">
-          <figcaption>Кромка панели и крепление держателя</figcaption>
+          <img src="${toAssetUrl("images/products/202404203-08.webp")}" alt="" loading="lazy" decoding="async">
+          <figcaption>Кромка панели и крепление аксессуаров</figcaption>
         </figure>
       </div>
       <p>Фирменные фотографии. Аксессуары показаны как пример оформления рабочего места.</p>
     </details>
   ` : "";
+    const defaultSkuImages = defaultOption && product.skus?.[defaultOption]?.images?.length ? product.skus[defaultOption].images : defaultOption && product.skus?.[defaultOption]?.image ? [product.skus[defaultOption].image, ...(product.images || []).filter((i) => i !== product.skus[defaultOption].image)] : product.images || [];
+    const qvImages = defaultSkuImages.length ? defaultSkuImages : ["images/products/202404201-01.webp"];
+    const renderQvThumbsHtml = (imgs) => imgs.map((img, idx) => `
+            <button type="button" class="quick-thumb ${idx === 0 ? "active" : ""}" aria-label="Фото ${idx + 1}: ${escapeHTML(product.title)}" aria-pressed="${idx === 0}" onclick="window.geekNookApp.switchQvImage('${escapeHTML(toAssetUrl(img))}', this)"><img src="${escapeHTML(toAssetUrl(img))}" alt="" loading="lazy" /></button>
+          `).join("");
     content.innerHTML = `
     <div class="quick-view-grid">
       <div>
         <div class="quick-gallery-main">
-          <img id="qvMainImg" src="${toAssetUrl(product.images[0])}" alt="${product.title}" />
+          <img id="qvMainImg" src="${escapeHTML(toAssetUrl(qvImages[0]))}" alt="${escapeHTML(product.title)}" />
         </div>
         <div class="quick-gallery-thumbs">
-          ${product.images.map((img, idx) => `
-            <button type="button" class="quick-thumb ${idx === 0 ? "active" : ""}" aria-label="Фото ${idx + 1}: ${escapeHTML(product.title)}" aria-pressed="${idx === 0}" onclick="window.geekNookApp.switchQvImage('${toAssetUrl(img)}', this)"><img src="${toAssetUrl(img)}" alt="" loading="lazy" /></button>
-          `).join("")}
+          ${renderQvThumbsHtml(qvImages)}
         </div>
       </div>
 
@@ -2552,9 +2552,12 @@
           if (dimRow && skuInfo.dimensions) {
             dimRow.textContent = skuInfo.dimensions;
           }
-          if (skuInfo.image) {
+          const nextImages = skuInfo.images?.length ? skuInfo.images : skuInfo.image ? [skuInfo.image, ...(product.images || []).filter((i) => i !== skuInfo.image)] : null;
+          if (nextImages && nextImages.length) {
             const mainImg = document.getElementById("qvMainImg");
-            if (mainImg) mainImg.src = toAssetUrl(skuInfo.image);
+            if (mainImg) mainImg.src = toAssetUrl(nextImages[0]);
+            const thumbsWrap = content.querySelector(".quick-gallery-thumbs");
+            if (thumbsWrap) thumbsWrap.innerHTML = renderQvThumbsHtml(nextImages);
           }
         }
         const liveStatusEl = document.getElementById("qvVariantStatus");
@@ -2807,7 +2810,7 @@
     <div style="padding:clamp(24px, 4vw, 48px);max-width:860px;margin:0 auto;">
       <div style="font-size:0.8125rem;color:var(--primary);font-weight:700;margin-bottom:8px;font-family:var(--font-mono);letter-spacing:0.06em;">ЖУРНАЛ GEEKNOOK • ${escapeHTML(article.readTime)}</div>
       <h2 style="font-size:clamp(1.6rem,2.8vw,2.4rem);font-weight:900;margin-bottom:18px;line-height:1.25;letter-spacing:-0.02em;">${escapeHTML(article.title)}</h2>
-      <img src="${article.image}" alt="${escapeHTML(article.title)}" onerror="this.onerror=null;this.src='images/tild6138-3463-4138-b133-323262633039__2.jpg'" style="border-radius:12px;margin:20px 0;width:100%;max-height:420px;object-fit:cover;box-shadow:0 12px 32px rgba(0,0,0,0.08);" />
+      <img src="${article.image}" alt="${escapeHTML(article.title)}" onerror="this.onerror=null;this.src='images/products/202404201-01.webp'" style="border-radius:12px;margin:20px 0;width:100%;max-height:420px;object-fit:cover;box-shadow:0 12px 32px rgba(0,0,0,0.08);" />
       <div style="font-size:1.05rem;line-height:1.8;color:var(--text-main);">
         ${article.content}
       </div>
@@ -3176,7 +3179,7 @@
     <div class="bundle-card ${outOfStock ? "is-out-of-stock" : ""}">
       <div class="bundle-badge-ribbon">${escapeHTML(b.badge)}</div>
       <div class="bundle-card-img-wrap">
-        <img src="${toAssetUrl(b.image)}" alt="${escapeHTML(b.title)}" class="bundle-card-img" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=toAssetUrl('images/tild6138-3463-4138-b133-323262633039__2.jpg')" />
+        <img src="${toAssetUrl(b.image)}" alt="${escapeHTML(b.title)}" class="bundle-card-img" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=toAssetUrl('images/products/202404201-01.webp')" />
       </div>
       <div class="bundle-card-body">
         <h3 class="bundle-card-title">${escapeHTML(b.title)}</h3>
@@ -3491,7 +3494,7 @@
         title: product.title,
         option: cleanOption,
         price: finalPrice,
-        image: variantObj?.image || product.images && product.images[0] || "images/tild6138-3463-4138-b133-323262633039__2.jpg",
+        image: variantObj?.image || product.images && product.images[0] || "images/products/202404201-01.webp",
         quantity: 1
       });
     }
@@ -3538,7 +3541,7 @@
         title: product.title,
         option: cleanOption,
         price: finalPrice,
-        image: variantObj?.image || product.images && product.images[0] || "images/tild6138-3463-4138-b133-323262633039__2.jpg",
+        image: variantObj?.image || product.images && product.images[0] || "images/products/202404201-01.webp",
         quantity: 1
       });
     }
@@ -3737,7 +3740,7 @@
           const stockNoteHtml = displayStock <= 5 ? `<div class="cart-item-stock-note">${displayStock <= 0 ? "Нет в наличии" : `На складе: ${displayStock} шт.`}</div>` : "";
           return `
           <div class="cart-item-row">
-            <img class="cart-item-thumb" src="${toAssetUrl(item.image)}" alt="${safeTitle}" onerror="this.onerror=null;this.src=toAssetUrl('images/tild6138-3463-4138-b133-323262633039__2.jpg')" />
+            <img class="cart-item-thumb" src="${toAssetUrl(item.image)}" alt="${safeTitle}" onerror="this.onerror=null;this.src=toAssetUrl('images/products/202404201-01.webp')" />
             <div class="cart-item-info">
               <div class="cart-item-top">
                 <div class="cart-item-title">${safeTitle}</div>
@@ -3770,9 +3773,9 @@
       if (hasShelf && !hasMat) {
         const selectedMatId = state.selectedBundleMatId || "desk-mat-dark";
         const matOptions = [
-          { id: "desk-mat-dark", name: "Тёмный фетр", size: "80 × 40 см", price: 1499, discPrice: 1274, img: "images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg" },
-          { id: "desk-mat-light", name: "Серый меланж", size: "80 × 40 см", price: 1499, discPrice: 1274, img: "images/tild3139-3036-4738-b765-383337383336__dsc_3319.jpg" },
-          { id: "desk-mat-xl", name: "XL Формат", size: "120 × 60 см", price: 2999, discPrice: 2549, img: "images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg" }
+          { id: "desk-mat-dark", name: "Тёмный фетр", size: "80 × 40 см", price: 1499, discPrice: 1274, img: "images/products/20240404-01.webp" },
+          { id: "desk-mat-light", name: "Серый меланж", size: "80 × 40 см", price: 1499, discPrice: 1274, img: "images/products/20240408-01.webp" },
+          { id: "desk-mat-xl", name: "XL Формат", size: "120 × 60 см", price: 2999, discPrice: 2549, img: "images/products/20240403-01.webp" }
         ];
         for (const mat of matOptions) {
           const variant = GEEKNOOK_DATA.getVariant(mat.id, mat.size);
@@ -3923,7 +3926,7 @@
     const title = matProduct ? matProduct.title : "Коврик Desk Mat";
     const variant = GEEKNOOK_DATA.getVariant(matId, sizeStr || "80 × 40 см");
     const price = variant ? Math.round((variant.price ?? matProduct.price) * 0.85) : customPrice || 1274;
-    const image = matProduct && matProduct.images && matProduct.images[0] ? matProduct.images[0] : "images/tild3835-3834-4638-b030-666334626134__dsc_3305.jpg";
+    const image = matProduct && matProduct.images && matProduct.images[0] ? matProduct.images[0] : "images/products/20240404-01.webp";
     const option = `В комплекте со скидкой 15% (${sizeStr || "80 × 40 см"})`;
     if (!checkStock([{ id: matId, option }])) return;
     const cartKey = `${matId}_${option}`;
@@ -4715,7 +4718,7 @@
     const badgeLabel = GEEKNOOK_DATA?.formatDiscountBadge ? GEEKNOOK_DATA.formatDiscountBadge(sitePct, promoPct) : promoPct > 0 ? `−${promoPct}%` : sitePct > 0 ? `−${sitePct}%` : "";
     const hasDiscount = discountedPrice < basePrice;
     summaryEl.innerHTML = `
-    <img class="quick-buy-prod-img" src="${toAssetUrl(product.images && product.images[0])}" alt="${safeTitle}" onerror="this.onerror=null;this.src=toAssetUrl('images/tild6138-3463-4138-b133-323262633039__2.jpg')" />
+    <img class="quick-buy-prod-img" src="${toAssetUrl(product.images && product.images[0])}" alt="${safeTitle}" onerror="this.onerror=null;this.src=toAssetUrl('images/products/202404201-01.webp')" />
     <div>
       <div class="quick-buy-prod-title">${safeTitle} ${safeOpt}</div>
       <div class="quick-buy-prod-price" style="display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
@@ -9646,7 +9649,7 @@
         const img = e.target;
         if (!img.dataset.hasFallback) {
           img.dataset.hasFallback = "true";
-          img.src = toAssetUrl("images/tild6138-3463-4138-b133-323262633039__2.jpg");
+          img.src = toAssetUrl("images/products/202404201-01.webp");
         }
       }
     }, true);

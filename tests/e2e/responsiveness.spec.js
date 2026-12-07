@@ -93,4 +93,54 @@ test.describe('R1: Zero-Overflow Audit Across Viewports', () => {
       }
     }
   });
+
+  test('QuickView multi-thumb gallery never overflows modal card at 1280px or 320px', async ({ page }) => {
+    await setupPageRoutes(page);
+    for (const vw of [1280, 320]) {
+      await page.setViewportSize({ width: vw, height: 800 });
+      await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => Boolean(window.geekNookApp));
+
+      for (const pid of ['headphone-stand', 'laptop-open', 'focus-station-walnut']) {
+        await page.evaluate((id) => window.geekNookApp.openQuickView(id), pid);
+        const modalCard = page.locator('#quickViewModal .modal-card');
+        await expect(modalCard).toBeVisible();
+
+        const metrics = await page.evaluate(() => {
+          const card = document.querySelector('#quickViewModal .modal-card');
+          const cr = card.getBoundingClientRect();
+          const info = card.querySelector('.quick-view-info');
+          const ir = info ? info.getBoundingClientRect() : cr;
+          return {
+            modalScrollWidth: card.scrollWidth,
+            modalClientWidth: card.clientWidth,
+            infoEscapesRight: ir.right > cr.right + 2,
+            thumbStripScrollable: (card.querySelector('.quick-gallery-thumbs')?.scrollWidth || 0) >= (card.querySelector('.quick-gallery-thumbs')?.clientWidth || 0)
+          };
+        });
+        expect(metrics.modalScrollWidth).toBeLessThanOrEqual(metrics.modalClientWidth + 2);
+        expect(metrics.infoEscapesRight).toBe(false);
+        await page.evaluate(() => window.geekNookApp.closeModal('quickViewModal'));
+      }
+    }
+  });
+
+  test('Desk mat card size switches fit inside cards at 320px', async ({ page }) => {
+    await setupPageRoutes(page);
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/kovriki-dlya-stola.html', { waitUntil: 'domcontentloaded' });
+
+    const btnOverflows = await page.evaluate(() => {
+      const bad = [];
+      document.querySelectorAll('.prod-card').forEach(card => {
+        const cr = card.getBoundingClientRect();
+        card.querySelectorAll('.size-btn').forEach(btn => {
+          const br = btn.getBoundingClientRect();
+          if (br.right > cr.right + 2 || br.left < cr.left - 2) bad.push(btn.textContent?.trim());
+        });
+      });
+      return bad;
+    });
+    expect(btnOverflows).toEqual([]);
+  });
 });
