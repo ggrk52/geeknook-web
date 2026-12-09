@@ -1,0 +1,101 @@
+name: Security & Supply Chain
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit-and-guards:
+    name: npm Audit, Secrets & PII Guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Run npm dependency audit (high/critical)
+        run: npm audit --audit-level=high
+
+      - name: Verify no secret configs or logs are tracked
+        run: |
+          if git ls-files | grep -iE "(^|/)(\.env|b2b-config\.php|cdek-config\.php|data/stock\.json|.*\.log|.*\.pem|.*\.key)$"; then
+            echo "::error::Sensitive or untracked config file is tracked in Git!"
+            exit 1
+          fi
+
+      - name: Guard against leaked PII, Telegram tokens & unsafe JS patterns
+        run: |
+          # Personal phone must not appear in public files (only allowed inside the test assertion script)
+          if git grep -nE "9670251030|79670251030" -- ":!scripts/run-challenger-deep-audit.js"; then
+            echo "::error::Personal phone number detected outside audit test!"
+            exit 1
+          fi
+          # Telegram bot token / AWS / OpenAI / GitHub token patterns
+          if git grep -nE "[0-9]{8,10}:[A-Za-z0-9_-]{30,}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[A-Z0-9]{16}" -- ":!tests/"; then
+            echo "::error::Potential credential or API token detected!"
+            exit 1
+          fi
+          # No dynamic code execution in storefront modules
+          if git grep -nE "\beval\(|\bnew Function\(" -- "js/src/" "js/modules/" "cloudflare-worker/src/"; then
+            echo "::error::Dynamic eval/Function usage detected in source modules!"
+            exit 1
+          fi
+
+  dependency-review:
+    name: Dependency Review (PR)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+
+  codeql:
+    name: CodeQL SAST (JS/TS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+        with:
+          category: "/language:javascript-typescript"
