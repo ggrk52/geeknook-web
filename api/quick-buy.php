@@ -145,9 +145,31 @@ $expectedPrice = $stockTx['body']['items'][$primaryCode]['price'] ?? null;
 $remainingAfterOrder = $stockTx['body']['items'][$primaryCode]['stock'] ?? null;
 
 $numericClientPrice = (float)preg_replace('/[^\d.]/', '', (string)$price);
+$siteDiscountPercent = max(0, min(90, (int)($data['discount_percent'] ?? $data['site_discount_percent'] ?? 0)));
+$staticPromoPctMap = [
+    'SNAKE5'     => 5,
+    'WELCOME5'   => 5,
+    'GEEK10'     => 10,
+    'DEVTOOLS10' => 10,
+    'ДАША'       => 10,
+    'DASHA'      => 10,
+    'FOCUS15'    => 15,
+];
+$normalizedPromo = mb_strtoupper(trim((string)$promoCode), 'UTF-8');
+$promoDiscountPercent = (int)($data['promo_discount_percent'] ?? ($staticPromoPctMap[$normalizedPromo] ?? 0));
+$promoDiscountPercent = max(0, min(90, $promoDiscountPercent));
+
+$basePrice = ($expectedPrice !== null && $expectedPrice > 0) ? (int)$expectedPrice : (int)round($numericClientPrice);
+$afterSitePrice = $siteDiscountPercent > 0 ? (int)round($basePrice * (100 - $siteDiscountPercent) / 100) : $basePrice;
+$discountedPrice = $promoDiscountPercent > 0 ? (int)round($afterSitePrice * (100 - $promoDiscountPercent) / 100) : $afterSitePrice;
+if ($basePrice <= 0) {
+    $basePrice = (int)round($numericClientPrice);
+    $discountedPrice = $basePrice;
+}
+$discountSum = max(0, $basePrice - $discountedPrice);
 $priceWarning = '';
-if ($expectedPrice !== null && $numericClientPrice > 0 && abs($numericClientPrice - $expectedPrice) > 100) {
-    $priceWarning = " ⚠️ <i>(Каталог: " . number_format($expectedPrice, 0, '.', ' ') . " ₽)</i>";
+if ($numericClientPrice > 0 && abs($numericClientPrice - $discountedPrice) > 100 && abs($numericClientPrice - $basePrice) > 100) {
+    $priceWarning = " ⚠️ <i>(Расчёт: " . number_format($discountedPrice, 0, '.', ' ') . " ₽)</i>";
 }
 
 // 9. Telegram Bot Notification (Protected: no hardcoded secrets, safe HTML formatting)
@@ -173,20 +195,24 @@ if (!empty($botToken) && !empty($chatId) && $botToken !== 'YOUR_TELEGRAM_BOT_TOK
     $escName    = htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $escPhone   = htmlspecialchars($phone, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $escProduct = htmlspecialchars($productTitle . $optText, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    $escPrice   = number_format($numericClientPrice, 0, '.', ' ') . ' ₽' . $priceWarning;
-    $escPromo   = !empty($promoCode) ? htmlspecialchars($promoCode, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '';
+    $escBasePrice = number_format($basePrice, 0, '.', ' ') . ' ₽';
+    $escDiscountedPrice = number_format($discountedPrice, 0, '.', ' ') . ' ₽' . $priceWarning;
+    $escDiscountSum = number_format($discountSum, 0, '.', ' ') . ' ₽';
+    $escPromo   = !empty($normalizedPromo) ? htmlspecialchars($normalizedPromo, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '';
     $escUtm     = htmlspecialchars($utmString, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
     $msgLines = [
-        "⚡️ <b>НОВЫЙ ЗАКАЗ В 1 КЛИК GEEKNOOK!</b>",
+        "⚡️ <b>НОВЫЙ ЗАКАЗ GEEKNOOK!</b>",
         "━━━━━━━━━━━━━━━━━━━━━━",
         "🔢 <b>Заказ:</b> <code>#" . $escOrder . "</code>",
         "👤 <b>Имя:</b> " . $escName,
         "📞 <b>Телефон:</b> <code>" . $escPhone . "</code>",
         "🛒 <b>Товар:</b> " . $escProduct,
         $remainingAfterOrder !== null ? ("📦 <b>Склад (арт. <code>" . htmlspecialchars($primaryCode, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "</code>):</b> осталось " . intval($remainingAfterOrder) . " шт.") : null,
-        "💰 <b>Сумма:</b> " . $escPrice,
-        !empty($escPromo) ? ("🏷 <b>Промокод:</b> <code>" . $escPromo . "</code>") : null,
+        "💰 <b>Цена без скидки:</b> " . $escBasePrice,
+        $discountSum > 0 ? ("🔻 <b>Скидка:</b> -" . $escDiscountSum . ($promoDiscountPercent > 0 ? " (" . $promoDiscountPercent . "%)" : '')) : null,
+        "✅ <b>Цена со скидкой:</b> " . $escDiscountedPrice,
+        !empty($escPromo) ? ("🏷 <b>Промокод:</b> <code>" . $escPromo . ($promoDiscountPercent > 0 ? " (-" . $promoDiscountPercent . "%)" : '') . "</code>") : null,
         "━━━━━━━━━━━━━━━━━━━━━━",
         "📊 <b>Источник:</b> " . $escUtm,
         "⏰ " . date('d.m.Y H:i:s') . " (МСК)",

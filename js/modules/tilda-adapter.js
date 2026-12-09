@@ -458,6 +458,30 @@
       };
     }
 
+    function formatRubAmount(amount) {
+      return `${Math.round(Number(amount) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ₽`;
+    }
+
+    function resolveTildaItemCatalogPrice(item) {
+      if (typeof window.geekNookApp?.resolveItemCatalogPrice === 'function') {
+        return window.geekNookApp.resolveItemCatalogPrice(item);
+      }
+      const baseUnit = Math.max(0, Number(item?.price) || 0);
+      const explicitOrig = Number(item?.original_price ?? item?.catalog_price ?? item?.old_price) || 0;
+      if (explicitOrig > baseUnit) return Math.round(explicitOrig);
+      const bundle = item?.id ? (window.GEEKNOOK_DATA?.bundles || []).find(b => b.id === item.id) : null;
+      if (bundle && Number(bundle.oldPrice) > baseUnit) return Math.round(Number(bundle.oldPrice));
+      const optStr = String(item?.option || '');
+      if (optStr.startsWith('В комплекте со скидкой 15%')) {
+        const sizeMatch = optStr.match(/\(([^)]+)\)/);
+        const variant = window.GEEKNOOK_DATA?.getVariant?.(item.id, sizeMatch ? sizeMatch[1] : optStr);
+        const fullPrice = Number(variant?.price) || 0;
+        if (fullPrice > baseUnit) return Math.round(fullPrice);
+        if (baseUnit > 0) return Math.round(baseUnit / 0.85);
+      }
+      return Math.round(baseUnit);
+    }
+
     // Helper: Synchronize Tilda's in-memory cart with GeekNook's cart state
     function syncTildaInMemory() {
       if (!window.tcart) return;
@@ -473,24 +497,34 @@
         ? window.GEEKNOOK_DATA.formatDiscountBadge(siteDiscount, promoDiscount)
         : (promoDiscount > 0 ? `−${promoDiscount}%` : (siteDiscount > 0 ? `-${siteDiscount}%` : ''));
 
-      let subTotal = 0;
+      let catalogTotal = 0;
 
       window.tcart.products = cartItems.map(i => {
         const mapped = mapProductToTilda(i.id, i.option);
-        const itemCatalogPrice = Number(i.price) || 0;
+        const itemBasePrice = Number(i.price) || 0;
+        const itemCatalogPrice = resolveTildaItemCatalogPrice(i);
         const itemQty = i.quantity || 1;
-        subTotal += itemCatalogPrice * itemQty;
+        catalogTotal += itemCatalogPrice * itemQty;
 
-        // Discounted unit price: base site discount + extra promo discount on top
+        // Discounted unit price: base/bundle price + site discount + extra promo discount on top
         const calcPrice = window.GEEKNOOK_DATA?.calcDiscountedUnitPrice;
         const unitPrice = typeof calcPrice === 'function'
-          ? calcPrice(itemCatalogPrice, siteDiscount, promoDiscount)
-          : Math.round((siteDiscount > 0 ? Math.round(itemCatalogPrice * (100 - siteDiscount) / 100) : itemCatalogPrice) * (100 - promoDiscount) / 100);
+          ? calcPrice(itemBasePrice, siteDiscount, promoDiscount)
+          : Math.round((siteDiscount > 0 ? Math.round(itemBasePrice * (100 - siteDiscount) / 100) : itemBasePrice) * (100 - promoDiscount) / 100);
+        const unitDiscount = Math.max(0, itemCatalogPrice - unitPrice);
+        const isBundleOrSpecial = itemCatalogPrice > itemBasePrice;
 
         const itemOpts = mapped ? [...(mapped.options || [])] : [];
-        if (siteDiscount > 0 || promoDiscount > 0) {
-          itemOpts.push({ option: 'РРЦ', name: 'РРЦ', variant: `${itemCatalogPrice} ₽` });
-          if (badgeStr) itemOpts.push({ option: 'Скидка на сайте', name: 'Скидка', variant: badgeStr });
+        if (unitDiscount > 0) {
+          itemOpts.push({ option: 'Цена без скидки', name: 'Цена без скидки', variant: formatRubAmount(itemCatalogPrice) });
+          itemOpts.push({ option: 'Цена со скидкой', name: 'Цена со скидкой', variant: formatRubAmount(unitPrice) });
+          const discLabelParts = [];
+          if (isBundleOrSpecial) discLabelParts.push('комплект/спеццена');
+          if (badgeStr) discLabelParts.push(badgeStr);
+          const discDetail = discLabelParts.length
+            ? `−${formatRubAmount(unitDiscount)} (${discLabelParts.join(', ')})`
+            : `−${formatRubAmount(unitDiscount)}`;
+          itemOpts.push({ option: 'Скидка', name: 'Скидка', variant: discDetail });
         }
         if (promoCode && promoDiscount > 0) {
           itemOpts.push({ option: 'Промокод', name: 'Промокод', variant: `${promoCode} (-${promoDiscount}%)` });
@@ -500,6 +534,7 @@
           ...(mapped || { name: i.title }),
           price: unitPrice,
           catalogPrice: itemCatalogPrice,
+          ...(itemCatalogPrice > unitPrice ? { old_price: itemCatalogPrice } : {}),
           quantity: itemQty,
           amount: unitPrice * itemQty,
           options: itemOpts
@@ -507,11 +542,11 @@
       });
 
       const grandTotal = window.tcart.products.reduce((sum, item) => sum + item.amount, 0);
-      const discountSum = subTotal - grandTotal;
+      const discountSum = Math.max(0, catalogTotal - grandTotal);
 
       window.tcart.amount = grandTotal;
       window.tcart.total = grandTotal;
-      window.tcart.prodamount = subTotal;
+      window.tcart.prodamount = catalogTotal;
       window.tcart.prodamount_discountsum = discountSum;
       window.tcart.prodamount_withdiscount = grandTotal;
       window.tcart.currency = 'RUB';
@@ -806,12 +841,15 @@
             } catch(err) {}
           }
 
-          // Direct guarantee on tildaForm payment metadata
-          const finalAmount = window.tcart ? window.tcart.amount : 0;
+          const originalAmount = window.tcart ? Number(window.tcart.prodamount || window.tcart.amount || 0) : 0;
+          const finalAmount = window.tcart ? Number(window.tcart.amount || 0) : 0;
+          const discountAmount = Math.max(0, originalAmount - finalAmount);
           if (window.tildaForm) {
             window.tildaForm.amountForStat = finalAmount;
             if (window.tildaForm.tildapayment) {
               window.tildaForm.tildapayment.amount = finalAmount;
+              window.tildaForm.tildapayment.original_amount = originalAmount;
+              window.tildaForm.tildapayment.discount_amount = discountAmount;
               window.tildaForm.tildapayment.system = 'cash';
               window.tildaForm.tildapayment.currency = 'RUB';
               syncPaymentPromoField(window.tildaForm.tildapayment, checkoutPromo);
@@ -833,6 +871,8 @@
               try { pData = JSON.parse(paymentInput.value); } catch(err) { pData = {}; }
             }
             pData.amount = finalAmount;
+            pData.original_amount = originalAmount;
+            pData.discount_amount = discountAmount;
             pData.system = 'cash';
             pData.currency = 'RUB';
             if (window.tcart && Array.isArray(window.tcart.products)) {
@@ -873,8 +913,35 @@
 
           const pvzCode = pvz ? pvz.code : (address.match(/\[([A-Z0-9_-]+)\]/i)?.[1] || address.match(/^[A-Z0-9_-]+/i)?.[0] || '');
           const pvzString = pvz ? `ПВЗ СДЭК: [${pvz.code}] ${pvz.address} (${pvz.city})` : address;
-          [['Номер заказа сайта', form.dataset.orderNumber], ['Пункт выдачи полностью', pvzString], ['Стоимость доставки', '0 ₽ (бесплатно)']].forEach(([fName, value]) => {
+          const sitePct = Number(window.geekNookApp?.state?.siteDiscountPercent ?? window.GEEKNOOK_DATA?.SITE_DISCOUNT_PERCENT ?? 0) || 0;
+          const discountReasons = [];
+          if (discountAmount > 0 && originalAmount > finalAmount) {
+            const hasBundleOrSpecial = Array.isArray(window.tcart?.products) && window.tcart.products.some(p => Number(p.catalogPrice) > Number(p.price) && sitePct === 0 && !checkoutPromoPct);
+            if (hasBundleOrSpecial || (Array.isArray(window.tcart?.products) && window.tcart.products.some(p => (Number(p.catalogPrice) || 0) > (Number(p.price) || 0) && p.options?.some(o => String(o.variant || '').includes('комплект/спеццена'))))) {
+              discountReasons.push('комплект/спеццена');
+            }
+            if (sitePct > 0) discountReasons.push(`акция −${sitePct}%`);
+            if (checkoutPromo && checkoutPromoPct > 0) discountReasons.push(`${checkoutPromo} (−${checkoutPromoPct}%)`);
+          }
+          const discountSummaryText = discountAmount > 0
+            ? `−${formatRubAmount(discountAmount)}${discountReasons.length ? ` (${discountReasons.join(', ')})` : ''}`
+            : '0 ₽';
+          const promoFieldValue = (checkoutPromo && checkoutPromoPct > 0) ? `${checkoutPromo} (-${checkoutPromoPct}%)` : '';
+
+          [
+            ['Номер заказа сайта', form.dataset.orderNumber],
+            ['Пункт выдачи полностью', pvzString],
+            ['Стоимость доставки', '0 ₽ (бесплатно)'],
+            ['Цена без скидки', formatRubAmount(originalAmount)],
+            ['Скидка', discountSummaryText],
+            ['Промокод', promoFieldValue],
+            ['Цена со скидкой', formatRubAmount(finalAmount)]
+          ].forEach(([fName, value]) => {
             let input = Array.from(tildaCartForm.elements).find(el => el.name === fName);
+            if (!value) {
+              if (input) input.remove();
+              return;
+            }
             if (!input) {
               input = document.createElement('input');
               input.type = 'hidden';
@@ -898,7 +965,10 @@
           if (inpComment) {
             const promoTag = formatPromoCommentTag(checkoutPromo, checkoutPromoPct);
             const promoSegment = promoTag ? ` ${promoTag}` : '';
-            inpComment.value = `${pvzString}. Доставка: СДЭК (ПВЗ). Оплата: при получении в ПВЗ.${promoSegment}${utmStr}`;
+            const priceSegment = discountAmount > 0
+              ? ` Цена без скидки: ${formatRubAmount(originalAmount)}, скидка: −${formatRubAmount(discountAmount)}, цена со скидкой: ${formatRubAmount(finalAmount)}.`
+              : ` Сумма: ${formatRubAmount(finalAmount)}.`;
+            inpComment.value = `${pvzString}. Доставка: СДЭК (ПВЗ). Оплата: при получении в ПВЗ.${priceSegment}${promoSegment}${utmStr}`;
             try { inpComment.dispatchEvent(new Event('input', { bubbles: true })); } catch(_) {}
             try { inpComment.dispatchEvent(new Event('change', { bubbles: true })); } catch(_) {}
           }

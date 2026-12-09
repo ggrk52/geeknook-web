@@ -1917,13 +1917,28 @@ textarea:focus-visible {
   gap: 12px;
 }
 
-.footer-nav-col a {
+.footer-nav-col a,
+.footer-nav-col .footer-link-btn {
   color: #a1a1aa;
   font-size: 0.875rem;
   transition: color var(--transition-fast);
 }
 
-.footer-nav-col a:hover {
+.footer-nav-col .footer-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+  font-family: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.footer-nav-col a:hover,
+.footer-nav-col .footer-link-btn:hover {
   color: #60a5fa;
 }
 

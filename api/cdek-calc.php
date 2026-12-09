@@ -11,6 +11,29 @@ require_once __DIR__ . '/stock-lib.php';
 // Allow cross-origin requests from frontends (Strict Whitelist)
 gn_send_cors_headers('GET, POST, OPTIONS');
 
+// IP Rate Limiting (max 30 tariff requests per 60 seconds per IP)
+$clientIp = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+$rateFile = sys_get_temp_dir() . '/gn_rate_' . md5($clientIp . '_cdekcalc') . '.json';
+$now = time();
+$requests = [];
+if (file_exists($rateFile)) {
+    $rateData = @json_decode(@file_get_contents($rateFile), true);
+    if (is_array($rateData)) {
+        $requests = array_filter($rateData, function($t) use ($now) { return ($now - $t) < 60; });
+    }
+}
+if (count($requests) >= 30) {
+    http_response_code(429);
+    echo json_encode([
+        'success'  => false,
+        'fallback' => true,
+        'error'    => 'Слишком много запросов к расчёту СДЭК. Подождите минуту.'
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+$requests[] = $now;
+@file_put_contents($rateFile, json_encode(array_values($requests)), LOCK_EX);
+
 // Load CDEK credentials dynamically (protected from Git)
 $configFile = __DIR__ . '/cdek-config.php';
 $config = file_exists($configFile) ? (include $configFile) : [];

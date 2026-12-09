@@ -3,6 +3,37 @@ import { PROMO_CODES, cartFlags, clampItemsToStock, dismissToasts, escapeHTML, f
 import { closeModal, renderBundles, renderConfiguratorUI } from './catalog-modals.js';
 
 
+export const resolveItemCatalogPrice = (item) => {
+  if (!item || typeof item !== 'object') return 0;
+  const baseUnit = Math.max(0, Number(item.price) || 0);
+  const explicitOriginal = Number(item.original_price ?? item.catalog_price ?? item.old_price) || 0;
+  if (explicitOriginal > baseUnit) {
+    return Math.round(explicitOriginal);
+  }
+  const bundles = (typeof GEEKNOOK_DATA !== 'undefined' && Array.isArray(GEEKNOOK_DATA.bundles))
+    ? GEEKNOOK_DATA.bundles
+    : [];
+  const bundle = item.id ? bundles.find(b => b.id === item.id) : null;
+  if (bundle && Number(bundle.oldPrice) > baseUnit) {
+    return Math.round(Number(bundle.oldPrice));
+  }
+  const optStr = String(item.option || '');
+  if (optStr.startsWith('В комплекте со скидкой 15%')) {
+    const sizeMatch = optStr.match(/\(([^)]+)\)/);
+    const variantOpt = sizeMatch ? sizeMatch[1] : optStr;
+    const variant = (typeof GEEKNOOK_DATA !== 'undefined' && typeof GEEKNOOK_DATA.getVariant === 'function')
+      ? GEEKNOOK_DATA.getVariant(item.id, variantOpt)
+      : null;
+    const prod = (!variant && typeof GEEKNOOK_DATA !== 'undefined' && Array.isArray(GEEKNOOK_DATA.allProducts))
+      ? GEEKNOOK_DATA.allProducts.find(p => p.id === item.id)
+      : null;
+    const fullPrice = Number(variant?.price ?? prod?.price) || 0;
+    if (fullPrice > baseUnit) return Math.round(fullPrice);
+    if (baseUnit > 0) return Math.round(baseUnit / 0.85);
+  }
+  return Math.round(baseUnit);
+};
+
 export const discountedUnitPrice = (price, sitePercent = 0, promoPercent = 0) => {
   if (typeof GEEKNOOK_DATA !== 'undefined' && typeof GEEKNOOK_DATA.calcDiscountedUnitPrice === 'function') {
     return GEEKNOOK_DATA.calcDiscountedUnitPrice(price, sitePercent, promoPercent);
@@ -1491,15 +1522,27 @@ export const handleCheckoutSubmit = withActionLock(async (e) => {
   const safeDelivery = escapeHTML(formData.get('delivery') || 'СДЭК');
   const safePayment = escapeHTML(formData.get('payment') || 'При получении');
 
-  const { sitePercent, promoPercent, activePromo, subtotal, discountAmount, grandTotal } = getCartPricing();
+  const { sitePercent, promoPercent, activePromo, subtotal, discountAmount: sitePromoDiscount, grandTotal } = getCartPricing();
+  const orderPricing = calculateOrderPricing({
+    type: 'cart',
+    items: state.cart,
+    promo_code: activePromo,
+    promo_discount_percent: promoPercent,
+    discount_percent: sitePercent
+  });
+  const catalogSubtotal = orderPricing.originalTotal;
+  const totalDiscountAmount = orderPricing.discountAmount;
   const orderNumber = form.dataset.orderNumber || ('GN-' + Math.floor(100000 + Math.random() * 900000));
   const isFreeShipping = true;
   const shippingCost = 0;
 
   const detailsEl = document.getElementById('successOrderDetails');
   if (detailsEl) {
-    const promoInfoHtml = discountAmount > 0
-      ? `<div style="margin-bottom:8px;color:#10b981;"><strong>Скидка (${activePromo ? describeCartPromotion(sitePercent, promoPercent, activePromo, discountAmount) : `−${sitePercent}%`}):</strong> -${formatPrice(discountAmount)}</div>`
+    const originalPriceHtml = totalDiscountAmount > 0
+      ? `<div style="margin-bottom:8px;"><strong>Цена без скидки:</strong> <span style="text-decoration:line-through;opacity:0.75;">${formatPrice(catalogSubtotal)}</span></div>`
+      : '';
+    const promoInfoHtml = totalDiscountAmount > 0
+      ? `<div style="margin-bottom:8px;color:#10b981;"><strong>Скидка (${escapeHTML(orderPricing.discountDescription || (activePromo ? describeCartPromotion(sitePercent, promoPercent, activePromo, sitePromoDiscount) : `−${sitePercent}%`)) }):</strong> -${formatPrice(totalDiscountAmount)}</div>`
       : '';
 
     const pvzInfoHtml = state.selectedPvz
@@ -1515,9 +1558,10 @@ export const handleCheckoutSubmit = withActionLock(async (e) => {
       ${pvzInfoHtml}
       ${deliveryInfoHtml}
       <div style="margin-bottom:8px;"><strong>Способ оплаты:</strong> ${safePayment}</div>
+      ${originalPriceHtml}
       ${promoInfoHtml}
       <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);font-weight:800;font-size:1.1rem;color:var(--primary);">
-        Сумма к оплате: ${formatPrice(grandTotal)}
+        ${totalDiscountAmount > 0 ? 'Цена со скидкой: ' : 'Сумма к оплате: '}${formatPrice(grandTotal)}
       </div>
     `;
   }
@@ -1525,12 +1569,12 @@ export const handleCheckoutSubmit = withActionLock(async (e) => {
   // Prepare full Cart Order Payload for all notification channels
   const formattedPhone = `+7 (${phoneDigits.slice(0, 3)}) ${phoneDigits.slice(3, 6)}-${phoneDigits.slice(6, 8)}-${phoneDigits.slice(8, 10)}`;
 
-  const itemsList = state.cart.map((item, idx) => {
-    const optStr = item.option && item.option !== 'Стандарт' ? ` (${item.option})` : '';
-    const qty = parseInt(item.quantity, 10) || 1;
-    const unitPrice = Number(item.price) || 0;
-    const itemTotal = unitPrice * qty;
-    return `${idx + 1}. ${item.title}${optStr} × ${qty} шт. = ${formatPrice(itemTotal)}`;
+  const itemsList = orderPricing.lines.map((line, idx) => {
+    const optStr = line.item.option && line.item.option !== 'Стандарт' ? ` (${line.item.option})` : '';
+    if (line.lineDiscountAmount > 0) {
+      return `${idx + 1}. ${line.item.title}${optStr} × ${line.qty} шт. = ${formatPrice(line.lineFinalTotal)} (без скидки: ${formatPrice(line.lineCatalogTotal)})`;
+    }
+    return `${idx + 1}. ${line.item.title}${optStr} × ${line.qty} шт. = ${formatPrice(line.lineFinalTotal)}`;
   });
 
   const cartOrderPayload = {
@@ -1552,13 +1596,15 @@ export const handleCheckoutSubmit = withActionLock(async (e) => {
       title: i.title,
       option: i.option || 'Стандарт',
       price: Number(i.price) || 0,
+      catalog_price: resolveItemCatalogPrice(i),
       quantity: parseInt(i.quantity, 10) || 1
     })),
     items_summary: itemsList.join('\n'),
+    original_subtotal: catalogSubtotal,
     subtotal: subtotal,
     discount_percent: sitePercent,
     promo_discount_percent: promoPercent,
-    discount_amount: discountAmount,
+    discount_amount: totalDiscountAmount,
     shipping_cost: shippingCost,
     is_free_shipping: isFreeShipping,
     grand_total: grandTotal,
@@ -1645,39 +1691,147 @@ export const getProductMeta = (prodId, optionStr = '') => {
   return { sku, part, barcode: barcodeStr };
 };
 
-export const formatOrderStandardMessage = (orderPayload) => {
+export const calculateOrderPricing = (orderPayload = {}) => {
   const isQuickBuy = orderPayload.type === 'quick_buy';
+  const rawItems = isQuickBuy
+    ? [{
+        id: orderPayload.product_id || 'focus-station-oak',
+        title: orderPayload.product_title || 'Gamepad Stand',
+        option: orderPayload.product_option || 'Стандарт',
+        price: Number(orderPayload.price) || 2990,
+        old_price: orderPayload.old_price ?? orderPayload.original_price ?? orderPayload.catalog_price,
+        quantity: parseInt(orderPayload.quantity, 10) || 1
+      }]
+    : ((Array.isArray(orderPayload.items) && orderPayload.items.length > 0)
+        ? orderPayload.items
+        : [{ id: 'gamepad-stand', title: 'Gamepad Stand', price: 2990, quantity: 1 }]);
 
-  const orderNumberStr = String(orderPayload.order_number || '');
+  const sitePercent = orderPayload.discount_percent !== undefined
+    ? (Math.max(0, Math.min(90, Number(orderPayload.discount_percent) || 0)))
+    : (Math.max(0, Math.min(90, Number(state.siteDiscountPercent) || 0)));
 
-  // 2. Items list formatted strictly as:
-  // 1. Gamepad Stand: 2990 (1 x 2990) GN-ACC-002, Артикул: 202404212, Штрихкод: 460042888815, SKU: GN-ACC-002
-  let itemsText = '';
-  let totalPayment = 0;
+  const cartSubtotal = rawItems.reduce((sum, i) => sum + ((Number(i.price) || 0) * (parseInt(i.quantity, 10) || 1)), 0);
 
-  if (isQuickBuy) {
-    const meta = getProductMeta(orderPayload.product_id, orderPayload.product_option);
-    const optStr = (orderPayload.product_option && orderPayload.product_option !== 'Стандарт') ? ` (${orderPayload.product_option})` : '';
-    const unitPrice = Number(orderPayload.price) || 2990;
-    totalPayment = unitPrice;
-    itemsText = `1. ${orderPayload.product_title || 'Gamepad Stand'}${optStr}: ${unitPrice} (1 x ${unitPrice}) ${meta.sku}, Артикул: ${meta.part}, Штрихкод: ${meta.barcode}, SKU: ${meta.sku}`;
-  } else {
-    const items = (Array.isArray(orderPayload.items) && orderPayload.items.length > 0)
-      ? orderPayload.items
-      : [{ id: 'gamepad-stand', title: 'Gamepad Stand', price: 2990, quantity: 1 }];
+  const rawPromoCode = orderPayload.promo_code !== undefined
+    ? String(orderPayload.promo_code || '').trim().toUpperCase()
+    : (isQuickBuy ? '' : String(state.activePromoCode || safeStorage.getItem('geeknook_promo') || '').trim().toUpperCase());
 
-    totalPayment = Number(orderPayload.grand_total) || items.reduce((s, i) => s + (Number(i.price) || 0) * (parseInt(i.quantity, 10) || 1), 0);
-    itemsText = items.map((item, idx) => {
-      const meta = getProductMeta(item.id, item.option);
-      const optStr = (item.option && item.option !== 'Стандарт') ? ` (${item.option})` : '';
-      const qty = parseInt(item.quantity, 10) || 1;
-      const uPrice = Number(item.price) || 0;
-      const lineTotal = uPrice * qty;
-      return `${idx + 1}. ${item.title || 'Товар'}${optStr}: ${lineTotal} (${qty} x ${uPrice}) ${meta.sku}, Артикул: ${meta.part}, Штрихкод: ${meta.barcode}, SKU: ${meta.sku}`;
-    }).join('\n');
+  let promoDiscount = 0;
+  let promoLabel = '';
+  let minSubtotal = 0;
+  if (rawPromoCode) {
+    const localInfo = (typeof GEEKNOOK_DATA !== 'undefined' && typeof GEEKNOOK_DATA.getPromoInfo === 'function')
+      ? GEEKNOOK_DATA.getPromoInfo(rawPromoCode)
+      : (PROMO_CODES[rawPromoCode] ? { code: rawPromoCode, ...PROMO_CODES[rawPromoCode] } : null);
+    let storedMeta = null;
+    if (!localInfo) {
+      if (state.activePromoData && String(state.activePromoData.code || '').trim().toUpperCase() === rawPromoCode) {
+        storedMeta = state.activePromoData;
+      } else {
+        try {
+          const parsed = JSON.parse(safeStorage.getItem('geeknook_promo_meta') || 'null');
+          if (parsed && String(parsed.code || '').trim().toUpperCase() === rawPromoCode) storedMeta = parsed;
+        } catch (_) {}
+      }
+    }
+    const meta = localInfo || storedMeta;
+    const explicitPct = Number(orderPayload.promo_discount_percent) || 0;
+    const rawPct = meta ? (Number(meta.discount) || 0) : explicitPct;
+    minSubtotal = meta ? (Number(meta.minSubtotal) || 0) : 0;
+    const promoConditionUnmet = minSubtotal > 0 && cartSubtotal < minSubtotal;
+    promoDiscount = promoConditionUnmet ? 0 : Math.max(0, Math.min(90, rawPct || explicitPct));
+    promoLabel = (meta?.label) || (promoDiscount > 0 ? `${rawPromoCode} (−${promoDiscount}%)` : rawPromoCode);
   }
 
-  // 3. Customer Info
+  const promoCode = promoDiscount > 0 ? rawPromoCode : '';
+
+  const lines = rawItems.map(item => {
+    const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
+    const baseUnit = Math.max(0, Math.round(Number(item.price) || 0));
+    const catalogUnit = Math.max(baseUnit, resolveItemCatalogPrice(item));
+    const discountedUnit = discountedUnitPrice(baseUnit, sitePercent, promoDiscount);
+    const lineCatalogTotal = catalogUnit * qty;
+    const lineBaseTotal = baseUnit * qty;
+    const lineFinalTotal = discountedUnit * qty;
+    const lineDiscountAmount = Math.max(0, lineCatalogTotal - lineFinalTotal);
+    return {
+      item,
+      qty,
+      catalogUnit,
+      baseUnit,
+      discountedUnit,
+      lineCatalogTotal,
+      lineBaseTotal,
+      lineFinalTotal,
+      lineDiscountAmount
+    };
+  });
+
+  const originalTotal = lines.reduce((sum, l) => sum + l.lineCatalogTotal, 0);
+  const subtotal = lines.reduce((sum, l) => sum + l.lineBaseTotal, 0);
+  const computedGrandTotal = lines.reduce((sum, l) => sum + l.lineFinalTotal, 0);
+
+  let grandTotal = computedGrandTotal;
+  const explicitGrandTotal = Number(orderPayload.grand_total);
+  if (
+    promoDiscount === 0 &&
+    sitePercent === 0 &&
+    Number.isFinite(explicitGrandTotal) &&
+    explicitGrandTotal > 0 &&
+    explicitGrandTotal < computedGrandTotal
+  ) {
+    grandTotal = Math.round(explicitGrandTotal);
+  }
+
+  const itemDiscountAmount = Math.max(0, originalTotal - subtotal);
+  const promoAndSiteDiscountAmount = Math.max(0, subtotal - grandTotal);
+  const discountAmount = Math.max(0, originalTotal - grandTotal);
+
+  const descParts = [];
+  if (itemDiscountAmount > 0) descParts.push(`Комплект/спеццена (-${formatPrice(itemDiscountAmount)})`);
+  if (sitePercent > 0) descParts.push(`Акция −${sitePercent}%`);
+  if (promoCode && promoDiscount > 0) descParts.push(`Промокод ${promoCode} (−${promoDiscount}%)`);
+  if (!descParts.length && discountAmount > 0) descParts.push(`Скидка -${formatPrice(discountAmount)}`);
+
+  return {
+    lines,
+    originalTotal,
+    subtotal,
+    grandTotal,
+    discountAmount,
+    itemDiscountAmount,
+    promoAndSiteDiscountAmount,
+    sitePercent,
+    promoCode,
+    promoPercent: promoDiscount,
+    promoLabel,
+    discountDescription: descParts.join(' + ')
+  };
+};
+
+export const formatOrderStandardMessage = (orderPayload) => {
+  const isQuickBuy = orderPayload.type === 'quick_buy';
+  const orderNumberStr = String(orderPayload.order_number || '');
+  const pricing = calculateOrderPricing(orderPayload);
+  const totalPayment = pricing.grandTotal;
+
+  // Format each item with SKU/article metadata and explicit original + discounted pricing when discounted
+  const itemsText = pricing.lines.map((line, idx) => {
+    const item = line.item;
+    const itemOpt = item.option || (isQuickBuy ? orderPayload.product_option : '');
+    const meta = getProductMeta(item.id, itemOpt);
+    const optStr = (itemOpt && itemOpt !== 'Стандарт') ? ` (${itemOpt})` : '';
+    const title = item.title || (isQuickBuy ? (orderPayload.product_title || 'Gamepad Stand') : 'Товар');
+    if (line.lineDiscountAmount > 0) {
+      const unitInfo = line.qty > 1
+        ? `${line.qty} × ${line.catalogUnit} ₽ → ${line.discountedUnit} ₽`
+        : `${line.catalogUnit} ₽ → ${line.discountedUnit} ₽`;
+      return `${idx + 1}. ${title}${optStr}: ${line.lineFinalTotal} ₽ со скидкой (без скидки: ${line.lineCatalogTotal} ₽, ${unitInfo}, скидка −${line.lineDiscountAmount} ₽) ${meta.sku}, Артикул: ${meta.part}, Штрихкод: ${meta.barcode}, SKU: ${meta.sku}`;
+    }
+    return `${idx + 1}. ${title}${optStr}: ${line.lineFinalTotal} (${line.qty} x ${line.discountedUnit}) ${meta.sku}, Артикул: ${meta.part}, Штрихкод: ${meta.barcode}, SKU: ${meta.sku}`;
+  }).join('\n');
+
+  // Customer Info
   const cleanName = (orderPayload.name || '').trim();
   const cleanEmail = (orderPayload.email || '').trim();
 
@@ -1705,6 +1859,14 @@ export const formatOrderStandardMessage = (orderPayload) => {
   return {
     orderNumberStr,
     itemsText,
+    originalTotal: pricing.originalTotal,
+    subtotal: pricing.subtotal,
+    discountAmount: pricing.discountAmount,
+    discountDescription: pricing.discountDescription,
+    promoCode: pricing.promoCode,
+    promoPercent: pricing.promoPercent,
+    promoLabel: pricing.promoLabel,
+    sitePercent: pricing.sitePercent,
     totalPayment,
     cleanName,
     cleanEmail,
@@ -1831,6 +1993,10 @@ export const dispatchUnifiedOrder = async (orderPayload) => {
   }
 
   // Secondary FormSubmit notification: awaited only in standalone mode; non-blocking with 3s timeout on Tilda
+  const discountDisplay = std.discountAmount > 0
+    ? `-${std.discountAmount} RUB${std.discountDescription ? ` (${std.discountDescription})` : ''}`
+    : '0 RUB';
+
   const emailPayload = {
     _subject: `Заказ №${std.orderNumberStr}`,
     _template: 'box',
@@ -1839,6 +2005,10 @@ export const dispatchUnifiedOrder = async (orderPayload) => {
     _autoresponse: 'false',
     'Заказ': `Заказ №${std.orderNumberStr}`,
     'Товары': std.itemsText,
+    'Цена без скидки': `${std.originalTotal} RUB`,
+    'Скидка': discountDisplay,
+    ...(std.promoCode ? { 'Промокод': std.promoPercent > 0 ? `${std.promoCode} (−${std.promoPercent}%)` : std.promoCode } : {}),
+    'Цена со скидкой': `${std.totalPayment} RUB`,
     'Сумма платежа': `${std.totalPayment} RUB`,
     'Платежная система': orderPayload.payment || 'Уточнить при звонке',
     'Name': std.cleanName,
@@ -1878,8 +2048,10 @@ export const dispatchUnifiedOrder = async (orderPayload) => {
   const orderSummary = {
     type: isQuickBuy ? 'quick_buy' : 'cart',
     items_count: isQuickBuy ? 1 : itemsForStock.length,
-    amount: isQuickBuy ? orderPayload.price : orderPayload.grand_total,
-    promo_code: orderPayload.promo_code || ''
+    original_amount: std.originalTotal,
+    discount_amount: std.discountAmount,
+    amount: std.totalPayment,
+    promo_code: std.promoCode || ''
   };
   let emailAck = false;
   if (tildaDispatched) {

@@ -381,11 +381,23 @@ test('main catalog checkout sends promo in tildapayment and [ПРОМОКОД: .
   }));
   const firstPayment = JSON.parse(firstState.order.tildapayment);
   expect(firstPayment.amount).toBe(14999);
+  expect(firstPayment.original_amount).toBe(19999);
+  expect(firstPayment.discount_amount).toBe(5000);
   expect(firstPayment.promo_code).toBe('GN-25-TEST');
   expect(firstState.formPromo).toBe('GN-25-TEST');
+  expect(firstState.order['Цена без скидки']).toBe('19 999 ₽');
+  expect(firstState.order['Цена со скидкой']).toBe('14 999 ₽');
+  expect(firstState.order['Скидка']).toContain('5 000 ₽');
+  expect(firstState.order['Промокод']).toBe('GN-25-TEST (-25%)');
   expect(firstState.order.Comment).toContain('[MSK2181] Москва');
   expect(firstState.order.Comment).toContain('[ПРОМОКОД: GN-25-TEST (-25%)]');
   expect(firstState.order.Comment).not.toContain('Промокод: GN-25-TEST');
+  expect(fallbackOrders[0]['Цена без скидки']).toBe('19999 RUB');
+  expect(fallbackOrders[0]['Цена со скидкой']).toBe('14999 RUB');
+  expect(fallbackOrders[0]['Скидка']).toContain('-5000 RUB');
+  expect(fallbackOrders[0]['Промокод']).toBe('GN-25-TEST (−25%)');
+  expect(fallbackOrders[0]['Товары']).toContain('14999 ₽ со скидкой');
+  expect(fallbackOrders[0]['Товары']).toContain('без скидки: 19999 ₽');
   expect(fallbackOrders[0]['Сумма платежа']).toBe('14999 RUB');
 
   // Let the checkout's duplicate-submit debounce expire before starting a new order.
@@ -412,11 +424,20 @@ test('main catalog checkout sends promo in tildapayment and [ПРОМОКОД: .
   }));
   const secondPayment = JSON.parse(secondState.order.tildapayment);
   expect(secondPayment.amount).toBe(1499);
+  expect(secondPayment.original_amount).toBe(1499);
+  expect(secondPayment.discount_amount).toBe(0);
   expect(Object.hasOwn(secondPayment, 'promo_code')).toBe(false);
   expect(secondState.hasFormPromo).toBe(false);
+  expect(secondState.order['Цена без скидки']).toBe('1 499 ₽');
+  expect(secondState.order['Цена со скидкой']).toBe('1 499 ₽');
+  expect(Object.hasOwn(secondState.order, 'Промокод')).toBe(false);
   expect(secondState.order.Comment).toContain('[MSK2181] Москва');
   expect(secondState.order.Comment).not.toContain('[ПРОМОКОД:');
   expect(secondState.order.Comment).not.toContain('GN-25-TEST');
+  expect(fallbackOrders[1]['Цена без скидки']).toBe('1499 RUB');
+  expect(fallbackOrders[1]['Цена со скидкой']).toBe('1499 RUB');
+  expect(fallbackOrders[1]['Скидка']).toBe('0 RUB');
+  expect(Object.hasOwn(fallbackOrders[1], 'Промокод')).toBe(false);
   expect(fallbackOrders[1]['Сумма платежа']).toBe('1499 RUB');
   expect(pageErrors).toEqual([]);
 });
@@ -604,4 +625,102 @@ test('Tilda cart checkout succeeds cleanly even when FormSubmit fails after acce
   } finally {
     await standalone.close();
   }
+});
+
+test('auto-calculates bundle, upsell, and promo discounts for both email and Tilda/bot with original and discounted prices', async ({ page }) => {
+  const emailPayloads = [];
+  await page.route('https://formsubmit.co/ajax/**', async route => {
+    emailPayloads.push(route.request().postDataJSON());
+    await route.fulfill({ json: { success: true } });
+  });
+
+  await page.addInitScript(() => {
+    window.GEEKNOOK_FORCE_TILDA = true;
+    window.tcart = { products: [] };
+  });
+
+  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.geekNookApp && window.geekNookTilda);
+
+  // 1) Direct dispatchUnifiedOrder with only items + promo_code (no precomputed grand_total)
+  await page.evaluate(async () => {
+    await window.geekNookApp.dispatchUnifiedOrder({
+      type: 'cart',
+      order_number: 'GN-AUTO-DISCOUNT',
+      name: 'Алексей Смирнов',
+      phone: '+79992223344',
+      email: 'alex@example.com',
+      address: '[MSK2181] Москва',
+      promo_code: 'DEVTOOLS10',
+      items: [
+        { id: 'focus-station-oak', title: 'Focus Station Oak', option: '85 см', price: 19999, quantity: 1 },
+        { id: 'desk-mat-dark', title: 'Desk Mat Dark', option: 'В комплекте со скидкой 15% (80 × 40 см)', price: 1274, quantity: 1 }
+      ]
+    });
+  });
+
+  // Catalog prices: 19999 + 1499 = 21498; discounted by upsell (-15% on mat) + DEVTOOLS10 (-10%): 17999 + 1147 = 19146
+  expect(emailPayloads).toHaveLength(1);
+  expect(emailPayloads[0]['Цена без скидки']).toBe('21498 RUB');
+  expect(emailPayloads[0]['Цена со скидкой']).toBe('19146 RUB');
+  expect(emailPayloads[0]['Сумма платежа']).toBe('19146 RUB');
+  expect(emailPayloads[0]['Скидка']).toContain('-2352 RUB');
+  expect(emailPayloads[0]['Промокод']).toBe('DEVTOOLS10 (−10%)');
+  expect(emailPayloads[0]['Товары']).toContain('17999 ₽ со скидкой (без скидки: 19999 ₽');
+  expect(emailPayloads[0]['Товары']).toContain('1147 ₽ со скидкой (без скидки: 1499 ₽');
+
+  // 2) Full checkout with ready bundle + GEEK10 (-10%) into Tilda/bot + email
+  await page.evaluate(async () => {
+    const nativeForm = document.createElement('form');
+    nativeForm.name = 'form3929429901';
+    nativeForm.hidden = true;
+    nativeForm.innerHTML = '<input name="Name"><input name="Email" type="email"><input name="Phone"><textarea name="Comment"></textarea><input name="Код ПВЗ СДЭК" value="MSK2181"><button type="submit">Send</button>';
+    nativeForm.addEventListener('submit', event => {
+      event.preventDefault();
+      window.testTildaAutoOrders ??= [];
+      window.testTildaAutoOrders.push(Object.fromEntries(new FormData(nativeForm)));
+      nativeForm.dispatchEvent(new Event('tildaform:aftersuccess'));
+    });
+    document.body.append(nativeForm);
+
+    window.geekNookApp.clearCart();
+    window.geekNookApp.addBundleToCart('bundle-developer-pro'); // oldPrice: 29496, price: 24990
+    await window.geekNookApp.applyPromoCode('GEEK10');          // -10% => 22491
+    window.geekNookApp.openCheckout();
+  });
+
+  const checkout = page.locator('#checkoutForm');
+  await checkout.locator('#checkoutName').fill('Ольга Кузнецова');
+  await checkout.locator('#checkoutPhone').fill('+79993334455');
+  await checkout.locator('#checkoutEmail').fill('olga@example.com');
+  await checkout.locator('#checkoutAddressInput').fill('[MSK2181] Москва');
+  await checkout.locator('#checkoutConsentCheckbox').check();
+  await checkout.getByRole('button', { name: 'Подтвердить заказ' }).click();
+
+  await expect(page.locator('#successModal')).toHaveClass(/active/);
+  await expect(page.locator('#successOrderDetails')).toContainText('29 496');
+  await expect(page.locator('#successOrderDetails')).toContainText('22 491');
+
+  const tildaOrder = await page.evaluate(() => window.testTildaAutoOrders[0]);
+  const tildaPayment = JSON.parse(tildaOrder.tildapayment);
+  expect(tildaPayment.original_amount).toBe(29496);
+  expect(tildaPayment.amount).toBe(22491);
+  expect(tildaPayment.discount_amount).toBe(7005);
+  expect(tildaPayment.promo_code).toBe('GEEK10');
+  expect(tildaPayment.products[0].options).toEqual(expect.arrayContaining([
+    expect.objectContaining({ name: 'Цена без скидки', variant: '29 496 ₽' }),
+    expect.objectContaining({ name: 'Цена со скидкой', variant: '22 491 ₽' }),
+    expect.objectContaining({ name: 'Промокод', variant: 'GEEK10 (-10%)' })
+  ]));
+  expect(tildaOrder['Цена без скидки']).toBe('29 496 ₽');
+  expect(tildaOrder['Цена со скидкой']).toBe('22 491 ₽');
+  expect(tildaOrder['Скидка']).toContain('7 005 ₽');
+  expect(tildaOrder['Промокод']).toBe('GEEK10 (-10%)');
+
+  await expect.poll(() => emailPayloads.length).toBe(2);
+  expect(emailPayloads[1]['Цена без скидки']).toBe('29496 RUB');
+  expect(emailPayloads[1]['Цена со скидкой']).toBe('22491 RUB');
+  expect(emailPayloads[1]['Сумма платежа']).toBe('22491 RUB');
+  expect(emailPayloads[1]['Скидка']).toContain('-7005 RUB');
+  expect(emailPayloads[1]['Товары']).toContain('22491 ₽ со скидкой (без скидки: 29496 ₽');
 });
