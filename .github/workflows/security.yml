@@ -46,13 +46,13 @@ jobs:
 
       - name: Guard against leaked PII, Telegram tokens & unsafe JS patterns
         run: |
-          # Personal phone must not appear in public files (only allowed inside the test assertion script)
-          if git grep -nE "9670251030|79670251030" -- ":!scripts/run-challenger-deep-audit.js"; then
+          # Personal phone must not appear in public files (only allowed inside the audit assertion script)
+          if git grep -nE "9670251030|79670251030" -- ":!scripts/run-challenger-deep-audit.js" ":!.github/workflows/security.yml"; then
             echo "::error::Personal phone number detected outside audit test!"
             exit 1
           fi
           # Telegram bot token / AWS / OpenAI / GitHub token patterns
-          if git grep -nE "[0-9]{8,10}:[A-Za-z0-9_-]{30,}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[A-Z0-9]{16}" -- ":!tests/"; then
+          if git grep -nE "[0-9]{8,10}:[A-Za-z0-9_-]{30,}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[A-Z0-9]{16}" -- ":!tests/" ":!.github/workflows/security.yml"; then
             echo "::error::Potential credential or API token detected!"
             exit 1
           fi
