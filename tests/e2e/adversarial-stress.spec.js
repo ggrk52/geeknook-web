@@ -122,7 +122,7 @@ test.describe('Adversarial Interactive Stress-Testing (Challenger 2)', () => {
 
       expect(price116).not.toContain('NaN');
       expect(price116).not.toContain('undefined');
-      expect(norm(price116)).toContain('24 999');
+      expect(norm(price116)).toContain('17 499');
       expect(price116).toContain('₽');
 
       expect(dims116).toContain('116');
@@ -137,7 +137,7 @@ test.describe('Adversarial Interactive Stress-Testing (Challenger 2)', () => {
 
       expect(price85).not.toContain('NaN');
       expect(price85).not.toContain('undefined');
-      expect(norm(price85)).toContain('19 999');
+      expect(norm(price85)).toContain('12 499');
       expect(price85).toContain('₽');
 
       expect(dims85).toContain('85');

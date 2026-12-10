@@ -90,8 +90,8 @@
               "offers": {
                 "@type": "AggregateOffer",
                 "priceCurrency": "RUB",
-                "lowPrice": "15999",
-                "highPrice": "19199",
+                "lowPrice": "12499",
+                "highPrice": "17499",
                 "offerCount": 2,
                 "availability": "https://schema.org/InStock"
               }
@@ -110,8 +110,8 @@
               "offers": {
                 "@type": "AggregateOffer",
                 "priceCurrency": "RUB",
-                "lowPrice": "15999",
-                "highPrice": "19199",
+                "lowPrice": "12499",
+                "highPrice": "17499",
                 "offerCount": 2,
                 "availability": "https://schema.org/InStock"
               }
@@ -130,8 +130,8 @@
               "offers": {
                 "@type": "AggregateOffer",
                 "priceCurrency": "RUB",
-                "lowPrice": "17599",
-                "highPrice": "20799",
+                "lowPrice": "12499",
+                "highPrice": "17499",
                 "offerCount": 2,
                 "availability": "https://schema.org/InStock"
               }
@@ -1062,7 +1062,8 @@
 
           <div class="card-footer">
             <div class="card-price-box">
-              <span class="price-main" id="walnut-price">19 999 ₽</span>
+              <span class="price-main" id="walnut-price">12 499 ₽</span>
+              <span class="price-old" id="walnut-oldprice" style="font-size:0.9rem;color:var(--text-muted);text-decoration:line-through;margin-left:8px;">19 999 ₽</span>
             </div>
             <button type="button" class="btn-buy" onclick="addToCartItem('focus-station-walnut', currentSizes['walnut'], this)" aria-label="Добавить Focus Station Walnut в корзину">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
@@ -1102,7 +1103,8 @@
 
           <div class="card-footer">
             <div class="card-price-box">
-              <span class="price-main" id="oak-price">19 999 ₽</span>
+              <span class="price-main" id="oak-price">12 499 ₽</span>
+              <span class="price-old" id="oak-oldprice" style="font-size:0.9rem;color:var(--text-muted);text-decoration:line-through;margin-left:8px;">19 999 ₽</span>
             </div>
             <button type="button" class="btn-buy" onclick="addToCartItem('focus-station-oak', currentSizes['oak'], this)" aria-label="Добавить Focus Station Oak в корзину">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
@@ -1142,7 +1144,8 @@
 
           <div class="card-footer">
             <div class="card-price-box">
-              <span class="price-main" id="black-price">19 999 ₽</span>
+              <span class="price-main" id="black-price">12 499 ₽</span>
+              <span class="price-old" id="black-oldprice" style="font-size:0.9rem;color:var(--text-muted);text-decoration:line-through;margin-left:8px;">19 999 ₽</span>
             </div>
             <button type="button" class="btn-buy" onclick="addToCartItem('focus-station-black', currentSizes['black'], this)" aria-label="Добавить Focus Station Black в корзину">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
@@ -1398,16 +1401,16 @@
     // Product data state for interactive size toggling
     const productSpecs = {
       walnut: {
-        '85': { price: '19 999 ₽', dim: '85.0 × 9.0 × 23.0 см', sku: '202404201', weight: '3.85 кг', image: 'images/products/202404201-01.webp' },
-        '116': { price: '24 999 ₽', dim: '116.0 × 9.0 × 23.0 см', sku: '202404202', weight: '5.75 кг', image: 'images/products/202404202-01.webp' }
+        '85': { price: '12 499 ₽', oldPrice: '19 999 ₽', dim: '85.0 × 9.0 × 23.0 см', sku: '202404201', weight: '3.85 кг', image: 'images/products/202404201-01.webp' },
+        '116': { price: '17 499 ₽', oldPrice: '24 999 ₽', dim: '116.0 × 9.0 × 23.0 см', sku: '202404202', weight: '5.75 кг', image: 'images/products/202404202-01.webp' }
       },
       oak: {
-        '85': { price: '19 999 ₽', dim: '85.0 × 9.0 × 23.0 см', sku: '2024042003', weight: '3.85 кг', image: 'images/products/2024042003-01.webp' },
-        '116': { price: '24 999 ₽', dim: '116.0 × 9.0 × 23.0 см', sku: '2024042004', weight: '5.75 кг', image: 'images/products/2024042004-01.webp' }
+        '85': { price: '12 499 ₽', oldPrice: '19 999 ₽', dim: '85.0 × 9.0 × 23.0 см', sku: '2024042003', weight: '3.85 кг', image: 'images/products/2024042003-01.webp' },
+        '116': { price: '17 499 ₽', oldPrice: '24 999 ₽', dim: '116.0 × 9.0 × 23.0 см', sku: '2024042004', weight: '5.75 кг', image: 'images/products/2024042004-01.webp' }
       },
       black: {
-        '85': { price: '19 999 ₽', dim: '85.0 × 9.0 × 23.0 см', sku: '202404205', weight: '3.85 кг', image: 'images/products/202404205-01.webp' },
-        '116': { price: '24 999 ₽', dim: '116.0 × 9.0 × 23.0 см', sku: '2024042006', weight: '5.75 кг', image: 'images/products/2024042006-01.webp' }
+        '85': { price: '12 499 ₽', oldPrice: '19 999 ₽', dim: '85.0 × 9.0 × 23.0 см', sku: '202404205', weight: '3.85 кг', image: 'images/products/202404205-01.webp' },
+        '116': { price: '17 499 ₽', oldPrice: '24 999 ₽', dim: '116.0 × 9.0 × 23.0 см', sku: '2024042006', weight: '5.75 кг', image: 'images/products/2024042006-01.webp' }
       }
     };
 

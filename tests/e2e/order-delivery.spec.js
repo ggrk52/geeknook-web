@@ -129,7 +129,7 @@ test('main catalog checkout sends mat details to Tilda and the email fallback', 
   await expect(name).not.toHaveAttribute('aria-invalid', 'true');
   await expect(name).toHaveAccessibleDescription('');
   expect(await page.evaluate(() => window.testTildaOrders?.length || 0)).toBe(0);
-  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('1 499');
+  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('1 000');
   await expect(page.locator('#checkoutShippingVal')).toContainText('Бесплатно');
   const pickupPoint = { code: 'MSK2181', city: 'Москва', address: 'Тестовый пункт карты' };
   const estimate = page.locator('#checkoutPvzBadgeCalc');
@@ -173,7 +173,7 @@ test('main catalog checkout sends mat details to Tilda and the email fallback', 
   expect(tildaOrders[0]).toMatchObject({ Email: 'test@example.com', 'Код ПВЗ СДЭК': 'MSK2499' });
   expect(tildaOrders[0]['Пункт выдачи полностью']).toBe('MSK2499 ТЕСТ НЕ ОТПРАВЛЯТЬ');
   expect(tildaOrders[0]['Стоимость доставки']).toBe('0 ₽ (бесплатно)');
-  expect(JSON.parse(tildaOrders[0].tildapayment).amount).toBe(1499);
+  expect(JSON.parse(tildaOrders[0].tildapayment).amount).toBe(1000);
   expect(JSON.parse(tildaOrders[0].tildapayment).products[0]).toMatchObject({
     name: expect.stringContaining('Desk Mat Light'), quantity: 1
   });
@@ -182,7 +182,7 @@ test('main catalog checkout sends mat details to Tilda and the email fallback', 
   const orderNumber = fallbackOrders[0]['Заказ'].match(/GN-\d+/)?.[0];
   expect(orderNumber).toBeTruthy();
   expect(tildaOrders[0]['Номер заказа сайта']).toBe(orderNumber);
-  expect(fallbackOrders[0]['Сумма платежа']).toBe('1499 RUB');
+  expect(fallbackOrders[0]['Сумма платежа']).toBe('1000 RUB');
   expect(fallbackOrders[0]['Код_ПВЗ_СДЭК']).toContain('ТЕСТ НЕ ОТПРАВЛЯТЬ');
   await expect(page.locator('#successOrderDetails')).toContainText(orderNumber);
 });
@@ -358,7 +358,7 @@ test('main catalog checkout sends promo in tildapayment and [ПРОМОКОД: .
   await expect(page.locator('.t706__orderform textarea[name="comments"]')).toHaveValue('[ПРОМОКОД: GN-25-TEST (-25%)]');
   expect(pageErrors).toEqual([]);
 
-  // 1) Main checkout with applied promo GN-25-TEST on item >= 7000 RUB (19 999 -> 14 999)
+  // 1) Main checkout with applied promo GN-25-TEST on item >= 7000 RUB (12 499 -> 9 374)
   await page.evaluate(async () => {
     window.geekNookApp.addToCart('focus-station-walnut', '85 см', false);
     await window.geekNookApp.applyPromoCode('GN-25-TEST');
@@ -380,25 +380,25 @@ test('main catalog checkout sends promo in tildapayment and [ПРОМОКОД: .
     formPromo: window.tildaForm.tildapayment.promo_code
   }));
   const firstPayment = JSON.parse(firstState.order.tildapayment);
-  expect(firstPayment.amount).toBe(14999);
-  expect(firstPayment.original_amount).toBe(19999);
-  expect(firstPayment.discount_amount).toBe(5000);
+  expect(firstPayment.amount).toBe(9374);
+  expect(firstPayment.original_amount).toBe(12499);
+  expect(firstPayment.discount_amount).toBe(3125);
   expect(firstPayment.promo_code).toBe('GN-25-TEST');
   expect(firstState.formPromo).toBe('GN-25-TEST');
-  expect(firstState.order['Цена без скидки']).toBe('19 999 ₽');
-  expect(firstState.order['Цена со скидкой']).toBe('14 999 ₽');
-  expect(firstState.order['Скидка']).toContain('5 000 ₽');
+  expect(firstState.order['Цена без скидки']).toBe('12 499 ₽');
+  expect(firstState.order['Цена со скидкой']).toBe('9 374 ₽');
+  expect(firstState.order['Скидка']).toContain('3 125 ₽');
   expect(firstState.order['Промокод']).toBe('GN-25-TEST (-25%)');
   expect(firstState.order.Comment).toContain('[MSK2181] Москва');
   expect(firstState.order.Comment).toContain('[ПРОМОКОД: GN-25-TEST (-25%)]');
   expect(firstState.order.Comment).not.toContain('Промокод: GN-25-TEST');
-  expect(fallbackOrders[0]['Цена без скидки']).toBe('19999 RUB');
-  expect(fallbackOrders[0]['Цена со скидкой']).toBe('14999 RUB');
-  expect(fallbackOrders[0]['Скидка']).toContain('-5000 RUB');
+  expect(fallbackOrders[0]['Цена без скидки']).toBe('12499 RUB');
+  expect(fallbackOrders[0]['Цена со скидкой']).toBe('9374 RUB');
+  expect(fallbackOrders[0]['Скидка']).toContain('-3125 RUB');
   expect(fallbackOrders[0]['Промокод']).toBe('GN-25-TEST (−25%)');
-  expect(fallbackOrders[0]['Товары']).toContain('14999 ₽ со скидкой');
-  expect(fallbackOrders[0]['Товары']).toContain('без скидки: 19999 ₽');
-  expect(fallbackOrders[0]['Сумма платежа']).toBe('14999 RUB');
+  expect(fallbackOrders[0]['Товары']).toContain('9374 ₽ со скидкой');
+  expect(fallbackOrders[0]['Товары']).toContain('без скидки: 12499 ₽');
+  expect(fallbackOrders[0]['Сумма платежа']).toBe('9374 RUB');
 
   // Let the checkout's duplicate-submit debounce expire before starting a new order.
   await page.clock.runFor(400);
@@ -423,22 +423,22 @@ test('main catalog checkout sends promo in tildapayment and [ПРОМОКОД: .
     hasFormPromo: Object.hasOwn(window.tildaForm.tildapayment, 'promo_code')
   }));
   const secondPayment = JSON.parse(secondState.order.tildapayment);
-  expect(secondPayment.amount).toBe(1499);
-  expect(secondPayment.original_amount).toBe(1499);
+  expect(secondPayment.amount).toBe(1000);
+  expect(secondPayment.original_amount).toBe(1000);
   expect(secondPayment.discount_amount).toBe(0);
   expect(Object.hasOwn(secondPayment, 'promo_code')).toBe(false);
   expect(secondState.hasFormPromo).toBe(false);
-  expect(secondState.order['Цена без скидки']).toBe('1 499 ₽');
-  expect(secondState.order['Цена со скидкой']).toBe('1 499 ₽');
+  expect(secondState.order['Цена без скидки']).toBe('1 000 ₽');
+  expect(secondState.order['Цена со скидкой']).toBe('1 000 ₽');
   expect(Object.hasOwn(secondState.order, 'Промокод')).toBe(false);
   expect(secondState.order.Comment).toContain('[MSK2181] Москва');
   expect(secondState.order.Comment).not.toContain('[ПРОМОКОД:');
   expect(secondState.order.Comment).not.toContain('GN-25-TEST');
-  expect(fallbackOrders[1]['Цена без скидки']).toBe('1499 RUB');
-  expect(fallbackOrders[1]['Цена со скидкой']).toBe('1499 RUB');
+  expect(fallbackOrders[1]['Цена без скидки']).toBe('1000 RUB');
+  expect(fallbackOrders[1]['Цена со скидкой']).toBe('1000 RUB');
   expect(fallbackOrders[1]['Скидка']).toBe('0 RUB');
   expect(Object.hasOwn(fallbackOrders[1], 'Промокод')).toBe(false);
-  expect(fallbackOrders[1]['Сумма платежа']).toBe('1499 RUB');
+  expect(fallbackOrders[1]['Сумма платежа']).toBe('1000 RUB');
   expect(pageErrors).toEqual([]);
 });
 
@@ -653,21 +653,21 @@ test('auto-calculates bundle, upsell, and promo discounts for both email and Til
       address: '[MSK2181] Москва',
       promo_code: 'DEVTOOLS10',
       items: [
-        { id: 'focus-station-oak', title: 'Focus Station Oak', option: '85 см', price: 19999, quantity: 1 },
-        { id: 'desk-mat-dark', title: 'Desk Mat Dark', option: 'В комплекте со скидкой 15% (80 × 40 см)', price: 1274, quantity: 1 }
+        { id: 'focus-station-oak', title: 'Focus Station Oak', option: '85 см', price: 12499, quantity: 1 },
+        { id: 'desk-mat-dark', title: 'Desk Mat Dark', option: 'В комплекте со скидкой 15% (80 × 40 см)', price: 850, quantity: 1 }
       ]
     });
   });
 
-  // Catalog prices: 19999 + 1499 = 21498; discounted by upsell (-15% on mat) + DEVTOOLS10 (-10%): 17999 + 1147 = 19146
+  // Catalog prices: 12499 + 1000 = 13499; discounted by upsell (-15% on mat) + DEVTOOLS10 (-10%): 11249 + 765 = 12014
   expect(emailPayloads).toHaveLength(1);
-  expect(emailPayloads[0]['Цена без скидки']).toBe('21498 RUB');
-  expect(emailPayloads[0]['Цена со скидкой']).toBe('19146 RUB');
-  expect(emailPayloads[0]['Сумма платежа']).toBe('19146 RUB');
-  expect(emailPayloads[0]['Скидка']).toContain('-2352 RUB');
+  expect(emailPayloads[0]['Цена без скидки']).toBe('13499 RUB');
+  expect(emailPayloads[0]['Цена со скидкой']).toBe('12014 RUB');
+  expect(emailPayloads[0]['Сумма платежа']).toBe('12014 RUB');
+  expect(emailPayloads[0]['Скидка']).toContain('-1485 RUB');
   expect(emailPayloads[0]['Промокод']).toBe('DEVTOOLS10 (−10%)');
-  expect(emailPayloads[0]['Товары']).toContain('17999 ₽ со скидкой (без скидки: 19999 ₽');
-  expect(emailPayloads[0]['Товары']).toContain('1147 ₽ со скидкой (без скидки: 1499 ₽');
+  expect(emailPayloads[0]['Товары']).toContain('11249 ₽ со скидкой (без скидки: 12499 ₽');
+  expect(emailPayloads[0]['Товары']).toContain('765 ₽ со скидкой (без скидки: 1000 ₽');
 
   // 2) Full checkout with ready bundle + GEEK10 (-10%) into Tilda/bot + email
   await page.evaluate(async () => {
@@ -684,8 +684,8 @@ test('auto-calculates bundle, upsell, and promo discounts for both email and Til
     document.body.append(nativeForm);
 
     window.geekNookApp.clearCart();
-    window.geekNookApp.addBundleToCart('bundle-developer-pro'); // oldPrice: 29496, price: 24990
-    await window.geekNookApp.applyPromoCode('GEEK10');          // -10% => 22491
+    window.geekNookApp.addBundleToCart('bundle-developer-pro'); // oldPrice: 17999, price: 15290
+    await window.geekNookApp.applyPromoCode('GEEK10');          // -10% => 13761
     window.geekNookApp.openCheckout();
   });
 
@@ -698,29 +698,29 @@ test('auto-calculates bundle, upsell, and promo discounts for both email and Til
   await checkout.getByRole('button', { name: 'Подтвердить заказ' }).click();
 
   await expect(page.locator('#successModal')).toHaveClass(/active/);
-  await expect(page.locator('#successOrderDetails')).toContainText('29 496');
-  await expect(page.locator('#successOrderDetails')).toContainText('22 491');
+  await expect(page.locator('#successOrderDetails')).toContainText('17 999');
+  await expect(page.locator('#successOrderDetails')).toContainText('13 761');
 
   const tildaOrder = await page.evaluate(() => window.testTildaAutoOrders[0]);
   const tildaPayment = JSON.parse(tildaOrder.tildapayment);
-  expect(tildaPayment.original_amount).toBe(29496);
-  expect(tildaPayment.amount).toBe(22491);
-  expect(tildaPayment.discount_amount).toBe(7005);
+  expect(tildaPayment.original_amount).toBe(17999);
+  expect(tildaPayment.amount).toBe(13761);
+  expect(tildaPayment.discount_amount).toBe(4238);
   expect(tildaPayment.promo_code).toBe('GEEK10');
   expect(tildaPayment.products[0].options).toEqual(expect.arrayContaining([
-    expect.objectContaining({ name: 'Цена без скидки', variant: '29 496 ₽' }),
-    expect.objectContaining({ name: 'Цена со скидкой', variant: '22 491 ₽' }),
+    expect.objectContaining({ name: 'Цена без скидки', variant: '17 999 ₽' }),
+    expect.objectContaining({ name: 'Цена со скидкой', variant: '13 761 ₽' }),
     expect.objectContaining({ name: 'Промокод', variant: 'GEEK10 (-10%)' })
   ]));
-  expect(tildaOrder['Цена без скидки']).toBe('29 496 ₽');
-  expect(tildaOrder['Цена со скидкой']).toBe('22 491 ₽');
-  expect(tildaOrder['Скидка']).toContain('7 005 ₽');
+  expect(tildaOrder['Цена без скидки']).toBe('17 999 ₽');
+  expect(tildaOrder['Цена со скидкой']).toBe('13 761 ₽');
+  expect(tildaOrder['Скидка']).toContain('4 238 ₽');
   expect(tildaOrder['Промокод']).toBe('GEEK10 (-10%)');
 
   await expect.poll(() => emailPayloads.length).toBe(2);
-  expect(emailPayloads[1]['Цена без скидки']).toBe('29496 RUB');
-  expect(emailPayloads[1]['Цена со скидкой']).toBe('22491 RUB');
-  expect(emailPayloads[1]['Сумма платежа']).toBe('22491 RUB');
-  expect(emailPayloads[1]['Скидка']).toContain('-7005 RUB');
-  expect(emailPayloads[1]['Товары']).toContain('22491 ₽ со скидкой (без скидки: 29496 ₽');
+  expect(emailPayloads[1]['Цена без скидки']).toBe('17999 RUB');
+  expect(emailPayloads[1]['Цена со скидкой']).toBe('13761 RUB');
+  expect(emailPayloads[1]['Сумма платежа']).toBe('13761 RUB');
+  expect(emailPayloads[1]['Скидка']).toContain('-4238 RUB');
+  expect(emailPayloads[1]['Товары']).toContain('13761 ₽ со скидкой (без скидки: 17999 ₽');
 });

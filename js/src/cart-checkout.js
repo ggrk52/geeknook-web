@@ -593,9 +593,9 @@ export const updateCartUI = () => {
     if (hasShelf && !hasMat) {
       const selectedMatId = state.selectedBundleMatId || 'desk-mat-dark';
       const matOptions = [
-        { id: 'desk-mat-dark', name: 'Тёмный фетр', size: '80 × 40 см', price: 1499, discPrice: 1274, img: 'images/products/20240404-01.webp' },
-        { id: 'desk-mat-light', name: 'Серый меланж', size: '80 × 40 см', price: 1499, discPrice: 1274, img: 'images/products/20240408-01.webp' },
-        { id: 'desk-mat-xl', name: 'XL Формат', size: '120 × 60 см', price: 2999, discPrice: 2549, img: 'images/products/20240403-01.webp' }
+        { id: 'desk-mat-dark', name: 'Тёмный фетр', size: '80 × 40 см', price: 1000, discPrice: 850, img: 'images/products/20240404-01.webp' },
+        { id: 'desk-mat-light', name: 'Серый меланж', size: '80 × 40 см', price: 1000, discPrice: 850, img: 'images/products/20240408-01.webp' },
+        { id: 'desk-mat-xl', name: 'XL Формат', size: '120 × 60 см', price: 2000, discPrice: 1700, img: 'images/products/20240403-01.webp' }
       ];
       for (const mat of matOptions) {
         const variant = GEEKNOOK_DATA.getVariant(mat.id, mat.size);
@@ -690,7 +690,7 @@ export const updateStickyBuyBarUI = () => {
     btnTextEl.textContent = 'Оформить';
   } else {
     titleEl.textContent = 'Focus Station 22 мм';
-    priceEl.textContent = 'от 19 999 ₽';
+    priceEl.textContent = 'от 12 499 ₽';
     if (badgeEl) badgeEl.textContent = 'Дуб & Д16Т';
     btnTextEl.textContent = 'В каталог';
   }

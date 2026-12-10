@@ -102,10 +102,10 @@ test.describe('R2: Interactive Components & Catalog Mechanics', () => {
       expect(updatedDims).toContain('116');
       expect(updatedPrice).not.toBe(initialPrice);
 
-      // Clean RRP without fake 20% discount or crossed-out old price
-      await expect(modal.locator('#qvPriceOld')).toHaveCount(0);
+      // Site price with crossed-out RRP, without sitewide promo discount badge
+      await expect(modal.locator('#qvPriceOld')).toContainText('24 999');
       await expect(modal.locator('#qvDiscountBadge')).toHaveCount(0);
-      expect(updatedPrice).toContain('24');
+      expect(updatedPrice.replace(/\s+/g, ' ')).toContain('17 499');
 
       // Click back to 85 cm
       await chip85.click();

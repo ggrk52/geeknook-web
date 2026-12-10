@@ -12,8 +12,8 @@ const GEEKNOOK_DATA = {
       title: "Focus Station Walnut",
       subtitle: "Благородный американский орех • 85 см и 116 см",
       category: "boards",
-      price: 19999,
-      oldPrice: 25000,
+      price: 12499,
+      oldPrice: 19999,
       rating: 5.0,
       reviewsCount: 38,
       materials: "Натуральный американский орех, анодированная сталь",
@@ -51,16 +51,16 @@ const GEEKNOOK_DATA = {
         lengths: ["85 см", "116 см"]
       },
       optionPrices: {
+        "85 см": 12499,
+        "116 см": 17499
+      },
+      optionOldPrices: {
         "85 см": 19999,
         "116 см": 24999
       },
-      optionOldPrices: {
-        "85 см": 25000,
-        "116 см": 29000
-      },
       skus: {
-        "85 см": { sku: "1000830012", part: "202404201", barcode: "460042888801", officialName: "Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Орех", dimensions: "85 × 9 × 23 см", price: 19999, oldPrice: 25000, weight: "3,85 кг", image: "images/products/202404201-01.webp", images: ["images/products/202404201-01.webp", "images/products/202404201-02.webp", "images/products/202404201-03.webp", "images/products/202404201-04.webp", "images/products/202404201-05.webp", "images/products/202404201-06.webp", "images/products/202404201-07.webp", "images/products/202404201-08.webp", "images/products/202404201-09.webp", "images/products/202404201-10.webp", "images/products/202404201-11.webp"] },
-        "116 см": { sku: "1000830013", part: "202404202", barcode: "460042888804", officialName: "Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Орех", dimensions: "116 × 9 × 23 см", price: 24999, oldPrice: 29000, weight: "5,75 кг", image: "images/products/202404202-01.webp", images: ["images/products/202404202-01.webp", "images/products/202404202-02.webp", "images/products/202404202-03.webp", "images/products/202404202-04.webp", "images/products/202404202-05.webp", "images/products/202404202-06.webp", "images/products/202404202-07.webp", "images/products/202404202-08.webp", "images/products/202404202-09.webp", "images/products/202404202-10.webp", "images/products/202404202-11.webp", "images/products/202404202-12.webp"] }
+        "85 см": { sku: "1000830012", part: "202404201", barcode: "460042888801", officialName: "Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Орех", dimensions: "85 × 9 × 23 см", price: 12499, oldPrice: 19999, weight: "3,85 кг", image: "images/products/202404201-01.webp", images: ["images/products/202404201-01.webp", "images/products/202404201-02.webp", "images/products/202404201-03.webp", "images/products/202404201-04.webp", "images/products/202404201-05.webp", "images/products/202404201-06.webp", "images/products/202404201-07.webp", "images/products/202404201-08.webp", "images/products/202404201-09.webp", "images/products/202404201-10.webp", "images/products/202404201-11.webp"] },
+        "116 см": { sku: "1000830013", part: "202404202", barcode: "460042888804", officialName: "Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Орех", dimensions: "116 × 9 × 23 см", price: 17499, oldPrice: 24999, weight: "5,75 кг", image: "images/products/202404202-01.webp", images: ["images/products/202404202-01.webp", "images/products/202404202-02.webp", "images/products/202404202-03.webp", "images/products/202404202-04.webp", "images/products/202404202-05.webp", "images/products/202404202-06.webp", "images/products/202404202-07.webp", "images/products/202404202-08.webp", "images/products/202404202-09.webp", "images/products/202404202-10.webp", "images/products/202404202-11.webp", "images/products/202404202-12.webp"] }
       }
     },
     {
@@ -69,8 +69,8 @@ const GEEKNOOK_DATA = {
       title: "Focus Station Oak",
       subtitle: "Натуральный дуб • 85 см и 116 см",
       category: "boards",
-      price: 19999,
-      oldPrice: 25000,
+      price: 12499,
+      oldPrice: 19999,
       rating: 4.9,
       reviewsCount: 34,
       materials: "Натуральный массив и шпон дуба, матовая сталь",
@@ -106,16 +106,16 @@ const GEEKNOOK_DATA = {
         lengths: ["85 см", "116 см"]
       },
       optionPrices: {
+        "85 см": 12499,
+        "116 см": 17499
+      },
+      optionOldPrices: {
         "85 см": 19999,
         "116 см": 24999
       },
-      optionOldPrices: {
-        "85 см": 25000,
-        "116 см": 29000
-      },
       skus: {
-        "85 см": { sku: "1000830014", part: "2024042003", barcode: "460042888802", officialName: "Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Дуб", dimensions: "85 × 9 × 23 см", price: 19999, oldPrice: 25000, weight: "3,85 кг", image: "images/products/2024042003-01.webp", images: ["images/products/2024042003-01.webp", "images/products/2024042003-02.webp", "images/products/2024042003-03.webp", "images/products/2024042003-04.webp", "images/products/2024042003-05.webp", "images/products/2024042003-06.webp", "images/products/2024042003-07.webp", "images/products/2024042003-08.webp", "images/products/2024042003-09.webp"] },
-        "116 см": { sku: "1000830015", part: "2024042004", barcode: "460042888805", officialName: "Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Дуб", dimensions: "116 × 9 × 23 см", price: 24999, oldPrice: 29000, weight: "5,75 кг", image: "images/products/2024042004-01.webp", images: ["images/products/2024042004-01.webp", "images/products/2024042004-02.webp", "images/products/2024042004-03.webp", "images/products/2024042004-04.webp", "images/products/2024042004-05.webp", "images/products/2024042004-06.webp", "images/products/2024042004-07.webp", "images/products/2024042004-08.webp", "images/products/2024042004-09.webp", "images/products/2024042004-10.webp", "images/products/2024042004-11.webp"] }
+        "85 см": { sku: "1000830014", part: "2024042003", barcode: "460042888802", officialName: "Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Дуб", dimensions: "85 × 9 × 23 см", price: 12499, oldPrice: 19999, weight: "3,85 кг", image: "images/products/2024042003-01.webp", images: ["images/products/2024042003-01.webp", "images/products/2024042003-02.webp", "images/products/2024042003-03.webp", "images/products/2024042003-04.webp", "images/products/2024042003-05.webp", "images/products/2024042003-06.webp", "images/products/2024042003-07.webp", "images/products/2024042003-08.webp", "images/products/2024042003-09.webp"] },
+        "116 см": { sku: "1000830015", part: "2024042004", barcode: "460042888805", officialName: "Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Дуб", dimensions: "116 × 9 × 23 см", price: 17499, oldPrice: 24999, weight: "5,75 кг", image: "images/products/2024042004-01.webp", images: ["images/products/2024042004-01.webp", "images/products/2024042004-02.webp", "images/products/2024042004-03.webp", "images/products/2024042004-04.webp", "images/products/2024042004-05.webp", "images/products/2024042004-06.webp", "images/products/2024042004-07.webp", "images/products/2024042004-08.webp", "images/products/2024042004-09.webp", "images/products/2024042004-10.webp", "images/products/2024042004-11.webp"] }
       }
     },
     {
@@ -124,8 +124,8 @@ const GEEKNOOK_DATA = {
       title: "Focus Station Black",
       subtitle: "Чёрное дерево • 85 см и 116 см",
       category: "boards",
-      price: 19999,
-      oldPrice: 25000,
+      price: 12499,
+      oldPrice: 19999,
       rating: 5.0,
       reviewsCount: 42,
       materials: "Натуральное чёрное дерево, анодированная сталь",
@@ -162,16 +162,16 @@ const GEEKNOOK_DATA = {
         lengths: ["85 см", "116 см"]
       },
       optionPrices: {
+        "85 см": 12499,
+        "116 см": 17499
+      },
+      optionOldPrices: {
         "85 см": 19999,
         "116 см": 24999
       },
-      optionOldPrices: {
-        "85 см": 25000,
-        "116 см": 29000
-      },
       skus: {
-        "85 см": { sku: "1000830016", part: "202404205", barcode: "460042888803", officialName: "Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Чёрный", dimensions: "85 × 9 × 23 см", price: 19999, oldPrice: 25000, weight: "3,85 кг", image: "images/products/202404205-01.webp", images: ["images/products/202404205-01.webp", "images/products/202404205-02.webp", "images/products/202404205-03.webp", "images/products/202404205-04.webp", "images/products/202404205-05.webp", "images/products/202404205-06.webp", "images/products/202404205-07.webp", "images/products/202404205-08.webp", "images/products/202404205-09.webp", "images/products/202404205-10.webp"] },
-        "116 см": { sku: "1000830017", part: "2024042006", barcode: "460042888806", officialName: "Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Чёрный", dimensions: "116 × 9 × 23 см", price: 24999, oldPrice: 29000, weight: "5,75 кг", image: "images/products/2024042006-01.webp", images: ["images/products/2024042006-01.webp", "images/products/2024042006-02.webp", "images/products/2024042006-03.webp", "images/products/2024042006-04.webp", "images/products/2024042006-05.webp", "images/products/2024042006-06.webp", "images/products/2024042006-07.webp", "images/products/2024042006-08.webp", "images/products/2024042006-09.webp", "images/products/2024042006-10.webp", "images/products/2024042006-11.webp", "images/products/2024042006-12.webp"] }
+        "85 см": { sku: "1000830016", part: "202404205", barcode: "460042888803", officialName: "Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Чёрный", dimensions: "85 × 9 × 23 см", price: 12499, oldPrice: 19999, weight: "3,85 кг", image: "images/products/202404205-01.webp", images: ["images/products/202404205-01.webp", "images/products/202404205-02.webp", "images/products/202404205-03.webp", "images/products/202404205-04.webp", "images/products/202404205-05.webp", "images/products/202404205-06.webp", "images/products/202404205-07.webp", "images/products/202404205-08.webp", "images/products/202404205-09.webp", "images/products/202404205-10.webp"] },
+        "116 см": { sku: "1000830017", part: "2024042006", barcode: "460042888806", officialName: "Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Чёрный", dimensions: "116 × 9 × 23 см", price: 17499, oldPrice: 24999, weight: "5,75 кг", image: "images/products/2024042006-01.webp", images: ["images/products/2024042006-01.webp", "images/products/2024042006-02.webp", "images/products/2024042006-03.webp", "images/products/2024042006-04.webp", "images/products/2024042006-05.webp", "images/products/2024042006-06.webp", "images/products/2024042006-07.webp", "images/products/2024042006-08.webp", "images/products/2024042006-09.webp", "images/products/2024042006-10.webp", "images/products/2024042006-11.webp", "images/products/2024042006-12.webp"] }
       }
     }
   ],
@@ -183,8 +183,8 @@ const GEEKNOOK_DATA = {
       title: "Headphone Stand",
       subtitle: "Подставка для наушников",
       category: "accessories",
-      price: 2999,
-      oldPrice: 3800,
+      price: 1500,
+      oldPrice: 2999,
       sku: "GN-ACC-001",
       part: "202404207",
       barcode: "460042888810",
@@ -222,8 +222,8 @@ const GEEKNOOK_DATA = {
       title: "Gamepad Stand",
       subtitle: "Подставка для геймпада",
       category: "accessories",
-      price: 2999,
-      oldPrice: 3600,
+      price: 1500,
+      oldPrice: 2999,
       sku: "GN-ACC-002",
       part: "202404210",
       barcode: "460042888815",
@@ -253,12 +253,12 @@ const GEEKNOOK_DATA = {
         variants: ["Xbox / PS5", "Nintendo Switch"]
       },
       optionPrices: {
-        "Xbox / PS5": 2999,
-        "Nintendo Switch": 2999
+        "Xbox / PS5": 1500,
+        "Nintendo Switch": 1500
       },
       skus: {
-        "Xbox / PS5": { sku: "GN-ACC-002", part: "202404210", barcode: "460042888815", price: 2999, dimensions: "19,1 × 6 × 8 см", image: "images/products/202404210-01.webp", images: ["images/products/202404210-01.webp", "images/products/202404210-02.webp", "images/products/202404210-03.webp", "images/products/202404210-04.webp", "images/products/202404210-05.webp", "images/products/202404210-06.webp"] },
-        "Nintendo Switch": { sku: "GN-ACC-002-NS", part: "202404209", barcode: "460042888814", price: 2999, dimensions: "19,1 × 5,6 × 11,6 см", image: "images/products/202404209-01.webp", images: ["images/products/202404209-01.webp", "images/products/202404209-02.webp", "images/products/202404209-03.webp", "images/products/202404209-04.webp", "images/products/202404209-05.webp", "images/products/202404209-06.webp", "images/products/202404209-07.webp", "images/products/202404209-08.webp", "images/products/202404209-09.webp", "images/products/202404209-10.webp", "images/products/202404209-11.webp"] }
+        "Xbox / PS5": { sku: "GN-ACC-002", part: "202404210", barcode: "460042888815", price: 1500, oldPrice: 2999, dimensions: "19,1 × 6 × 8 см", image: "images/products/202404210-01.webp", images: ["images/products/202404210-01.webp", "images/products/202404210-02.webp", "images/products/202404210-03.webp", "images/products/202404210-04.webp", "images/products/202404210-05.webp", "images/products/202404210-06.webp"] },
+        "Nintendo Switch": { sku: "GN-ACC-002-NS", part: "202404209", barcode: "460042888814", price: 1500, oldPrice: 2999, dimensions: "19,1 × 5,6 × 11,6 см", image: "images/products/202404209-01.webp", images: ["images/products/202404209-01.webp", "images/products/202404209-02.webp", "images/products/202404209-03.webp", "images/products/202404209-04.webp", "images/products/202404209-05.webp", "images/products/202404209-06.webp", "images/products/202404209-07.webp", "images/products/202404209-08.webp", "images/products/202404209-09.webp", "images/products/202404209-10.webp", "images/products/202404209-11.webp"] }
       }
     },
     {
@@ -266,8 +266,8 @@ const GEEKNOOK_DATA = {
       title: "Phone Dock",
       subtitle: "Док-станция для телефона (Сталь / Орех)",
       category: "accessories",
-      price: 2999,
-      oldPrice: 3800,
+      price: 1500,
+      oldPrice: 2999,
       sku: "GN-ACC-003",
       part: "202404208",
       barcode: "460042888811",
@@ -297,12 +297,16 @@ const GEEKNOOK_DATA = {
         variants: ["Чёрный (сталь)", "Орех (Walnut)"]
       },
       optionPrices: {
+        "Чёрный (сталь)": 1500,
+        "Орех (Walnut)": 3000
+      },
+      optionOldPrices: {
         "Чёрный (сталь)": 2999,
         "Орех (Walnut)": 4999
       },
       skus: {
-        "Чёрный (сталь)": { sku: "GN-ACC-003", part: "202404208", barcode: "460042888811", price: 2999, dimensions: "14,6 × 4 × 6,1 см", image: "images/products/202404208-01.webp", images: ["images/products/202404208-01.webp", "images/products/202404208-02.webp", "images/products/202404208-03.webp", "images/products/202404208-04.webp", "images/products/202404208-05.webp", "images/products/202404208-06.webp"] },
-        "Орех (Walnut)": { sku: "GN-ACC-003-W", part: "202404220", barcode: "460042888823", price: 4999, dimensions: "11 × 10,3 × 11 см", image: "images/products/202404220-01.webp", images: ["images/products/202404220-01.webp", "images/products/202404220-02.webp", "images/products/202404220-03.webp", "images/products/202404220-04.webp", "images/products/202404220-05.webp", "images/products/202404220-06.webp", "images/products/202404220-07.webp", "images/products/202404220-08.webp", "images/products/202404220-09.webp"] }
+        "Чёрный (сталь)": { sku: "GN-ACC-003", part: "202404208", barcode: "460042888811", price: 1500, oldPrice: 2999, dimensions: "14,6 × 4 × 6,1 см", image: "images/products/202404208-01.webp", images: ["images/products/202404208-01.webp", "images/products/202404208-02.webp", "images/products/202404208-03.webp", "images/products/202404208-04.webp", "images/products/202404208-05.webp", "images/products/202404208-06.webp"] },
+        "Орех (Walnut)": { sku: "GN-ACC-003-W", part: "202404220", barcode: "460042888823", price: 3000, oldPrice: 4999, dimensions: "11 × 10,3 × 11 см", image: "images/products/202404220-01.webp", images: ["images/products/202404220-01.webp", "images/products/202404220-02.webp", "images/products/202404220-03.webp", "images/products/202404220-04.webp", "images/products/202404220-05.webp", "images/products/202404220-06.webp", "images/products/202404220-07.webp", "images/products/202404220-08.webp", "images/products/202404220-09.webp"] }
       }
     },
     {
@@ -310,8 +314,8 @@ const GEEKNOOK_DATA = {
       title: "Cable Organizer Power Strip",
       subtitle: "Органайзер для сетевого фильтра",
       category: "accessories",
-      price: 4999,
-      oldPrice: 6200,
+      price: 3000,
+      oldPrice: 4999,
       sku: "GN-ACC-004",
       part: "202404206",
       barcode: "460042888809",
@@ -346,8 +350,8 @@ const GEEKNOOK_DATA = {
       title: "Laptop Stand Open",
       subtitle: "Держатель ноутбука (открытый экран)",
       category: "accessories",
-      price: 4999,
-      oldPrice: 6200,
+      price: 3000,
+      oldPrice: 4999,
       sku: "GN-ACC-005",
       part: "202404204",
       barcode: "460042888808",
@@ -389,8 +393,8 @@ const GEEKNOOK_DATA = {
       title: "Laptop Stand Closed",
       subtitle: "Вертикальный держатель ноутбука",
       category: "accessories",
-      price: 4999,
-      oldPrice: 6200,
+      price: 3000,
+      oldPrice: 4999,
       sku: "GN-ACC-006",
       part: "202404203",
       barcode: "460042888807",
@@ -425,8 +429,8 @@ const GEEKNOOK_DATA = {
       title: "Mac Studio / Mini Shelf",
       subtitle: "Подвесная полка под системный блок",
       category: "accessories",
-      price: 4999,
-      oldPrice: 5900,
+      price: 3000,
+      oldPrice: 4999,
       sku: "GN-ACC-007",
       part: "202404217",
       barcode: "460042888818",
@@ -461,8 +465,8 @@ const GEEKNOOK_DATA = {
       title: "U-Shelf",
       subtitle: "Подвесная полка",
       category: "accessories",
-      price: 4999,
-      oldPrice: 5900,
+      price: 3000,
+      oldPrice: 4999,
       sku: "GN-ACC-008",
       part: "202404219",
       barcode: "460042888819",
@@ -497,8 +501,8 @@ const GEEKNOOK_DATA = {
       title: "Bracket Shelf 45",
       subtitle: "Подвесная полка 45 см",
       category: "accessories",
-      price: 6999,
-      oldPrice: 8500,
+      price: 4000,
+      oldPrice: 6999,
       sku: "GN-ACC-009",
       part: "202404214",
       barcode: "460042888820",
@@ -531,8 +535,8 @@ const GEEKNOOK_DATA = {
       title: "Switch Console Stand",
       subtitle: "Кронштейн для Nintendo Switch",
       category: "accessories",
-      price: 4999,
-      oldPrice: 5900,
+      price: 3000,
+      oldPrice: 4999,
       sku: "GN-ACC-010",
       part: "202404218",
       barcode: "460042888821",
@@ -567,8 +571,8 @@ const GEEKNOOK_DATA = {
       title: "Cable Manager Mini",
       subtitle: "Компактный держатель кабелей",
       category: "accessories",
-      price: 1999,
-      oldPrice: 2500,
+      price: 1000,
+      oldPrice: 1999,
       sku: "GN-ACC-011",
       part: "202404213",
       barcode: "460042888822",
@@ -604,8 +608,8 @@ const GEEKNOOK_DATA = {
       title: "Desk Mat Light",
       subtitle: "Коврик для рабочего стола светлый",
       category: "mats",
-      price: 1499,
-      oldPrice: 1999,
+      price: 1000,
+      oldPrice: 1499,
       sku: "GN-MAT-001",
       part: "20240408",
       barcode: "460040420208",
@@ -640,14 +644,19 @@ const GEEKNOOK_DATA = {
         sizes: ["80 × 40 см", "100 × 50 см", "120 × 60 см"]
       },
       optionPrices: {
+        "80 × 40 см": 1000,
+        "100 × 50 см": 1500,
+        "120 × 60 см": 2000
+      },
+      optionOldPrices: {
         "80 × 40 см": 1499,
         "100 × 50 см": 2499,
         "120 × 60 см": 2999
       },
       skus: {
-        "80 × 40 см": { sku: "GN-MAT-001-S", part: "20240408", barcode: "460040420208", price: 1499, dimensions: "80 × 40 см", image: "images/products/20240408-01.webp", images: ["images/products/20240408-01.webp", "images/products/20240408-spec-80x40.webp", "images/products/20240408-02.webp", "images/products/20240408-03.webp", "images/products/20240408-04.webp", "images/products/20240408-05.webp", "images/products/mats-common-box.webp"] },
-        "100 × 50 см": { sku: "GN-MAT-001-M", part: "20240410", barcode: "460040420210", price: 2499, dimensions: "100 × 50 см", image: "images/products/20240408-01.webp", images: ["images/products/20240408-01.webp", "images/products/20240410-spec-100x50.webp", "images/products/20240408-08.webp", "images/products/20240408-02.webp", "images/products/20240408-06.webp", "images/products/mats-common-unbox.webp"] },
-        "120 × 60 см": { sku: "GN-MAT-001-L", part: "20240411", barcode: "460040420211", price: 2999, dimensions: "120 × 60 см", image: "images/products/20240408-01.webp", images: ["images/products/20240408-01.webp", "images/products/20240411-spec-120x60.webp", "images/products/20240408-09.webp", "images/products/20240408-06.webp", "images/products/20240408-07.webp", "images/products/mats-common-boxes.webp"] }
+        "80 × 40 см": { sku: "GN-MAT-001-S", part: "20240408", barcode: "460040420208", price: 1000, oldPrice: 1499, dimensions: "80 × 40 см", image: "images/products/20240408-01.webp", images: ["images/products/20240408-01.webp", "images/products/20240408-spec-80x40.webp", "images/products/20240408-02.webp", "images/products/20240408-03.webp", "images/products/20240408-04.webp", "images/products/20240408-05.webp", "images/products/mats-common-box.webp"] },
+        "100 × 50 см": { sku: "GN-MAT-001-M", part: "20240410", barcode: "460040420210", price: 1500, oldPrice: 2499, dimensions: "100 × 50 см", image: "images/products/20240408-01.webp", images: ["images/products/20240408-01.webp", "images/products/20240410-spec-100x50.webp", "images/products/20240408-08.webp", "images/products/20240408-02.webp", "images/products/20240408-06.webp", "images/products/mats-common-unbox.webp"] },
+        "120 × 60 см": { sku: "GN-MAT-001-L", part: "20240411", barcode: "460040420211", price: 2000, oldPrice: 2999, dimensions: "120 × 60 см", image: "images/products/20240408-01.webp", images: ["images/products/20240408-01.webp", "images/products/20240411-spec-120x60.webp", "images/products/20240408-09.webp", "images/products/20240408-06.webp", "images/products/20240408-07.webp", "images/products/mats-common-boxes.webp"] }
       }
     },
     {
@@ -655,8 +664,8 @@ const GEEKNOOK_DATA = {
       title: "Desk Mat Dark",
       subtitle: "Коврик для рабочего стола тёмный",
       category: "mats",
-      price: 1499,
-      oldPrice: 1999,
+      price: 1000,
+      oldPrice: 1499,
       sku: "GN-MAT-002",
       part: "20240404",
       barcode: "460040420204",
@@ -686,14 +695,19 @@ const GEEKNOOK_DATA = {
         sizes: ["80 × 40 см", "100 × 50 см", "120 × 60 см"]
       },
       optionPrices: {
+        "80 × 40 см": 1000,
+        "100 × 50 см": 1500,
+        "120 × 60 см": 2000
+      },
+      optionOldPrices: {
         "80 × 40 см": 1499,
         "100 × 50 см": 2499,
         "120 × 60 см": 2999
       },
       skus: {
-        "80 × 40 см": { sku: "GN-MAT-002-S", part: "20240404", barcode: "460040420204", price: 1499, dimensions: "80 × 40 см", image: "images/products/20240404-01.webp", images: ["images/products/20240404-01.webp", "images/products/20240404-spec-80x40.webp", "images/products/20240404-02.webp", "images/products/20240404-03.webp", "images/products/mats-common-box.webp"] },
-        "100 × 50 см": { sku: "GN-MAT-002-M", part: "20240406", barcode: "460040420206", price: 2499, dimensions: "100 × 50 см", image: "images/products/20240404-01.webp", images: ["images/products/20240404-01.webp", "images/products/20240406-spec-100x50.webp", "images/products/20240404-02.webp", "images/products/20240404-04.webp", "images/products/mats-common-unbox.webp"] },
-        "120 × 60 см": { sku: "GN-MAT-002-L", part: "20240407", barcode: "460040420207", price: 2999, dimensions: "120 × 60 см", image: "images/products/20240404-01.webp", images: ["images/products/20240404-01.webp", "images/products/20240407-spec-120x60.webp", "images/products/20240404-03.webp", "images/products/20240404-04.webp", "images/products/mats-common-boxes.webp"] }
+        "80 × 40 см": { sku: "GN-MAT-002-S", part: "20240404", barcode: "460040420204", price: 1000, oldPrice: 1499, dimensions: "80 × 40 см", image: "images/products/20240404-01.webp", images: ["images/products/20240404-01.webp", "images/products/20240404-spec-80x40.webp", "images/products/20240404-02.webp", "images/products/20240404-03.webp", "images/products/mats-common-box.webp"] },
+        "100 × 50 см": { sku: "GN-MAT-002-M", part: "20240406", barcode: "460040420206", price: 1500, oldPrice: 2499, dimensions: "100 × 50 см", image: "images/products/20240404-01.webp", images: ["images/products/20240404-01.webp", "images/products/20240406-spec-100x50.webp", "images/products/20240404-02.webp", "images/products/20240404-04.webp", "images/products/mats-common-unbox.webp"] },
+        "120 × 60 см": { sku: "GN-MAT-002-L", part: "20240407", barcode: "460040420207", price: 2000, oldPrice: 2999, dimensions: "120 × 60 см", image: "images/products/20240404-01.webp", images: ["images/products/20240404-01.webp", "images/products/20240407-spec-120x60.webp", "images/products/20240404-03.webp", "images/products/20240404-04.webp", "images/products/mats-common-boxes.webp"] }
       }
     },
     {
@@ -701,8 +715,8 @@ const GEEKNOOK_DATA = {
       title: "Desk Mat XL",
       subtitle: "Увеличенный коврик 120×60 см",
       category: "mats",
-      price: 2999,
-      oldPrice: 3800,
+      price: 2000,
+      oldPrice: 2999,
       sku: "GN-MAT-003",
       part: "20240403",
       barcode: "460040420203",
@@ -734,14 +748,19 @@ const GEEKNOOK_DATA = {
         sizes: ["120 × 60 см", "100 × 50 см", "80 × 40 см"]
       },
       optionPrices: {
+        "120 × 60 см": 2000,
+        "100 × 50 см": 1500,
+        "80 × 40 см": 1000
+      },
+      optionOldPrices: {
         "120 × 60 см": 2999,
         "100 × 50 см": 2499,
         "80 × 40 см": 1499
       },
       skus: {
-        "120 × 60 см": { sku: "GN-MAT-003", part: "20240403", barcode: "460040420203", price: 2999, dimensions: "120 × 60 см", image: "images/products/20240403-01.webp", images: ["images/products/20240403-01.webp", "images/products/20240403-spec-120x60.webp", "images/products/20240403-03.webp", "images/products/20240403-02.webp", "images/products/20240403-06.webp", "images/products/mats-common-boxes.webp"] },
-        "100 × 50 см": { sku: "GN-MAT-003-M", part: "20240402", barcode: "460040420202", price: 2499, dimensions: "100 × 50 см", image: "images/products/20240403-01.webp", images: ["images/products/20240403-01.webp", "images/products/20240402-spec-100x50.webp", "images/products/20240403-04.webp", "images/products/20240403-02.webp", "images/products/mats-common-unbox.webp"] },
-        "80 × 40 см": { sku: "GN-MAT-003-S", part: "20240400", barcode: "460040420200", price: 1499, dimensions: "80 × 40 см", image: "images/products/20240403-01.webp", images: ["images/products/20240403-01.webp", "images/products/20240400-spec-80x40.webp", "images/products/20240403-05.webp", "images/products/20240403-02.webp", "images/products/mats-common-box.webp"] }
+        "120 × 60 см": { sku: "GN-MAT-003", part: "20240403", barcode: "460040420203", price: 2000, oldPrice: 2999, dimensions: "120 × 60 см", image: "images/products/20240403-01.webp", images: ["images/products/20240403-01.webp", "images/products/20240403-spec-120x60.webp", "images/products/20240403-03.webp", "images/products/20240403-02.webp", "images/products/20240403-06.webp", "images/products/mats-common-boxes.webp"] },
+        "100 × 50 см": { sku: "GN-MAT-003-M", part: "20240402", barcode: "460040420202", price: 1500, oldPrice: 2499, dimensions: "100 × 50 см", image: "images/products/20240403-01.webp", images: ["images/products/20240403-01.webp", "images/products/20240402-spec-100x50.webp", "images/products/20240403-04.webp", "images/products/20240403-02.webp", "images/products/mats-common-unbox.webp"] },
+        "80 × 40 см": { sku: "GN-MAT-003-S", part: "20240400", barcode: "460040420200", price: 1000, oldPrice: 1499, dimensions: "80 × 40 см", image: "images/products/20240403-01.webp", images: ["images/products/20240403-01.webp", "images/products/20240400-spec-80x40.webp", "images/products/20240403-05.webp", "images/products/20240403-02.webp", "images/products/mats-common-box.webp"] }
       }
     },
     {
@@ -749,8 +768,8 @@ const GEEKNOOK_DATA = {
       title: "Desk Mat Double",
       subtitle: "Двусторонний коврик (фетр + экокожа)",
       category: "mats",
-      price: 2990,
-      oldPrice: 3800,
+      price: 2000,
+      oldPrice: 2990,
       sku: "GN-MAT-004",
       part: "20240417",
       barcode: "460040420217",
@@ -957,17 +976,17 @@ const GEEKNOOK_DATA = {
       { id: "walnut", name: "Американский орех", subtitle: "Благородный шоколад", hex: "#684832", img: "images/products/202404201-01.webp", priceDelta: 0 }
     ],
     lengths: [
-      { id: "85", title: "85 см (Компакт)", descr: "Габариты 85 × 9 × 23 см • Для 1 монитора до 34\"", priceBase: 19999, dimensions: "85 × 9 × 23 см" },
-      { id: "116", title: "116 см (Простор)", descr: "Габариты 116 × 9 × 23 см • Для 2 мониторов или экрана + ноутбук", priceBase: 24999, dimensions: "116 × 9 × 23 см" }
+      { id: "85", title: "85 см (Компакт)", descr: "Габариты 85 × 9 × 23 см • Для 1 монитора до 34\"", priceBase: 12499, dimensions: "85 × 9 × 23 см" },
+      { id: "116", title: "116 см (Простор)", descr: "Габариты 116 × 9 × 23 см • Для 2 мониторов или экрана + ноутбук", priceBase: 17499, dimensions: "116 × 9 × 23 см" }
     ],
     addons: [
-      { id: "addon-laptop", name: "Кронштейн для ноутбука (открытый)", price: 4999, img: "images/products/202404204-01.webp" },
-      { id: "addon-headphones", name: "Стойка для наушников с фетром", price: 2999, img: "images/products/202404207-01.webp" },
-      { id: "addon-gamepad", name: "Подставка для геймпада PS5 / Xbox", price: 2999, img: "images/products/202404210-01.webp" },
-      { id: "addon-phone", name: "Док-станция для смартфона", price: 2999, img: "images/products/202404208-01.webp" },
-      { id: "addon-mac", name: "Подвесная полка Mac Studio / Mini", price: 4999, img: "images/products/202404217-01.webp" },
-      { id: "addon-cable", name: "Кабель-органайзер Power Strip", price: 4999, img: "images/products/202404206-01.webp" },
-      { id: "addon-mat", name: "Войлочный коврик Desk Mat XL", price: 2999, img: "images/products/20240403-01.webp" }
+      { id: "addon-laptop", name: "Кронштейн для ноутбука (открытый)", price: 3000, img: "images/products/202404204-01.webp" },
+      { id: "addon-headphones", name: "Стойка для наушников с фетром", price: 1500, img: "images/products/202404207-01.webp" },
+      { id: "addon-gamepad", name: "Подставка для геймпада PS5 / Xbox", price: 1500, img: "images/products/202404210-01.webp" },
+      { id: "addon-phone", name: "Док-станция для смартфона", price: 1500, img: "images/products/202404208-01.webp" },
+      { id: "addon-mac", name: "Подвесная полка Mac Studio / Mini", price: 3000, img: "images/products/202404217-01.webp" },
+      { id: "addon-cable", name: "Кабель-органайзер Power Strip", price: 3000, img: "images/products/202404206-01.webp" },
+      { id: "addon-mat", name: "Войлочный коврик Desk Mat XL", price: 2000, img: "images/products/20240403-01.webp" }
     ]
   },
 
@@ -982,8 +1001,8 @@ const GEEKNOOK_DATA = {
         maxPlaces: 10,
         discountPercent: 10,
         itemsPerPlace: [
-          { name: "Focus Station 85 (Массив дуба/ореха)", price: 19999 },
-          { name: "Держатель ноутбука Laptop Stand Closed", price: 4499 }
+          { name: "Focus Station 85 (Массив дуба/ореха)", price: 12499 },
+          { name: "Держатель ноутбука Laptop Stand Closed", price: 3000 }
         ],
         badge: "Скидка 10%"
       },
@@ -995,9 +1014,9 @@ const GEEKNOOK_DATA = {
         maxPlaces: 25,
         discountPercent: 15,
         itemsPerPlace: [
-          { name: "Focus Station 85 / 116 (Дуб / Орех)", price: 21999 },
-          { name: "Держатель ноутбука Laptop Stand Open", price: 4999 },
-          { name: "Кронштейн для наушников Headphone Stand", price: 2999 }
+          { name: "Focus Station 85 / 116 (Дуб / Орех)", price: 14999 },
+          { name: "Держатель ноутбука Laptop Stand Open", price: 3000 },
+          { name: "Кронштейн для наушников Headphone Stand", price: 1500 }
         ],
         badge: "Хит • Скидка 15%"
       },
@@ -1009,11 +1028,11 @@ const GEEKNOOK_DATA = {
         maxPlaces: 50,
         discountPercent: 20,
         itemsPerPlace: [
-          { name: "Focus Station 116 (Американский орех)", price: 24999 },
-          { name: "Держатель ноутбука Laptop Stand Open", price: 4999 },
-          { name: "Кронштейн для наушников Headphone Stand", price: 2999 },
-          { name: "Коврик для стола Desk Mat XL (120×60 см)", price: 3499 },
-          { name: "Кабель-органайзер Power Strip", price: 4999 }
+          { name: "Focus Station 116 (Американский орех)", price: 17499 },
+          { name: "Держатель ноутбука Laptop Stand Open", price: 3000 },
+          { name: "Кронштейн для наушников Headphone Stand", price: 1500 },
+          { name: "Коврик для стола Desk Mat XL (120×60 см)", price: 2000 },
+          { name: "Кабель-органайзер Power Strip", price: 3000 }
         ],
         badge: "Скидка 20%"
       },
@@ -1025,9 +1044,9 @@ const GEEKNOOK_DATA = {
         maxPlaces: 200,
         discountPercent: 25,
         itemsPerPlace: [
-          { name: "Focus Station Custom 116 (Премиум орех/ясень)", price: 24999 },
-          { name: "Полный комплект навесных модулей T-Track (4 шт.)", price: 15996 },
-          { name: "Натуральный кожаный коврик Desk Mat Pro", price: 4999 }
+          { name: "Focus Station Custom 116 (Премиум орех/ясень)", price: 17499 },
+          { name: "Полный комплект навесных модулей T-Track (4 шт.)", price: 9000 },
+          { name: "Натуральный кожаный коврик Desk Mat Pro", price: 2999 }
         ],
         badge: "VIP • Скидка 25%"
       }
@@ -1183,11 +1202,11 @@ const GEEKNOOK_DATA = {
       title: "Developer Pro Setup",
       subtitle: "Флагманский комплект для инженеров, архитекторов кода и создателей IT-продуктов.",
       badge: "Выбор разработчиков • -15%",
-      oldPrice: 29496,
-      price: 24990,
+      oldPrice: 17999,
+      price: 15290,
       sku: "GN-BDL-001",
       part: "GN-BDL-001",
-      savings: "Экономия 4 506 ₽",
+      savings: "Экономия 2 709 ₽",
       image: "images/products/202404206-09.webp",
       items: [
         "Focus Station 85 (Массив дуба, 85 × 9 × 23 см)",
@@ -1201,12 +1220,12 @@ const GEEKNOOK_DATA = {
       id: "bundle-creator-studio",
       title: "Creator Studio Suite",
       subtitle: "Увеличенное рабочее поле для 3D-моделирования, видеомонтажа и дизайна.",
-      badge: "Для творчества • -13%",
-      oldPrice: 37996,
-      price: 32990,
+      badge: "Для творчества • -14%",
+      oldPrice: 25499,
+      price: 21990,
       sku: "GN-BDL-002",
       part: "GN-BDL-002",
-      savings: "Экономия 5 006 ₽",
+      savings: "Экономия 3 509 ₽",
       image: "images/products/202404217-09.webp",
       items: [
         "Focus Station 116 (Американский орех, 116 × 9 × 23 см)",
@@ -1221,11 +1240,11 @@ const GEEKNOOK_DATA = {
       title: "Minimalist Focus",
       subtitle: "Чистая эстетика и тактильный комфорт для компактных рабочих мест.",
       badge: "Минимализм • -15%",
-      oldPrice: 29496,
-      price: 24990,
+      oldPrice: 17999,
+      price: 15290,
       sku: "GN-BDL-003",
       part: "GN-BDL-003",
-      savings: "Экономия 4 506 ₽",
+      savings: "Экономия 2 709 ₽",
       image: "images/products/20240408-09.webp",
       items: [
         "Focus Station 85 (Светлый дуб, 85 × 9 × 23 см)",
@@ -1248,7 +1267,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "202404201",
         "option": "85 см",
-        "rrp": 19999,
+        "rrp": 12499,
         "dimensions": [
           85.0,
           9.0,
@@ -1259,7 +1278,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "202404202",
         "option": "116 см",
-        "rrp": 24999,
+        "rrp": 17499,
         "dimensions": [
           116.0,
           9.0,
@@ -1276,7 +1295,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "2024042003",
         "option": "85 см",
-        "rrp": 19999,
+        "rrp": 12499,
         "dimensions": [
           85.0,
           9.0,
@@ -1287,7 +1306,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "2024042004",
         "option": "116 см",
-        "rrp": 24999,
+        "rrp": 17499,
         "dimensions": [
           116.0,
           9.0,
@@ -1304,7 +1323,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "202404205",
         "option": "85 см",
-        "rrp": 19999,
+        "rrp": 12499,
         "dimensions": [
           85.0,
           9.0,
@@ -1315,7 +1334,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "2024042006",
         "option": "116 см",
-        "rrp": 24999,
+        "rrp": 17499,
         "dimensions": [
           116.0,
           9.0,
@@ -1332,7 +1351,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "202404203",
         "option": null,
-        "rrp": 4999,
+        "rrp": 3000,
         "dimensions": [
           18.8,
           8.4,
@@ -1349,7 +1368,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "202404204",
         "option": null,
-        "rrp": 4999,
+        "rrp": 3000,
         "dimensions": [
           28.2,
           14.8,
@@ -1366,7 +1385,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "202404206",
         "option": null,
-        "rrp": 4999,
+        "rrp": 3000,
         "dimensions": [
           35.0,
           7.6,
@@ -1383,7 +1402,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "202404207",
         "option": null,
-        "rrp": 2999,
+        "rrp": 1500,
         "dimensions": [
           28.6,
           3.7,
@@ -1400,7 +1419,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "202404208",
         "option": "Чёрный (сталь)",
-        "rrp": 2999,
+        "rrp": 1500,
         "dimensions": [
           14.6,
           4.0,
@@ -1411,7 +1430,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "202404220",
         "option": "Орех (Walnut)",
-        "rrp": 4999,
+        "rrp": 3000,
         "dimensions": [
           11.0,
           10.3,
@@ -1428,7 +1447,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "202404210",
         "option": "Xbox / PS5",
-        "rrp": 2999,
+        "rrp": 1500,
         "dimensions": [
           19.1,
           6.0,
@@ -1439,7 +1458,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "202404209",
         "option": "Nintendo Switch",
-        "rrp": 2999,
+        "rrp": 1500,
         "dimensions": [
           19.1,
           5.6,
@@ -1456,7 +1475,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "202404213",
         "option": null,
-        "rrp": 1999,
+        "rrp": 1000,
         "dimensions": [
           4.0,
           2.7,
@@ -1473,7 +1492,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "202404214",
         "option": null,
-        "rrp": 6999,
+        "rrp": 4000,
         "dimensions": [
           45.0,
           3.7,
@@ -1490,7 +1509,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "202404217",
         "option": null,
-        "rrp": 4999,
+        "rrp": 3000,
         "dimensions": [
           20.0,
           6.7,
@@ -1507,7 +1526,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "202404219",
         "option": null,
-        "rrp": 4999,
+        "rrp": 3000,
         "dimensions": [
           20.0,
           4.7,
@@ -1524,7 +1543,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "202404218",
         "option": null,
-        "rrp": 4999,
+        "rrp": 3000,
         "dimensions": [
           20.0,
           7.6,
@@ -1541,7 +1560,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "20240400",
         "option": "80 × 40 см",
-        "rrp": 1499,
+        "rrp": 1000,
         "dimensions": [
           80.0,
           40.0
@@ -1551,7 +1570,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "20240402",
         "option": "100 × 50 см",
-        "rrp": 2499,
+        "rrp": 1500,
         "dimensions": [
           100.0,
           50.0
@@ -1561,7 +1580,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "20240403",
         "option": "120 × 60 см",
-        "rrp": 2999,
+        "rrp": 2000,
         "dimensions": [
           120.0,
           60.0
@@ -1577,7 +1596,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "20240404",
         "option": "80 × 40 см",
-        "rrp": 1499,
+        "rrp": 1000,
         "dimensions": [
           80.0,
           40.0
@@ -1587,7 +1606,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "20240406",
         "option": "100 × 50 см",
-        "rrp": 2499,
+        "rrp": 1500,
         "dimensions": [
           100.0,
           50.0
@@ -1597,7 +1616,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "20240407",
         "option": "120 × 60 см",
-        "rrp": 2999,
+        "rrp": 2000,
         "dimensions": [
           120.0,
           60.0
@@ -1613,7 +1632,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "20240408",
         "option": "80 × 40 см",
-        "rrp": 1499,
+        "rrp": 1000,
         "dimensions": [
           80.0,
           40.0
@@ -1623,7 +1642,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "20240410",
         "option": "100 × 50 см",
-        "rrp": 2499,
+        "rrp": 1500,
         "dimensions": [
           100.0,
           50.0
@@ -1633,7 +1652,7 @@ const VERIFIED_CATALOGUE = {
       {
         "article": "20240411",
         "option": "120 × 60 см",
-        "rrp": 2999,
+        "rrp": 2000,
         "dimensions": [
           120.0,
           60.0
@@ -1677,8 +1696,8 @@ const legacyAliases = [
     title: "Cable Manager Mini",
     subtitle: "Компактный держатель кабелей",
     category: "accessories",
-    price: 1999,
-    oldPrice: 2500,
+    price: 1000,
+    oldPrice: 1999,
     sku: "GN-ACC-011",
     part: "202404213",
     barcode: "460042888822",
@@ -1694,7 +1713,7 @@ const legacyAliases = [
     title: "T-Track Magnetic Catch (4 шт.)",
     subtitle: "Комплект неодимовых магнитных фиксаторов N52",
     category: "accessories",
-    price: 2999,
+    price: 1500,
     oldPrice: 2999,
     sku: "GN-MAG-4",
     part: "GN-MAG-4",
@@ -1711,8 +1730,8 @@ const legacyAliases = [
     title: "All-in-One Stealth Cable Kit",
     subtitle: "Полный комплект скрытого кабель-менеджмента",
     category: "accessories",
-    price: 5490,
-    oldPrice: 6890,
+    price: 3990,
+    oldPrice: 5490,
     sku: "GN-STEALTH-KIT",
     part: "GN-STEALTH-KIT",
     barcode: "460042888891",
@@ -1735,142 +1754,142 @@ GEEKNOOK_DATA.allProducts = [
 // BEGIN STOCK IMPORT
 const stockSnapshot = {
   "202404201": [
-    19999,
+    12499,
     6,
     0
   ],
   "202404202": [
-    24999,
+    17499,
     6,
     0
   ],
   "2024042003": [
-    19999,
+    12499,
     6,
     0
   ],
   "2024042004": [
-    24999,
+    17499,
     6,
     0
   ],
   "202404205": [
-    19999,
+    12499,
     6,
     0
   ],
   "2024042006": [
-    24999,
+    17499,
     6,
     0
   ],
   "202404203": [
-    4999,
+    3000,
     6,
     0
   ],
   "202404204": [
-    4999,
+    3000,
     6,
     0
   ],
   "202404206": [
-    4999,
+    3000,
     6,
     0
   ],
   "202404207": [
-    2999,
+    1500,
     6,
     0
   ],
   "202404208": [
-    2999,
+    1500,
     6,
     0
   ],
   "202404209": [
-    2999,
+    1500,
     6,
     0
   ],
   "202404210": [
-    2999,
+    1500,
     6,
     0
   ],
   "202404213": [
-    1999,
+    1000,
     6,
     0
   ],
   "202404214": [
-    6999,
+    4000,
     6,
     0
   ],
   "202404217": [
-    4999,
+    3000,
     6,
     0
   ],
   "202404219": [
-    4999,
+    3000,
     6,
     0
   ],
   "202404218": [
-    4999,
+    3000,
     6,
     0
   ],
   "202404220": [
-    4999,
+    3000,
     6,
     0
   ],
   "20240400": [
-    1499,
+    1000,
     6,
     0
   ],
   "20240402": [
-    2499,
+    1500,
     6,
     0
   ],
   "20240403": [
-    2999,
+    2000,
     6,
     0
   ],
   "20240404": [
-    1499,
+    1000,
     6,
     0
   ],
   "20240406": [
-    2499,
+    1500,
     6,
     0
   ],
   "20240407": [
-    2999,
+    2000,
     6,
     0
   ],
   "20240408": [
-    1499,
+    1000,
     1,
     0
   ],
   "20240410": [
-    2499,
+    1500,
     6,
     0
   ],
   "20240411": [
-    2999,
+    2000,
     6,
     0
   ]
@@ -1879,202 +1898,202 @@ const stockCatalogTable = {
   "202404201": {
     "name": "Подставка под монитор / G4N-202404201 / Monitor Stand GEEK NOOK Focus Station 85x9x23 cm, Walnut",
     "category": "Подставки",
-    "price": 19999,
+    "price": 12499,
     "stock": 6,
     "capped": true
   },
   "202404202": {
     "name": "Подставка под монитор / G4N-202404202 / Monitor Stand GEEK NOOK Focus Station 116x9x23 cm, Walnut",
     "category": "Подставки",
-    "price": 24999,
+    "price": 17499,
     "stock": 6,
     "capped": true
   },
   "2024042003": {
     "name": "Подставка под монитор / G4N-2024042003 / Monitor stand GEEK NOOK Focus Station 85x9x23 cm, Oak",
     "category": "Подставки",
-    "price": 19999,
+    "price": 12499,
     "stock": 6,
     "capped": true
   },
   "2024042004": {
     "name": "Подставка под монитор / G4N-2024042004 / Monitor stand GEEK NOOK Focus Station 116x9x23 cm, Oak",
     "category": "Подставки",
-    "price": 24999,
+    "price": 17499,
     "stock": 6,
     "capped": true
   },
   "202404205": {
     "name": "Подставка под монитор / G4N-202404205 / Monitor stand GEEK NOOK Focus Station 85x9x23 cm, Black",
     "category": "Подставки",
-    "price": 19999,
+    "price": 12499,
     "stock": 6,
     "capped": true
   },
   "2024042006": {
     "name": "Подставка под монитор / G4N-2024042006 / Monitor stand GEEK NOOK Focus Station 116x9x23 cm, Black",
     "category": "Подставки",
-    "price": 24999,
+    "price": 17499,
     "stock": 6,
     "capped": true
   },
   "202404203": {
     "name": "Кронштейн / G4N-202404203 / Laptop Closed GEEK NOOK Bracket 18.8x8.4x13.9 cm, Black",
     "category": "Кронштейны и модули",
-    "price": 4999,
+    "price": 3000,
     "stock": 6,
     "capped": true
   },
   "202404204": {
     "name": "Кронштейн / G4N-202404204 / Laptop Open GEEK NOOK Bracket 28.2 x 14.8 x 21.2 cm, Black",
     "category": "Кронштейны и модули",
-    "price": 4999,
+    "price": 3000,
     "stock": 6,
     "capped": true
   },
   "202404206": {
     "name": "Кронштейн / G4N-202404206 / Cable Manager Bracket GEEK NOOK Power Strip 35x7.6x10.6 cm, Black",
     "category": "Кронштейны и модули",
-    "price": 4999,
+    "price": 3000,
     "stock": 6,
     "capped": true
   },
   "202404207": {
     "name": "Кронштейн / G4N-202404207 / Headphones Stand GEEK NOOK 28.6 x 3.7 x 10.6 cm, Black",
     "category": "Кронштейны и модули",
-    "price": 2999,
+    "price": 1500,
     "stock": 6,
     "capped": true
   },
   "202404208": {
     "name": "Кронштейн / G4N-202404208 / Phone Stand GEEK NOOK  14.6x4x6.1 cm, Black",
     "category": "Кронштейны и модули",
-    "price": 2999,
+    "price": 1500,
     "stock": 6,
     "capped": true
   },
   "202404209": {
     "name": "Кронштейн / G4N-202404209 / Gamepad Stand GEEK NOOK Nintendo Switch 19.1x5.6x11.6 cm, Black",
     "category": "Кронштейны и модули",
-    "price": 2999,
+    "price": 1500,
     "stock": 6,
     "capped": true
   },
   "202404210": {
     "name": "Кронштейн / G4N-202404210 / Gamepad Stand GEEK NOOK XBOX 19.1x6x8 cm, Black",
     "category": "Кронштейны и модули",
-    "price": 2999,
+    "price": 1500,
     "stock": 6,
     "capped": true
   },
   "202404213": {
     "name": "Кронштейн / G4N-202404213 / Cable Manager GEEK NOOK Mini 4x2.7x5 cm, Black",
     "category": "Кронштейны и модули",
-    "price": 1999,
+    "price": 1000,
     "stock": 6,
     "capped": true
   },
   "202404214": {
     "name": "Кронштейн / G4N-202404214 / Bracket Shelf GEEK NOOK  45x3.7x23.6 cm, Black",
     "category": "Кронштейны и модули",
-    "price": 6999,
+    "price": 4000,
     "stock": 6,
     "capped": true
   },
   "202404217": {
     "name": "Кронштейн / G4N-202404217 / Bracket shelf GEEK NOOK for MAC MINI 20x6.7x20 cm, Black",
     "category": "Кронштейны и модули",
-    "price": 4999,
+    "price": 3000,
     "stock": 6,
     "capped": true
   },
   "202404219": {
     "name": "Кронштейн / G4N-202404219 / Bracket shelf universal GEEK NOOK U-Shelf 20x4.7x20 cm, Black",
     "category": "Кронштейны и модули",
-    "price": 4999,
+    "price": 3000,
     "stock": 6,
     "capped": true
   },
   "202404218": {
     "name": "Кронштейн / G4N-202404218 / Stand Bracket GEEK NOOK for Nintendo Switch Console 20x7.6x17.4 cm, Black",
     "category": "Кронштейны и модули",
-    "price": 4999,
+    "price": 3000,
     "stock": 6,
     "capped": true
   },
   "202404220": {
     "name": "Кронштейн / G4N-202404220 / Bracket stand for IPhone, GEEK NOOK 11x10.3x11 cm, Walnut",
     "category": "Кронштейны и модули",
-    "price": 4999,
+    "price": 3000,
     "stock": 6,
     "capped": true
   },
   "20240400": {
     "name": "Коврик для мыши / G4N-20240400 / Mouse pad GEEK NOOK 80*40CM Black Felt",
     "category": "Коврики",
-    "price": 1499,
+    "price": 1000,
     "stock": 6,
     "capped": true
   },
   "20240402": {
     "name": "Коврик для мыши / G4N-20240402 / Mouse pad GEEK NOOK 100*50CM Black Felt",
     "category": "Коврики",
-    "price": 2499,
+    "price": 1500,
     "stock": 6,
     "capped": true
   },
   "20240403": {
     "name": "Коврик для мыши / G4N-20240403 / Mouse pad GEEK NOOK 120*60CM Black Felt",
     "category": "Коврики",
-    "price": 2999,
+    "price": 2000,
     "stock": 6,
     "capped": true
   },
   "20240404": {
     "name": "Коврик для мыши / G4N-20240404 / Mouse pad GEEK NOOK 80*40CM Dark Gray Felt",
     "category": "Коврики",
-    "price": 1499,
+    "price": 1000,
     "stock": 6,
     "capped": true
   },
   "20240406": {
     "name": "Коврик для мыши / G4N-20240406 / Mouse pad GEEK NOOK 100*50CM Dark Gray Felt",
     "category": "Коврики",
-    "price": 2499,
+    "price": 1500,
     "stock": 6,
     "capped": true
   },
   "20240407": {
     "name": "Коврик для мыши / G4N-20240407 / Mouse pad GEEK NOOK 120*60CM Dark Gray Felt",
     "category": "Коврики",
-    "price": 2999,
+    "price": 2000,
     "stock": 6,
     "capped": true
   },
   "20240408": {
     "name": "Коврик для мыши / G4N-20240408 / Mouse pad GEEK NOOK 80*40CM Light Gray Felt",
     "category": "Коврики",
-    "price": 1499,
+    "price": 1000,
     "stock": 1,
     "capped": false
   },
   "20240410": {
     "name": "Коврик для мыши / G4N-20240410 / Mouse pad GEEK NOOK 100*50CM Light Gray Felt",
     "category": "Коврики",
-    "price": 2499,
+    "price": 1500,
     "stock": 6,
     "capped": true
   },
   "20240411": {
     "name": "Коврик для мыши / G4N-20240411 / Mouse pad GEEK NOOK 120*60CM Light Gray Felt",
     "category": "Коврики",
-    "price": 2999,
+    "price": 2000,
     "stock": 6,
     "capped": true
   }
 };
-GEEKNOOK_DATA.stockDate = "2026-11-25";
-GEEKNOOK_DATA.stockSnapshotHash = "597d449b42006b2c";
+GEEKNOOK_DATA.stockDate = "2026-12-10";
+GEEKNOOK_DATA.stockSnapshotHash = "70393d1f9c89dacb";
 // END STOCK IMPORT
 
 const inventoryAliases = {

@@ -352,12 +352,12 @@
 
     // Official warehouse SKU map for Focus Station variants (85 cm and 116 cm)
     const FOCUS_STATION_SKUS = {
-      'walnut_85': { sku: '1000830012', part: '202404201', barcode: '460042888801', name: 'Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Орех', price: 19999, dimensions: '85 × 9 × 23 см' },
-      'walnut_116': { sku: '1000830013', part: '202404202', barcode: '460042888804', name: 'Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Орех', price: 24999, dimensions: '116 × 9 × 23 см' },
-      'oak_85': { sku: '1000830014', part: '2024042003', barcode: '460042888802', name: 'Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Дуб', price: 19999, dimensions: '85 × 9 × 23 см' },
-      'oak_116': { sku: '1000830015', part: '2024042004', barcode: '460042888805', name: 'Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Дуб', price: 24999, dimensions: '116 × 9 × 23 см' },
-      'black_85': { sku: '1000830016', part: '202404205', barcode: '460042888803', name: 'Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Чёрный', price: 19999, dimensions: '85 × 9 × 23 см' },
-      'black_116': { sku: '1000830017', part: '2024042006', barcode: '460042888806', name: 'Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Чёрный', price: 24999, dimensions: '116 × 9 × 23 см' }
+      'walnut_85': { sku: '1000830012', part: '202404201', barcode: '460042888801', name: 'Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Орех', price: 12499, dimensions: '85 × 9 × 23 см' },
+      'walnut_116': { sku: '1000830013', part: '202404202', barcode: '460042888804', name: 'Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Орех', price: 17499, dimensions: '116 × 9 × 23 см' },
+      'oak_85': { sku: '1000830014', part: '2024042003', barcode: '460042888802', name: 'Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Дуб', price: 12499, dimensions: '85 × 9 × 23 см' },
+      'oak_116': { sku: '1000830015', part: '2024042004', barcode: '460042888805', name: 'Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Дуб', price: 17499, dimensions: '116 × 9 × 23 см' },
+      'black_85': { sku: '1000830016', part: '202404205', barcode: '460042888803', name: 'Подставка под монитор GEEK NOOK Focus Station 85x9x23 см, Чёрный', price: 12499, dimensions: '85 × 9 × 23 см' },
+      'black_116': { sku: '1000830017', part: '2024042006', barcode: '460042888806', name: 'Подставка под монитор GEEK NOOK Focus Station 116x9x23 см, Чёрный', price: 17499, dimensions: '116 × 9 × 23 см' }
     };
 
     // Helper: Map GeekNook product to Tilda Cart format

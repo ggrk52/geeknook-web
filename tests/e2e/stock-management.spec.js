@@ -74,8 +74,8 @@ test.describe('Live Stock Management & Cloudflare Worker Security', () => {
     expect(publicSummary.light80).toMatchObject({ stock: 1, capped: false });
     // Large stock counts must be capped at 6 in public products-data.js
     expect(publicSummary.light100).toMatchObject({ stock: 6, capped: true });
-    expect(publicSummary.switchPad).toMatchObject({ stock: 6, capped: true, price: 2999 });
-    expect(publicSummary.iphoneWalnut).toMatchObject({ stock: 6, capped: true, price: 4999 });
+    expect(publicSummary.switchPad).toMatchObject({ stock: 6, capped: true, price: 1500 });
+    expect(publicSummary.iphoneWalnut).toMatchObject({ stock: 6, capped: true, price: 3000 });
     expect(publicSummary.doubleMatStock).toBe(0);
     expect(publicSummary.magCatchStock).toBe(0);
     expect(publicSummary.stealthKitStock).toBe(0);

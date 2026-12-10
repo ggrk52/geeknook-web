@@ -1931,6 +1931,14 @@
   };
 
   // js/src/catalog-modals.js
+  var resolveDisplayOldPrice = (product, optionLabel, basePrice) => {
+    const sitePct = Number(state.siteDiscountPercent) || 0;
+    if (sitePct > 0) return Number(basePrice) || 0;
+    const skuOld = optionLabel ? product?.skus?.[optionLabel]?.oldPrice : null;
+    const optOld = optionLabel ? product?.optionOldPrices?.[optionLabel] : null;
+    const candidate = Number(skuOld ?? optOld ?? product?.oldPrice) || 0;
+    return candidate > (Number(basePrice) || 0) ? candidate : 0;
+  };
   var renderProductCard = (p, idx = 0) => {
     const variants = p.skus ? Object.values(p.skus) : [p];
     const totalStock = getProductTotalStock(p);
@@ -2024,7 +2032,7 @@
       <div class="product-card-price">
         <div class="price-primary-row">
           <span class="price-current">${hasPriceRange ? "от " : ""}${formatPrice(discountedUnitPrice(p.price, Number(state.siteDiscountPercent) || 0))}</span>
-          ${(Number(state.siteDiscountPercent) || 0) > 0 ? `<span class="old-price">${formatPrice(p.price)}</span><span class="card-discount-pill"><span class="discount-pill-tag">−${Number(state.siteDiscountPercent)}%</span></span>` : ""}
+          ${(Number(state.siteDiscountPercent) || 0) > 0 ? `<span class="old-price">${formatPrice(p.price)}</span><span class="card-discount-pill"><span class="discount-pill-tag">−${Number(state.siteDiscountPercent)}%</span></span>` : resolveDisplayOldPrice(p, null, p.price) > 0 ? `<span class="old-price">${formatPrice(resolveDisplayOldPrice(p, null, p.price))}</span>` : ""}
         </div>
       </div>
       <div class="card-stock-indicator ${stockBadgeInfo.cls}">
@@ -2263,7 +2271,7 @@
               </div>
               <div class="qv-comparison-info">
                 <div class="qv-comparison-price"><strong>${size} × 9 × 23 см</strong>
-                  ${variant?.price ? (Number(state.siteDiscountPercent) || 0) > 0 ? `<span><del aria-label="Цена до акции ${formatPrice(variant.price)}">${formatPrice(variant.price)}</del> <strong>${formatPrice(discountedUnitPrice(variant.price, Number(state.siteDiscountPercent)))}</strong></span>` : `<span><strong>${formatPrice(variant.price)}</strong></span>` : ""}
+                  ${variant?.price ? (Number(state.siteDiscountPercent) || 0) > 0 ? `<span><del aria-label="Цена до акции ${formatPrice(variant.price)}">${formatPrice(variant.price)}</del> <strong>${formatPrice(discountedUnitPrice(variant.price, Number(state.siteDiscountPercent)))}</strong></span>` : resolveDisplayOldPrice(product, length, variant.price) > 0 ? `<span><del aria-label="РРЦ ${formatPrice(resolveDisplayOldPrice(product, length, variant.price))}">${formatPrice(resolveDisplayOldPrice(product, length, variant.price))}</del> <strong>${formatPrice(variant.price)}</strong></span>` : `<span><strong>${formatPrice(variant.price)}</strong></span>` : ""}
                 </div>
                 <p>${useCase}</p>
                 <button type="button" class="btn-secondary qv-compare-select" data-size="${length}">Выбрать ${length}</button>
@@ -2287,6 +2295,9 @@
       <p>Фирменные фотографии. Аксессуары показаны как пример оформления рабочего места.</p>
     </details>
   ` : "";
+    const defaultPrice = Number((defaultOption && product.optionPrices?.[defaultOption]) ?? product.price) || 0;
+    const defaultOldPrice = resolveDisplayOldPrice(product, defaultOption, defaultPrice);
+    const siteDiscountPct = Number(state.siteDiscountPercent) || 0;
     const defaultSkuImages = defaultOption && product.skus?.[defaultOption]?.images?.length ? product.skus[defaultOption].images : defaultOption && product.skus?.[defaultOption]?.image ? [product.skus[defaultOption].image, ...(product.images || []).filter((i) => i !== product.skus[defaultOption].image)] : product.images || [];
     const qvImages = defaultSkuImages.length ? defaultSkuImages : ["images/products/202404201-01.webp"];
     const renderQvThumbsHtml = (imgs) => imgs.map((img, idx) => `
@@ -2316,9 +2327,9 @@
         </div>
 
         <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
-          <span id="qvPriceCurrent" style="font-family:var(--font-mono);font-size:1.85rem;font-weight:800;letter-spacing:-0.02em;color:var(--text-main);">${formatPrice(discountedUnitPrice(product.price, Number(state.siteDiscountPercent) || 0))}</span>
-          ${(Number(state.siteDiscountPercent) || 0) > 0 ? `<span id="qvPriceOld" style="font-family:var(--font-mono);font-size:1.1rem;color:var(--text-subtle);text-decoration:line-through;">${formatPrice(product.price)}</span>
-          <span id="qvDiscountBadge" style="background:rgba(16,185,129,0.12);color:#10b981;font-size:0.75rem;font-weight:700;padding:3px 8px;border-radius:4px;border:1px solid rgba(16,185,129,0.3);">Акция −${Number(state.siteDiscountPercent)}%</span>` : ""}
+          <span id="qvPriceCurrent" style="font-family:var(--font-mono);font-size:1.85rem;font-weight:800;letter-spacing:-0.02em;color:var(--text-main);">${formatPrice(discountedUnitPrice(defaultPrice, siteDiscountPct))}</span>
+          ${defaultOldPrice > 0 ? `<span id="qvPriceOld" style="font-family:var(--font-mono);font-size:1.1rem;color:var(--text-subtle);text-decoration:line-through;">${formatPrice(defaultOldPrice)}</span>` : ""}
+          ${siteDiscountPct > 0 ? `<span id="qvDiscountBadge" style="background:rgba(16,185,129,0.12);color:#10b981;font-size:0.75rem;font-weight:700;padding:3px 8px;border-radius:4px;border:1px solid rgba(16,185,129,0.3);">Акция −${siteDiscountPct}%</span>` : ""}
         </div>
 
         <p style="font-size:0.9375rem;line-height:1.65;color:var(--text-main);margin-bottom:20px;">${product.category === "boards" ? "Полка для монитора высотой 9 см. Держатели для устройств можно закрепить в верхнем и нижнем пазах T-Track." : product.fullDescr || product.shortDescr || ""}</p>
@@ -2397,7 +2408,9 @@
             curEl.classList.add("price-pulse");
           }
           if (oldEl) {
-            oldEl.textContent = formatPrice(optPrice);
+            const oldOptPrice = resolveDisplayOldPrice(product, val, optPrice);
+            oldEl.textContent = oldOptPrice > 0 ? formatPrice(oldOptPrice) : "";
+            oldEl.style.display = oldOptPrice > 0 ? "" : "none";
           }
         }
         const verifiedVariant = product.catalogVariants?.find((v) => v.option === val);
@@ -2868,7 +2881,7 @@
     const step3Choice = QUIZ_DATA.steps[2].options.find((o) => o.val === state.quiz.answers.focusPriority) || QUIZ_DATA.steps[2].options[0];
     const recommendedLength = step1Choice.shelf === "116" ? "116 см" : "85 см";
     const shelfProduct = GEEKNOOK_DATA.boards.find((b) => b.id === "focus-station-oak") || GEEKNOOK_DATA.boards[0];
-    const shelfPrice = shelfProduct.optionPrices && shelfProduct.optionPrices[recommendedLength] || (recommendedLength === "116 см" ? 24990 : 19990);
+    const shelfPrice = shelfProduct.optionPrices && shelfProduct.optionPrices[recommendedLength] || (recommendedLength === "116 см" ? 17499 : 12499);
     const addonList = [];
     if (step2Choice.addon) {
       const a = GEEKNOOK_DATA.accessories.find((x) => x.id === step2Choice.addon);
@@ -3640,9 +3653,9 @@
       if (hasShelf && !hasMat) {
         const selectedMatId = state.selectedBundleMatId || "desk-mat-dark";
         const matOptions = [
-          { id: "desk-mat-dark", name: "Тёмный фетр", size: "80 × 40 см", price: 1499, discPrice: 1274, img: "images/products/20240404-01.webp" },
-          { id: "desk-mat-light", name: "Серый меланж", size: "80 × 40 см", price: 1499, discPrice: 1274, img: "images/products/20240408-01.webp" },
-          { id: "desk-mat-xl", name: "XL Формат", size: "120 × 60 см", price: 2999, discPrice: 2549, img: "images/products/20240403-01.webp" }
+          { id: "desk-mat-dark", name: "Тёмный фетр", size: "80 × 40 см", price: 1e3, discPrice: 850, img: "images/products/20240404-01.webp" },
+          { id: "desk-mat-light", name: "Серый меланж", size: "80 × 40 см", price: 1e3, discPrice: 850, img: "images/products/20240408-01.webp" },
+          { id: "desk-mat-xl", name: "XL Формат", size: "120 × 60 см", price: 2e3, discPrice: 1700, img: "images/products/20240403-01.webp" }
         ];
         for (const mat of matOptions) {
           const variant = GEEKNOOK_DATA.getVariant(mat.id, mat.size);
@@ -3728,7 +3741,7 @@
       btnTextEl.textContent = "Оформить";
     } else {
       titleEl.textContent = "Focus Station 22 мм";
-      priceEl.textContent = "от 19 999 ₽";
+      priceEl.textContent = "от 12 499 ₽";
       if (badgeEl) badgeEl.textContent = "Дуб & Д16Т";
       btnTextEl.textContent = "В каталог";
     }
@@ -6733,9 +6746,9 @@
       subtitle: "Оптимальный сетап для продуктовой разработки",
       discountPercent: 15,
       itemsPerPlace: [
-        { name: "Focus Station 85 / 116 (Дуб / Орех)", price: 21999 },
-        { name: "Держатель ноутбука Laptop Stand Open", price: 4999 },
-        { name: "Кронштейн для наушников Headphone Stand", price: 2999 }
+        { name: "Focus Station 85 / 116 (Дуб / Орех)", price: 14999 },
+        { name: "Держатель ноутбука Laptop Stand Open", price: 3e3 },
+        { name: "Кронштейн для наушников Headphone Stand", price: 1500 }
       ]
     };
     const basePlaceCost = tier.itemsPerPlace.reduce((sum, item) => sum + item.price, 0);

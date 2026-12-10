@@ -92,8 +92,16 @@ def push_to_worker(worker_url, stock_doc, admin_key, keep_deductions, permitted_
 
     opener = urllib.request.build_opener(NoRedirect())
     def post(action, fields):
-        req = urllib.request.Request(base, data=json.dumps({"action": action, **fields}).encode(),
-            headers={"Content-Type": "application/json", "X-Admin-Key": admin_key})
+        req = urllib.request.Request(
+            base,
+            data=json.dumps({"action": action, **fields}).encode(),
+            headers={
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "User-Agent": "GeekNook-Stock-Import/1.0",
+                "X-Admin-Key": admin_key,
+            },
+        )
         try:
             with opener.open(req, timeout=20) as resp:
                 result = json.load(resp)
@@ -157,7 +165,8 @@ def main():
         seen.add(code)
 
         description = str(row.get("Description", "")).strip() or f"Товар {code}"
-        price = parse_int(row.get("РРЦ"))
+        site_price_key = next((k for k in row.keys() if str(k).strip().lower().startswith("цена сайт")), None)
+        price = parse_int(row.get(site_price_key)) if site_price_key and str(row.get(site_price_key, "")).strip() else parse_int(row.get("РРЦ"))
         free_stock = parse_int(row.get("Free Stock"))
         spent = parse_int(row.get("Расход"), 0)
 
@@ -236,6 +245,10 @@ def main():
             admin_key = getpass.getpass("Cloudflare Worker STOCK_ADMIN_KEY: ").strip()
         if not admin_key:
             raise SystemExit("STOCK_ADMIN_KEY is required for --push-worker")
+        try:
+            admin_key.encode("ascii")
+        except UnicodeEncodeError:
+            raise SystemExit("STOCK_ADMIN_KEY contains non-ASCII characters (switch keyboard layout to EN)")
         push_to_worker(args.push_worker, stock_doc, admin_key, args.keep_deductions, permitted_removals)
 
     stock_json_path.write_text(json.dumps(stock_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

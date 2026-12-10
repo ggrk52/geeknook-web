@@ -2067,9 +2067,9 @@ export const calculateB2bPricing = () => {
     subtitle: 'Оптимальный сетап для продуктовой разработки',
     discountPercent: 15,
     itemsPerPlace: [
-      { name: "Focus Station 85 / 116 (Дуб / Орех)", price: 21999 },
-      { name: "Держатель ноутбука Laptop Stand Open", price: 4999 },
-      { name: "Кронштейн для наушников Headphone Stand", price: 2999 }
+      { name: "Focus Station 85 / 116 (Дуб / Орех)", price: 14999 },
+      { name: "Держатель ноутбука Laptop Stand Open", price: 3000 },
+      { name: "Кронштейн для наушников Headphone Stand", price: 1500 }
     ]
   };
 
