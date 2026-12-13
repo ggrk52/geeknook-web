@@ -20,6 +20,13 @@ AddDefaultCharset UTF-8
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # Serve existing articles and the journal index before mod_dir redirects /journal.
+  RewriteCond %{QUERY_STRING} (?:^|&)article=([a-z0-9-]+)(?:&|$)
+  RewriteCond %{DOCUMENT_ROOT}/journal/%1.html -f
+  RewriteCond %{QUERY_STRING} (?:^|&)article=([a-z0-9-]+)(?:&|$)
+  RewriteRule ^journal/?$ journal/%1.html [END]
+  RewriteRule ^journal/?$ journal.html [END]
+
   # Rewrite extensionless URLs to .html (e.g. /legal -> /legal.html, /journal -> /journal.html)
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME}\.html -f
@@ -30,6 +37,7 @@ AddDefaultCharset UTF-8
   RewriteRule .* - [F,L]
 
   # Block access to internal directories, confidential spreadsheets, and secret configs
+  RewriteRule ^data(/.*)?$ - [F,L]
   RewriteRule ^docs/internal(/.*)?$ - [F,L]
   RewriteRule ^api/stock-lib\.php$ - [F,L]
   RewriteRule ^api/cdek-config(\.sample)?\.php$ - [F,L]

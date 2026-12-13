@@ -735,6 +735,9 @@ export const triggerPricePulse = () => {
 };
 
 export const renderConfiguratorUI = () => {
+  if (focusStation3DStudio?.isInitialized) {
+    focusStation3DStudio.updateModel();
+  }
   const finish = GEEKNOOK_DATA.configurator.finishes.find(f => f.id === state.config.finishId) || GEEKNOOK_DATA.configurator.finishes[0];
   const length = GEEKNOOK_DATA.configurator.lengths.find(l => l.id === state.config.lengthId) || GEEKNOOK_DATA.configurator.lengths[0];
 
@@ -893,9 +896,6 @@ export const toggleConfigEngraving = (enabled) => {
   }
   renderConfiguratorUI();
   triggerPricePulse();
-  if (focusStation3DStudio?.isInitialized) {
-    focusStation3DStudio.updateModel();
-  }
 };
 
 export const updateConfigEngravingText = (text) => {
@@ -917,17 +917,11 @@ export const updateConfigEngravingText = (text) => {
 export const selectEngravingFont = (fontId) => {
   state.config.engravingFont = fontId;
   renderConfiguratorUI();
-  if (focusStation3DStudio?.isInitialized) {
-    focusStation3DStudio.updateModel();
-  }
 };
 
 export const selectEngravingMaterial = (matId) => {
   state.config.engravingMaterial = matId;
   renderConfiguratorUI();
-  if (focusStation3DStudio?.isInitialized) {
-    focusStation3DStudio.updateModel();
-  }
 };
 
 export const setEngravingPreset = (text) => {
@@ -1076,7 +1070,7 @@ export const parseUrlConfig = () => {
         state.config.lengthId = val;
       } else if (key === 'addons') {
         const requested = val ? val.split(',').map(s => s.trim()).filter(Boolean) : [];
-        state.config.selectedAddonIds = requested.filter(id => validAddonIds.includes(id));
+        state.config.selectedAddonIds = [...new Set(requested.filter(id => validAddonIds.includes(id)))];
       } else if (key === 'engrave') {
         state.config.engravingEnabled = val === '1' || val === 'true';
       } else if (key === 'text') {
@@ -1092,10 +1086,6 @@ export const parseUrlConfig = () => {
       }
     });
 
-    renderConfiguratorUI();
-    if (focusStation3DStudio?.isInitialized) {
-      focusStation3DStudio.updateModel();
-    }
     openConfigurator();
     showToast('Сохранённая конфигурация сетапа загружена!');
   } catch (e) {
@@ -1288,6 +1278,12 @@ export const addQuizBundleToCart = () => {
   if (!state.quizBundle) return;
   const { shelf, addons, mat, length } = state.quizBundle;
 
+  const selection = [
+    { id: shelf.id, option: length || '85 см' },
+    ...addons.map(a => ({ id: a.id })),
+    ...(mat ? [{ id: mat.id }] : [])
+  ];
+  if (!checkStock(selection)) return;
   const cartAdd = (window.geekNookApp && window.geekNookApp.addToCart) ? window.geekNookApp.addToCart : addToCart;
   cartAdd(shelf.id, length || '85 см', false);
   addons.forEach(a => cartAdd(a.id, 'Стандарт', false));
@@ -1308,7 +1304,7 @@ export const ensureLegalData = () => {
     return Promise.resolve(GEEKNOOK_DATA.legal);
   }
   if (!legalDataPromise) {
-    legalDataPromise = fetch(toAssetUrl('js/data/legal-data.json'))
+    legalDataPromise = fetch(toAssetUrl('js/data/legal-data.json?v=2.9.28'))
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error('HTTP ' + res.status))))
       .then((data) => {
         if (data && typeof data === 'object') GEEKNOOK_DATA.legal = data;

@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/stock-lib.php';
+set_exception_handler('gn_storage_failure');
 
 gn_send_cors_headers('GET, POST, OPTIONS');
 

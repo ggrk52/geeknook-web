@@ -343,10 +343,12 @@ export class StockLedgerDO {
     }
     recent.push(nowSec);
     all[cleanIp] = recent;
-    // Prune stale IPs periodically
-    for (const [k, list] of Object.entries(all)) {
-      if (!Array.isArray(list) || !list.some(t => (nowSec - t) < RATE_WINDOW_SEC)) {
-        delete all[k];
+    if (nowSec >= (this.nextRatePrune || 0)) {
+      this.nextRatePrune = nowSec + RATE_WINDOW_SEC;
+      for (const [k, list] of Object.entries(all)) {
+        if (!Array.isArray(list) || !list.some(t => (nowSec - t) < RATE_WINDOW_SEC)) {
+          delete all[k];
+        }
       }
     }
     this.state.rateLimits = all;

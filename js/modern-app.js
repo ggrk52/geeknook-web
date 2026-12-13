@@ -280,12 +280,29 @@
     }
     return { items: next, adjusted };
   };
+  function reconcileMatOffer(items) {
+    if (items.some((item) => item.id?.startsWith("focus-station-") || item.id?.startsWith("board-"))) return;
+    for (const mat of [...items]) {
+      const size = /^В комплекте со скидкой 15% \((.+)\)$/.exec(mat.option || "")?.[1];
+      if (!size || !mat.id?.startsWith("desk-mat-")) continue;
+      const variant = GEEKNOOK_DATA.getVariant(mat.id, size);
+      if (!variant) continue;
+      const plain = items.find((row) => row.id === mat.id && row.option === size);
+      if (plain) {
+        plain.quantity += mat.quantity;
+        items.splice(items.indexOf(mat), 1);
+      } else {
+        Object.assign(mat, { option: size, cartKey: mat.id + "_" + size, price: variant.price });
+      }
+    }
+  }
   var loadCart = () => {
     try {
       const stored = JSON.parse(safeStorage.getItem("geeknook_cart") || "[]");
       const sanitized = sanitizeCart(stored);
       const clamped = clampItemsToStock(sanitized);
       const clean = clamped.items;
+      reconcileMatOffer(clean);
       cartFlags.savedCartStockAdjusted = clamped.adjusted;
       cartFlags.savedCartPriceChanged = Array.isArray(stored) && clean.some((item) => stored.some((old) => old?.id === item.id && old.option === item.option && old.price !== item.price));
       if (JSON.stringify(stored) !== JSON.stringify(clean)) {
@@ -373,7 +390,38 @@
       console.warn("[Analytics] reachGoal error:", e);
     }
   };
+  var checkoutKey = "geeknook_checkout_id";
+  var versionKey = "geeknook_cart_version";
+  var cartVersion = safeStorage.getItem(versionKey) || "";
+  var checkoutId;
+  try {
+    if (sessionStorage.getItem(versionKey) === cartVersion) checkoutId = sessionStorage.getItem(checkoutKey);
+  } catch {
+  }
+  function renewCheckout(cartChanged = false) {
+    checkoutId = Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(16).padStart(8, "0")).join("");
+    if (cartChanged) {
+      cartVersion = checkoutId;
+      safeStorage.setItem(versionKey, cartVersion);
+    }
+    try {
+      sessionStorage.setItem(checkoutKey, checkoutId);
+      sessionStorage.setItem(versionKey, cartVersion);
+    } catch {
+    }
+  }
+  if (!checkoutId) renewCheckout();
+  var currentCheckoutId = () => checkoutId;
+  var ownsSavedCheckout = () => (safeStorage.getItem(versionKey) || "") === cartVersion;
+  var cartIdentity = () => JSON.stringify(state.cart.map((i) => [i.id, i.option, i.quantity, i.price]));
+  var lastCart = cartIdentity();
   var saveCart = () => {
+    reconcileMatOffer(state.cart);
+    const next = cartIdentity();
+    if (next !== lastCart) {
+      renewCheckout(true);
+      lastCart = next;
+    }
     try {
       safeStorage.setItem("geeknook_cart", JSON.stringify(state.cart));
     } catch (e) {
@@ -1539,7 +1587,7 @@
         let pinchStartDist = 0;
         let pinchStartRadius = 13;
         let prevMouse = { x: 0, y: 0 };
-        let spherical = { radius: 13, theta: 0.25, phi: 1.15 };
+        let spherical = { radius: options.initialRadius ?? 13, theta: 0.25, phi: 1.15 };
         let velTheta = 0;
         let velPhi = 0;
         const updateCam = () => {
@@ -1737,12 +1785,18 @@
   }
   var focusStation3DStudio = create3DSceneController({
     canvasId: "config3dCanvas",
+    initialRadius: 18,
     containerId: "config3dViewport",
     autoRotateDefault: false
   });
+  var moduleIds = {
+    "addon-laptop-stand-open": "addon-laptop",
+    "addon-headphone-stand": "addon-headphones",
+    "addon-phone-dock": "addon-phone"
+  };
   var originalConfigUpdate = focusStation3DStudio.updateModel.bind(focusStation3DStudio);
   focusStation3DStudio.updateModel = function() {
-    this.currentFinish = state.config.finishId;
+    this.currentFinish = "finish-" + state.config.finishId;
     this.currentLength = state.config.lengthId;
     originalConfigUpdate();
     if (this.badgeMesh) {
@@ -1756,7 +1810,7 @@
       const trackWrap = document.getElementById("config3dTrackWrap");
       if (trackWrap) trackWrap.style.display = hasAddons ? "flex" : "none";
       this.modulesGroup.children.forEach((child) => {
-        child.visible = state.config.selectedAddonIds.includes(child.name);
+        child.visible = state.config.selectedAddonIds.includes(moduleIds[child.name] || child.name);
       });
     }
   };
@@ -2479,6 +2533,9 @@
     priceEl.classList.add("price-pulse");
   };
   var renderConfiguratorUI = () => {
+    if (focusStation3DStudio?.isInitialized) {
+      focusStation3DStudio.updateModel();
+    }
     const finish = GEEKNOOK_DATA.configurator.finishes.find((f) => f.id === state.config.finishId) || GEEKNOOK_DATA.configurator.finishes[0];
     const length = GEEKNOOK_DATA.configurator.lengths.find((l) => l.id === state.config.lengthId) || GEEKNOOK_DATA.configurator.lengths[0];
     const previewImg = document.getElementById("modalConfigPreviewImg");
@@ -2613,9 +2670,6 @@
     }
     renderConfiguratorUI();
     triggerPricePulse();
-    if (focusStation3DStudio?.isInitialized) {
-      focusStation3DStudio.updateModel();
-    }
   };
   var updateConfigEngravingText = (text) => {
     const clean = (text || "").slice(0, 24);
@@ -2635,16 +2689,10 @@
   var selectEngravingFont = (fontId) => {
     state.config.engravingFont = fontId;
     renderConfiguratorUI();
-    if (focusStation3DStudio?.isInitialized) {
-      focusStation3DStudio.updateModel();
-    }
   };
   var selectEngravingMaterial = (matId) => {
     state.config.engravingMaterial = matId;
     renderConfiguratorUI();
-    if (focusStation3DStudio?.isInitialized) {
-      focusStation3DStudio.updateModel();
-    }
   };
   var setEngravingPreset = (text) => {
     const input = document.getElementById("configEngravingInput");
@@ -2769,7 +2817,7 @@
           state.config.lengthId = val;
         } else if (key === "addons") {
           const requested = val ? val.split(",").map((s) => s.trim()).filter(Boolean) : [];
-          state.config.selectedAddonIds = requested.filter((id) => validAddonIds.includes(id));
+          state.config.selectedAddonIds = [...new Set(requested.filter((id) => validAddonIds.includes(id)))];
         } else if (key === "engrave") {
           state.config.engravingEnabled = val === "1" || val === "true";
         } else if (key === "text") {
@@ -2784,10 +2832,6 @@
           state.config.engravingMaterial = val;
         }
       });
-      renderConfiguratorUI();
-      if (focusStation3DStudio?.isInitialized) {
-        focusStation3DStudio.updateModel();
-      }
       openConfigurator();
       showToast("Сохранённая конфигурация сетапа загружена!");
     } catch (e) {
@@ -2963,6 +3007,12 @@
   var addQuizBundleToCart = () => {
     if (!state.quizBundle) return;
     const { shelf, addons, mat, length } = state.quizBundle;
+    const selection = [
+      { id: shelf.id, option: length || "85 см" },
+      ...addons.map((a) => ({ id: a.id })),
+      ...mat ? [{ id: mat.id }] : []
+    ];
+    if (!checkStock(selection)) return;
     const cartAdd = window.geekNookApp && window.geekNookApp.addToCart ? window.geekNookApp.addToCart : addToCart;
     cartAdd(shelf.id, length || "85 см", false);
     addons.forEach((a) => cartAdd(a.id, "Стандарт", false));
@@ -2980,7 +3030,7 @@
       return Promise.resolve(GEEKNOOK_DATA.legal);
     }
     if (!legalDataPromise) {
-      legalDataPromise = fetch(toAssetUrl("js/data/legal-data.json")).then((res) => res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))).then((data) => {
+      legalDataPromise = fetch(toAssetUrl("js/data/legal-data.json?v=2.9.28")).then((res) => res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))).then((data) => {
         if (data && typeof data === "object") GEEKNOOK_DATA.legal = data;
         return GEEKNOOK_DATA.legal || {};
       }).catch((err) => {
@@ -3195,6 +3245,7 @@
     return null;
   };
   var getCartPricing = () => {
+    reconcileMatOffer(state.cart);
     const sitePercent = Number(state.siteDiscountPercent) || 0;
     const pData = getActivePromoData();
     const activePromo = pData ? pData.code : "";
@@ -3799,6 +3850,7 @@
     updateCartUI();
   };
   var addBundleMatToCart = (matId, sizeStr, customPrice) => {
+    if (!state.cart.some((i) => i.id?.startsWith("focus-station-") || i.id?.startsWith("board-"))) return;
     const matProduct = typeof GEEKNOOK_DATA !== "undefined" && GEEKNOOK_DATA.allProducts ? GEEKNOOK_DATA.allProducts.find((p) => p.id === matId) : null;
     const title = matProduct ? matProduct.title : "Коврик Desk Mat";
     const variant = GEEKNOOK_DATA.getVariant(matId, sizeStr || "80 × 40 см");
@@ -4201,7 +4253,8 @@
     ])) return;
     const mainShelfPrice = (GEEKNOOK_DATA.getVariant(boardId, boardOption)?.price ?? length.priceBase + finish.priceDelta) + (state.config.engravingEnabled ? 1200 : 0);
     const boardTitle = `Focus Station ${length.id} (${finish.name})`;
-    const shelfKey = `${boardId}_${length.id}_${state.config.engravingEnabled ? `engraved_${state.config.engravingMaterial}_${state.config.engravingFont}` : "plain"}`;
+    const option = `${length.id} см (${finish.name})${engravingSuffix}`;
+    const shelfKey = `${boardId}_${option}`;
     const existingShelf = state.cart.find((i) => i.cartKey === shelfKey);
     if (existingShelf) {
       existingShelf.quantity += 1;
@@ -4210,7 +4263,7 @@
         cartKey: shelfKey,
         id: boardId,
         title: boardTitle,
-        option: `${length.id} см (${finish.name})${engravingSuffix}`,
+        option,
         price: mainShelfPrice,
         image: finish.img,
         quantity: 1
@@ -4484,7 +4537,7 @@
     });
     const catalogSubtotal = orderPricing.originalTotal;
     const totalDiscountAmount = orderPricing.discountAmount;
-    const orderNumber = form.dataset.orderNumber || "GN-" + Math.floor(1e5 + Math.random() * 9e5);
+    const orderNumber = form.dataset.orderNumber || "GN-" + currentCheckoutId();
     const isFreeShipping = true;
     const shippingCost = 0;
     const detailsEl = document.getElementById("successOrderDetails");
@@ -4515,7 +4568,9 @@
       }
       return `${idx + 1}. ${line.item.title}${optStr} × ${line.qty} шт. = ${formatPrice(line.lineFinalTotal)}`;
     });
+    const submittedId = currentCheckoutId();
     const cartOrderPayload = {
+      checkoutId: submittedId,
       type: "cart",
       order_number: orderNumber,
       name: rawName,
@@ -4572,7 +4627,7 @@
     }
     modalManager.close("checkoutModal");
     modalManager.open("successModal");
-    if (!cartOrderPayload.tildaDispatched) clearSubmittedCart();
+    if (!cartOrderPayload.tildaDispatched && submittedId === currentCheckoutId()) clearSubmittedCart();
     if (submitBtn) {
       submitBtn.disabled = false;
       submitBtn.innerHTML = originalBtnText;
@@ -4762,6 +4817,7 @@
     };
   };
   function clearSubmittedCart() {
+    if (!ownsSavedCheckout()) return;
     state.cart = [];
     state.promoDiscountPercent = 0;
     state.activePromoCode = "";
@@ -4810,7 +4866,7 @@
   function refreshOrderReceipts() {
     const host = document.getElementById("cartScrollableBody");
     if (!host) return;
-    const receipts = recentOrders().filter((row) => row.tildaAccepted || row.tildaPending).slice(-5).reverse();
+    const receipts = recentOrders().filter((row) => row.tildaAccepted || row.tildaPending || row.emailAccepted).slice(-5).reverse();
     if (!receipts.length) return;
     let list = document.getElementById("cartOrderReceipts");
     if (!list) {
@@ -4829,9 +4885,9 @@
       GEEKNOOK_DATA.stock.hasOrderReceipt(receipt.order_number).then((confirmed) => {
         if (!confirmed) return;
         const wasUnacceptedCart = Boolean(receipt.tildaPending && !receipt.tildaAccepted && receipt.type === "cart");
-        updateOrderReceipt(receipt.order_number, { tildaAccepted: true, tildaPending: false, stockStatus: "confirmed" });
+        updateOrderReceipt(receipt.order_number, { tildaAccepted: !receipt.emailAccepted, tildaPending: false, stockStatus: "confirmed" });
         removePendingTildaOrder(receipt.order_number);
-        if (wasUnacceptedCart && state.cart.length > 0) {
+        if (wasUnacceptedCart && receipt.checkoutId === currentCheckoutId() && state.cart.length > 0) {
           clearSubmittedCart();
         }
         line.textContent = `Заказ №${receipt.order_number} · Наличие подтверждено`;
@@ -4914,13 +4970,18 @@
       amount: std.totalPayment,
       promo_code: std.promoCode || ""
     };
+    const pendingStock = () => updateOrderReceipt(std.orderNumberStr, {
+      ...orderSummary,
+      emailAccepted: !tildaDispatched,
+      stockStatus: "pending"
+    });
     let emailAck = false;
     if (tildaDispatched) {
       const existing = recentOrders().find((row) => row.order_number === std.orderNumberStr && row.tildaAccepted);
       if (existing) return existing;
       updateOrderReceipt(std.orderNumberStr, { ...orderSummary, tildaAccepted: true, tildaPending: false, stockStatus: "pending", backupStatus: "sending" });
       removePendingTildaOrder(std.orderNumberStr);
-      if (!isQuickBuy) clearSubmittedCart();
+      if (!isQuickBuy && (!orderPayload.checkoutId || orderPayload.checkoutId === currentCheckoutId())) clearSubmittedCart();
       const recordBackup = (status) => {
         updateOrderReceipt(std.orderNumberStr, { backupStatus: status });
         trackGoal("ORDER_BACKUP_RESULT", { status });
@@ -4928,6 +4989,8 @@
       sendFormSubmit(3e3).then(() => recordBackup("acknowledged"), () => recordBackup("unconfirmed"));
     } else {
       try {
+        const prior = recentOrders().find((row) => row.order_number === std.orderNumberStr && row.emailAccepted);
+        if (prior) return prior;
         emailAck = await sendFormSubmit(8e3);
       } catch (e) {
         throw new Error("Order delivery failed", { cause: e });
@@ -4940,20 +5003,16 @@
       let commitRes;
       try {
         commitRes = await GEEKNOOK_DATA.stock.commitOrder(std.orderNumberStr, itemsForStock, orderPayload.type || "cart");
-      } catch (error) {
-        if (!tildaDispatched) throw error;
-        return updateOrderReceipt(std.orderNumberStr, { stockStatus: "pending" });
+      } catch {
+        return pendingStock();
       }
-      if (commitRes && commitRes.ok === false) {
+      if (!commitRes?.ok) {
         refreshCatalogStockUI();
-        if (tildaDispatched) return updateOrderReceipt(std.orderNumberStr, { stockStatus: "pending" });
-        const err = new Error(commitRes.error || "Товар только что закончился на складе");
-        err.isStockError = true;
-        throw err;
+        return pendingStock();
       }
       refreshCatalogStockUI();
     }
-    return updateOrderReceipt(std.orderNumberStr, { ...orderSummary, stockStatus: "confirmed" });
+    return updateOrderReceipt(std.orderNumberStr, { ...orderSummary, emailAccepted: emailAck, stockStatus: "confirmed" });
   };
   var getCapturedUtm = () => {
     if (window.geekNookAnalytics && typeof window.geekNookAnalytics.getUtmParams === "function") {
@@ -7013,7 +7072,7 @@
         ОГРН: 1247700620265 | ИНН: 9723239478 | КПП: 772301001<br>
         115193, г. Москва, ул. Петра Романова, д. 7, стр. 1, пом. 20/5<br>
         Р/с: 40702810938000123456 в ПАО Сбербанк | БИК: 044525225<br>
-        Тел: +7 (000) 000-00-00 | Email: b2b@geeknook.ru | Сайт: geeknook.ru
+        Email: b2b@geeknook.ru | Сайт: geeknook.ru
       </div>
     </div>
 
@@ -9399,6 +9458,8 @@ Secret developer promo code: %cDEVTOOLS10%c (10% off in cart)`,
     });
   };
   Object.assign(app, {
+    currentCheckoutId,
+    renewCheckout,
     showToast,
     dismissToasts,
     jumpToAnatomyStep,

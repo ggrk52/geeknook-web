@@ -1,5 +1,5 @@
 // GeekNook module: main.js
-import { app, dismissToasts, ensureThreeLoaded, escapeHTML, getTheme, initHeaderScroll, modalManager, resetThemeToSystem, safeStorage, setTheme, showToast, state, themeManager, toAssetUrl, toggleTheme } from './core.js';
+import { currentCheckoutId, renewCheckout, app, dismissToasts, ensureThreeLoaded, escapeHTML, getTheme, initHeaderScroll, modalManager, resetThemeToSystem, safeStorage, setTheme, showToast, state, themeManager, toAssetUrl, toggleTheme } from './core.js';
 import { addBundleMatToCart, addConfiguredBundleToCart, addToCart, applyCheckoutPromo, applyPromoCode, applySelectedPvz, calculateOrderPricing, checkStock, clearCart, clearSelectedPvz, closeCartDrawer, closeCdekMap, closeMobileNav, dispatchUnifiedOrder, displayStockStatus, handleCheckoutSubmit, handleDeliveryChange, handleStickyBuyAction, initMobileStickyBuyBar, openCartDrawer, openCdekMap, openCheckout, openMobileNav, orderConfigViaTelegram, orderViaTelegram, quickAddWithFeedback, refreshCatalogStockUI, removeCartItem, removePromoCode, resolveItemCatalogPrice, selectBundleMatVariant, toggleCardXRay, updateCartQuantity, updateCartUI, updateCheckoutPromoUI, updateStickyBuyBarUI } from './cart-checkout.js';
 import { addBundleToCart, addFromQuickView, addQuizBundleToCart, closeModal, initBeforeAfterSlider, initScrollReveals, openArticle, openConfigurator, openLegalModal, openLightbox, openModal, openQuickView, openQuiz, parseUrlConfig, prevQuizStep, renderAbout, renderAccessories, renderAdvantages, renderBoards, renderBundles, renderCatalogStructuredData, renderClientSetups, renderFAQ, renderGallery, renderJournal, renderMats, renderProduction, renderQuizStep, selectConfigFinish, selectConfigLength, selectEngravingFont, selectEngravingMaterial, selectQuizOption, setEngravingPreset, setTransformationSlider, shareConfiguredSetup, switchLegalTab, switchQvImage, toggleConfigAddon, toggleConfigEngraving, toggleFAQ, updateConfigEngravingText } from './catalog-modals.js';
 import { focusStation3DStudio, initHeroVideo, initProduction3DStudio, production3DStudio, set3dLighting, set3dMonitorPreset, setConfigViewMode, setProduction3dFinish, setProduction3dLength, setProduction3dLighting, setProduction3dMonitorPreset, switchShelfTo116FromWarning, toggle3dExplode, toggleProduction3dAddon, toggleProduction3dAutoRotate, toggleProduction3dExplode, update3dModulePosition } from './three-studio.js';
@@ -237,6 +237,7 @@ const init = () => {
 };
 // Public API
 Object.assign(app, {
+  currentCheckoutId, renewCheckout,
   showToast,
   dismissToasts,
   jumpToAnatomyStep,

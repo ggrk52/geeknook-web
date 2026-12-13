@@ -1215,7 +1215,7 @@ export function create3DSceneController(options) {
       let pinchStartDist = 0;
       let pinchStartRadius = 13.0;
       let prevMouse = { x: 0, y: 0 };
-      let spherical = { radius: 13.0, theta: 0.25, phi: 1.15 };
+      let spherical = { radius: options.initialRadius ?? 13.0, theta: 0.25, phi: 1.15 };
       let velTheta = 0;
       let velPhi = 0;
 
@@ -1428,14 +1428,21 @@ export function create3DSceneController(options) {
 // 1. Configurator 3D Studio Instance
 export const focusStation3DStudio = create3DSceneController({
   canvasId: 'config3dCanvas',
+  initialRadius: 18,
   containerId: 'config3dViewport',
   autoRotateDefault: false
 });
 
+const moduleIds = {
+  'addon-laptop-stand-open': 'addon-laptop',
+  'addon-headphone-stand': 'addon-headphones',
+  'addon-phone-dock': 'addon-phone'
+};
+
 // Configurator-specific module sync
 export const originalConfigUpdate = focusStation3DStudio.updateModel.bind(focusStation3DStudio);
 focusStation3DStudio.updateModel = function() {
-  this.currentFinish = state.config.finishId;
+  this.currentFinish = 'finish-' + state.config.finishId;
   this.currentLength = state.config.lengthId;
   originalConfigUpdate();
 
@@ -1454,7 +1461,7 @@ focusStation3DStudio.updateModel = function() {
     if (trackWrap) trackWrap.style.display = hasAddons ? 'flex' : 'none';
 
     this.modulesGroup.children.forEach(child => {
-      child.visible = state.config.selectedAddonIds.includes(child.name);
+      child.visible = state.config.selectedAddonIds.includes(moduleIds[child.name] || child.name);
     });
   }
 };
@@ -1651,323 +1658,3 @@ export const initHeroVideo = () => {
   if (document.readyState === 'complete') setTimeout(start, 100);
   else window.addEventListener('load', () => setTimeout(start, 100), { once: true });
 };
-
-// --- GOOGLE ANTIGRAVITY INTERACTIVE 3D PARTICLE SPHERE ---
-export const initAntigravitySphere = () => {
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    return;
-  }
-  const canvas = document.getElementById('antigravityCanvas');
-  const hero = document.getElementById('hero');
-  if (!canvas || !hero) return;
-
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-
-  let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  let width = 0;
-  let height = 0;
-
-  const resize = () => {
-    width = hero.clientWidth || window.innerWidth;
-    height = hero.clientHeight || 700;
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.scale(dpr, dpr);
-  };
-  resize();
-  window.addEventListener('resize', resize, { passive: true });
-
-  // Optimized particle distribution on 3D sphere (Fibonacci lattice)
-  const isMobile = (hero.clientWidth || window.innerWidth) < 768;
-  const PARTICLE_COUNT = isMobile ? 120 : 220;
-  const SPHERE_RADIUS = Math.min(width, height) > 800 ? 175 : 135;
-  const particles = [];
-  const goldenRatio = (1 + Math.sqrt(5)) / 2;
-
-  for (let i = 0; i < PARTICLE_COUNT; i++) {
-    const theta = (2 * Math.PI * i) / goldenRatio;
-    const phi = Math.acos(1 - (2 * (i + 0.5)) / PARTICLE_COUNT);
-
-    const x = Math.sin(phi) * Math.cos(theta);
-    const y = Math.cos(phi);
-    const z = Math.sin(phi) * Math.sin(theta);
-
-    // Google Antigravity / DeepMind palette: Cyan, Electric Blue, Violet, Light Pearl
-    const colorType = i % 5;
-    let cr = 56, cg = 189, cb = 248; // cyan
-    if (colorType === 0) { cr = 37; cg = 99; cb = 235; } // electric blue
-    else if (colorType === 1) { cr = 129; cg = 140; cb = 248; } // violet
-    else if (colorType === 2) { cr = 224; cg = 242; cb = 254; } // pearl white
-    else if (colorType === 3) { cr = 14; cg = 165; cb = 233; } // sky
-
-    particles.push({
-      origX: x * SPHERE_RADIUS,
-      origY: y * SPHERE_RADIUS,
-      origZ: z * SPHERE_RADIUS,
-      dispX: 0,
-      dispY: 0,
-      dispZ: 0,
-      baseSize: 1.4 + Math.random() * 1.6,
-      r: cr,
-      g: cg,
-      b: cb,
-      projX: 0,
-      projY: 0,
-      projZ: 0,
-      projScale: 1
-    });
-  }
-
-  let isVisible = true;
-  let isMouseInside = false;
-
-  // Resting target position on right side of hero
-  let currentX = width * 0.72;
-  let currentY = height * 0.48;
-  let targetX = currentX;
-  let targetY = currentY;
-
-  // 3D rotation angles & velocities
-  let rotX = 0.25;
-  let rotY = 0;
-  let rotVelX = 0.003;
-  let rotVelY = 0.005;
-
-  let mouseClientX = 0;
-  let mouseClientY = 0;
-  let prevMouseX = 0;
-  let prevMouseY = 0;
-
-  let shockwaveRadius = 0;
-  let shockwaveActive = false;
-
-  // Track mouse across the entire hero / screen without boundaries
-  window.addEventListener('mousemove', (e) => {
-    const rect = hero.getBoundingClientRect();
-    if (e.clientY >= rect.top - 40 && e.clientY <= rect.bottom + 40) {
-      const hx = e.clientX - rect.left;
-      const hy = e.clientY - rect.top;
-
-      isMouseInside = true;
-      mouseClientX = hx;
-      mouseClientY = hy;
-
-      // Full freedom of movement across 100% of the screen width and height
-      targetX = Math.max(0, Math.min(width, hx));
-      targetY = Math.max(0, Math.min(height, hy));
-
-      // Compute mouse velocity impulse for 3D rotation
-      const dx = hx - prevMouseX;
-      const dy = hy - prevMouseY;
-      rotVelY += dx * 0.0004;
-      rotVelX -= dy * 0.0004;
-      prevMouseX = hx;
-      prevMouseY = hy;
-    } else {
-      isMouseInside = false;
-      targetX = width * 0.55;
-      targetY = height * 0.48;
-    }
-  }, { passive: true });
-
-  window.addEventListener('click', (e) => {
-    const rect = hero.getBoundingClientRect();
-    if (e.clientY >= rect.top && e.clientY <= rect.bottom) {
-      shockwaveActive = true;
-      shockwaveRadius = 10;
-    }
-  });
-
-  // Auto-pause when hero is scrolled out of viewport
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        isVisible = entry.isIntersecting;
-        if (isVisible && !rafId) {
-          render();
-        }
-      });
-    }, { threshold: 0.05 });
-    observer.observe(hero);
-  }
-
-  let rafId = null;
-  let tick = 0;
-
-  const render = () => {
-    if (!isVisible) {
-      rafId = null;
-      return;
-    }
-
-    tick++;
-
-    // Smooth spring inertia tracking towards mouse cursor
-    currentX += (targetX - currentX) * 0.08;
-    currentY += (targetY - currentY) * 0.08;
-
-    // Ambient floating levitation
-    const hoverOscX = Math.sin(tick * 0.016) * 8;
-    const hoverOscY = Math.cos(tick * 0.012) * 12;
-    const sphereCenterX = currentX + hoverOscX;
-    const sphereCenterY = currentY + hoverOscY;
-
-    // Damped rotation with ambient drift
-    rotVelX *= 0.94;
-    rotVelY *= 0.94;
-    rotY += rotVelY + 0.0035;
-    rotX += rotVelX + 0.0016;
-
-    const cosY = Math.cos(rotY);
-    const sinY = Math.sin(rotY);
-    const cosX = Math.cos(rotX);
-    const sinX = Math.sin(rotX);
-
-    // Radial shockwave on click
-    if (shockwaveActive) {
-      shockwaveRadius += 10;
-      if (shockwaveRadius > SPHERE_RADIUS * 2.6) {
-        shockwaveActive = false;
-        shockwaveRadius = 0;
-      }
-    }
-
-    ctx.clearRect(0, 0, width, height);
-
-    const focalLength = 340;
-
-    // Update and project particles
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
-      const p = particles[i];
-
-      // 3D rotation Y
-      const x1 = p.origX * cosY - p.origZ * sinY;
-      const z1 = p.origZ * cosY + p.origX * sinY;
-
-      // 3D rotation X
-      const y2 = p.origY * cosX - z1 * sinX;
-      const z2 = z1 * cosX + p.origY * sinX;
-      const x2 = x1;
-
-      const px = x2 + p.dispX;
-      const py = y2 + p.dispY;
-      const pz = z2 + p.dispZ;
-
-      const scale = focalLength / (focalLength + pz + SPHERE_RADIUS * 0.8);
-      const screenX = sphereCenterX + px * scale;
-      const screenY = sphereCenterY + py * scale;
-
-      // Antigravity cursor repulsion
-      if (isMouseInside) {
-        const mdx = screenX - mouseClientX;
-        const mdy = screenY - mouseClientY;
-        const distToMouse = Math.sqrt(mdx * mdx + mdy * mdy);
-        const repulseDist = 135;
-
-        if (distToMouse < repulseDist && distToMouse > 0.001) {
-          const force = Math.pow(1 - distToMouse / repulseDist, 2) * 38;
-          p.dispX += (mdx / distToMouse) * force;
-          p.dispY += (mdy / distToMouse) * force;
-        }
-      }
-
-      // Shockwave displacement
-      if (shockwaveActive) {
-        const distFromCenter = Math.sqrt(px * px + py * py + pz * pz);
-        const waveDiff = Math.abs(distFromCenter - shockwaveRadius);
-        if (waveDiff < 28) {
-          const waveForce = (1 - waveDiff / 28) * 20;
-          const norm = distFromCenter > 0 ? waveForce / distFromCenter : 0;
-          p.dispX += px * norm;
-          p.dispY += py * norm;
-          p.dispZ += pz * norm;
-        }
-      }
-
-      // Spring return to spherical surface
-      p.dispX *= 0.88;
-      p.dispY *= 0.88;
-      p.dispZ *= 0.88;
-
-      p.projX = screenX;
-      p.projY = screenY;
-      p.projZ = pz;
-      p.projScale = scale;
-    }
-
-    // Sort by depth for correct blending
-    particles.sort((a, b) => a.projZ - b.projZ);
-
-    // Ambient radial back glow
-    const auraGrad = ctx.createRadialGradient(
-      sphereCenterX,
-      sphereCenterY,
-      SPHERE_RADIUS * 0.2,
-      sphereCenterX,
-      sphereCenterY,
-      SPHERE_RADIUS * 1.45
-    );
-    auraGrad.addColorStop(0, 'rgba(43, 112, 240, 0.16)');
-    auraGrad.addColorStop(0.5, 'rgba(37, 99, 235, 0.05)');
-    auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = auraGrad;
-    ctx.beginPath();
-    ctx.arc(sphereCenterX, sphereCenterY, SPHERE_RADIUS * 1.45, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Constellation lines for front-facing particles
-    ctx.lineWidth = 0.65;
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
-      const p1 = particles[i];
-      if (p1.projZ < 0) continue;
-
-      for (let j = i + 1; j < Math.min(i + 8, PARTICLE_COUNT); j++) {
-        const p2 = particles[j];
-        if (p2.projZ < 0) continue;
-
-        const ddx = p1.projX - p2.projX;
-        const ddy = p1.projY - p2.projY;
-        const lineDist = Math.sqrt(ddx * ddx + ddy * ddy);
-
-        if (lineDist < 36) {
-          const lineAlpha = (1 - lineDist / 36) * 0.28 * (p1.projZ / SPHERE_RADIUS);
-          ctx.strokeStyle = `rgba(96, 165, 250, ${Math.max(0, lineAlpha)})`;
-          ctx.beginPath();
-          ctx.moveTo(p1.projX, p1.projY);
-          ctx.lineTo(p2.projX, p2.projY);
-          ctx.stroke();
-        }
-      }
-    }
-
-    // Draw particles with depth-attenuated glow (zero shadowBlur overhead)
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
-      const p = particles[i];
-      const zNorm = (p.projZ + SPHERE_RADIUS) / (SPHERE_RADIUS * 2);
-      const alpha = Math.max(0.12, Math.min(0.95, 0.15 + zNorm * 0.8));
-      const radius = Math.max(0.8, p.baseSize * p.projScale * (0.6 + zNorm * 0.7));
-
-      if (zNorm > 0.65) {
-        // Soft glowing halo for prominent front particles
-        ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${alpha * 0.25})`;
-        ctx.beginPath();
-        ctx.arc(p.projX, p.projY, radius * 1.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Crisp luminous particle core
-      ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${zNorm > 0.55 ? alpha : alpha * 0.55})`;
-      ctx.beginPath();
-      ctx.arc(p.projX, p.projY, radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    rafId = requestAnimationFrame(render);
-  };
-
-  render();
-};
-

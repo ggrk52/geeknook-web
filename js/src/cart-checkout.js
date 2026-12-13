@@ -1,5 +1,5 @@
 // GeekNook module: cart-checkout.js
-import { PROMO_CODES, cartFlags, clampItemsToStock, dismissToasts, escapeHTML, formatPrice, modalManager, safeStorage, saveCart, showToast, state, toAssetUrl, trackGoal, triggerBadgeBounce, withActionLock } from './core.js';
+import { ownsSavedCheckout, currentCheckoutId, reconcileMatOffer, PROMO_CODES, cartFlags, clampItemsToStock, dismissToasts, escapeHTML, formatPrice, modalManager, safeStorage, saveCart, showToast, state, toAssetUrl, trackGoal, triggerBadgeBounce, withActionLock } from './core.js';
 import { closeModal, renderBundles, renderConfiguratorUI } from './catalog-modals.js';
 
 
@@ -66,6 +66,7 @@ export const getActivePromoData = () => {
 };
 
 export const getCartPricing = () => {
+  reconcileMatOffer(state.cart);
   const sitePercent = Number(state.siteDiscountPercent) || 0;
   const pData = getActivePromoData();
   const activePromo = pData ? pData.code : '';
@@ -756,6 +757,7 @@ export const selectBundleMatVariant = (matId) => {
 };
 
 export const addBundleMatToCart = (matId, sizeStr, customPrice) => {
+  if (!state.cart.some(i => i.id?.startsWith('focus-station-') || i.id?.startsWith('board-'))) return;
   const matProduct = (typeof GEEKNOOK_DATA !== 'undefined' && GEEKNOOK_DATA.allProducts) 
     ? GEEKNOOK_DATA.allProducts.find(p => p.id === matId) 
     : null;
@@ -1210,7 +1212,8 @@ export const addConfiguredBundleToCart = () => {
   const mainShelfPrice = (GEEKNOOK_DATA.getVariant(boardId, boardOption)?.price ?? length.priceBase + finish.priceDelta)
     + (state.config.engravingEnabled ? 1200 : 0);
   const boardTitle = `Focus Station ${length.id} (${finish.name})`;
-  const shelfKey = `${boardId}_${length.id}_${state.config.engravingEnabled ? `engraved_${state.config.engravingMaterial}_${state.config.engravingFont}` : 'plain'}`;
+  const option = `${length.id} см (${finish.name})${engravingSuffix}`;
+  const shelfKey = `${boardId}_${option}`;
   const existingShelf = state.cart.find(i => i.cartKey === shelfKey);
   if (existingShelf) {
     existingShelf.quantity += 1;
@@ -1219,7 +1222,7 @@ export const addConfiguredBundleToCart = () => {
       cartKey: shelfKey,
       id: boardId,
       title: boardTitle,
-      option: `${length.id} см (${finish.name})${engravingSuffix}`,
+      option,
       price: mainShelfPrice,
       image: finish.img,
       quantity: 1
@@ -1532,7 +1535,7 @@ export const handleCheckoutSubmit = withActionLock(async (e) => {
   });
   const catalogSubtotal = orderPricing.originalTotal;
   const totalDiscountAmount = orderPricing.discountAmount;
-  const orderNumber = form.dataset.orderNumber || ('GN-' + Math.floor(100000 + Math.random() * 900000));
+  const orderNumber = form.dataset.orderNumber || ('GN-' + currentCheckoutId());
   const isFreeShipping = true;
   const shippingCost = 0;
 
@@ -1577,7 +1580,9 @@ export const handleCheckoutSubmit = withActionLock(async (e) => {
     return `${idx + 1}. ${line.item.title}${optStr} × ${line.qty} шт. = ${formatPrice(line.lineFinalTotal)}`;
   });
 
+  const submittedId = currentCheckoutId();
   const cartOrderPayload = {
+    checkoutId: submittedId,
     type: 'cart',
     order_number: orderNumber,
     name: rawName,
@@ -1639,7 +1644,7 @@ export const handleCheckoutSubmit = withActionLock(async (e) => {
   modalManager.close('checkoutModal');
   modalManager.open('successModal');
 
-  if (!cartOrderPayload.tildaDispatched) clearSubmittedCart();
+  if (!cartOrderPayload.tildaDispatched && submittedId === currentCheckoutId()) clearSubmittedCart();
   if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalBtnText; }
 
 }, 400);
@@ -1880,6 +1885,7 @@ export const formatOrderStandardMessage = (orderPayload) => {
 };
 
 export function clearSubmittedCart() {
+  if (!ownsSavedCheckout()) return;
   state.cart = [];
   state.promoDiscountPercent = 0;
   state.activePromoCode = '';
@@ -1932,7 +1938,7 @@ export function removePendingTildaOrder(orderNumber) {
 export function refreshOrderReceipts() {
   const host = document.getElementById('cartScrollableBody');
   if (!host) return;
-  const receipts = recentOrders().filter(row => row.tildaAccepted || row.tildaPending).slice(-5).reverse();
+  const receipts = recentOrders().filter(row => row.tildaAccepted || row.tildaPending || row.emailAccepted).slice(-5).reverse();
   if (!receipts.length) return;
   let list = document.getElementById('cartOrderReceipts');
   if (!list) {
@@ -1953,9 +1959,9 @@ export function refreshOrderReceipts() {
     GEEKNOOK_DATA.stock.hasOrderReceipt(receipt.order_number).then(confirmed => {
       if (!confirmed) return;
       const wasUnacceptedCart = Boolean(receipt.tildaPending && !receipt.tildaAccepted && receipt.type === 'cart');
-      updateOrderReceipt(receipt.order_number, { tildaAccepted: true, tildaPending: false, stockStatus: 'confirmed' });
+      updateOrderReceipt(receipt.order_number, { tildaAccepted: !receipt.emailAccepted, tildaPending: false, stockStatus: 'confirmed' });
       removePendingTildaOrder(receipt.order_number);
-      if (wasUnacceptedCart && state.cart.length > 0) {
+      if (wasUnacceptedCart && receipt.checkoutId === currentCheckoutId() && state.cart.length > 0) {
         clearSubmittedCart();
       }
       line.textContent = `Заказ №${receipt.order_number} · Наличие подтверждено`;
@@ -2053,13 +2059,16 @@ export const dispatchUnifiedOrder = async (orderPayload) => {
     amount: std.totalPayment,
     promo_code: std.promoCode || ''
   };
+  const pendingStock = () => updateOrderReceipt(std.orderNumberStr, {
+    ...orderSummary, emailAccepted: !tildaDispatched, stockStatus: 'pending'
+  });
   let emailAck = false;
   if (tildaDispatched) {
     const existing = recentOrders().find(row => row.order_number === std.orderNumberStr && row.tildaAccepted);
     if (existing) return existing;
     updateOrderReceipt(std.orderNumberStr, { ...orderSummary, tildaAccepted: true, tildaPending: false, stockStatus: 'pending', backupStatus: 'sending' });
     removePendingTildaOrder(std.orderNumberStr);
-    if (!isQuickBuy) clearSubmittedCart();
+    if (!isQuickBuy && (!orderPayload.checkoutId || orderPayload.checkoutId === currentCheckoutId())) clearSubmittedCart();
     const recordBackup = status => {
       updateOrderReceipt(std.orderNumberStr, { backupStatus: status });
       trackGoal('ORDER_BACKUP_RESULT', { status });
@@ -2067,6 +2076,8 @@ export const dispatchUnifiedOrder = async (orderPayload) => {
     sendFormSubmit(3000).then(() => recordBackup('acknowledged'), () => recordBackup('unconfirmed'));
   } else {
     try {
+      const prior = recentOrders().find(row => row.order_number === std.orderNumberStr && row.emailAccepted);
+      if (prior) return prior;
       emailAck = await sendFormSubmit(8000);
     } catch (e) {
       throw new Error('Order delivery failed', { cause: e });
@@ -2081,21 +2092,17 @@ export const dispatchUnifiedOrder = async (orderPayload) => {
     let commitRes;
     try {
       commitRes = await GEEKNOOK_DATA.stock.commitOrder(std.orderNumberStr, itemsForStock, orderPayload.type || 'cart');
-    } catch (error) {
-      if (!tildaDispatched) throw error;
-      return updateOrderReceipt(std.orderNumberStr, { stockStatus: 'pending' });
+    } catch {
+      return pendingStock();
     }
-    if (commitRes && commitRes.ok === false) {
+    if (!commitRes?.ok) {
       refreshCatalogStockUI();
-      if (tildaDispatched) return updateOrderReceipt(std.orderNumberStr, { stockStatus: 'pending' });
-      const err = new Error(commitRes.error || 'Товар только что закончился на складе');
-      err.isStockError = true;
-      throw err;
+      return pendingStock();
     }
     refreshCatalogStockUI();
   }
 
-  return updateOrderReceipt(std.orderNumberStr, { ...orderSummary, stockStatus: 'confirmed' });
+  return updateOrderReceipt(std.orderNumberStr, { ...orderSummary, emailAccepted: emailAck, stockStatus: 'confirmed' });
 };
 
 export const getCapturedUtm = () => {

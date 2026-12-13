@@ -191,11 +191,8 @@
   const PENDING_TILDA_STORAGE_KEY = 'geeknook_pending_tilda_v1';
   const PENDING_TILDA_TTL_MS = 24 * 60 * 60 * 1000;
 
-  function buildCartItemsKey(cartItems = [], promoCode = '') {
-    return JSON.stringify([
-      String(promoCode || '').trim().toUpperCase(),
-      cartItems.map(item => [item.id, item.option || '', parseInt(item.quantity, 10) || 1, Number(item.price) || 0])
-    ]);
+  function buildCartItemsKey() {
+    return window.geekNookApp.currentCheckoutId();
   }
 
   function readPendingTildaOrders() {
@@ -243,7 +240,7 @@
     } catch (_) {}
   }
 
-  function recordPendingReceiptHistory(orderNumber, type, itemsCount) {
+  function recordPendingReceiptHistory(orderNumber, type, itemsCount, checkoutId) {
     if (typeof localStorage === 'undefined' || !orderNumber) return;
     try {
       const rows = JSON.parse(localStorage.getItem('geeknook_orders_history') || '[]');
@@ -254,6 +251,7 @@
         ...prev,
         order_number: orderNumber,
         type: type === 'quick_buy' ? 'quick_buy' : 'cart',
+        checkoutId,
         items_count: parseInt(itemsCount, 10) || 1,
         tildaAccepted: Boolean(prev?.tildaAccepted),
         tildaPending: !prev?.tildaAccepted,
@@ -285,6 +283,19 @@
       }
     }
     banner.textContent = message;
+    const restart = document.createElement('button');
+    restart.type = 'button';
+    restart.textContent = 'Начать другой заказ';
+    restart.style.cssText = 'display:block;min-height:44px;color:inherit;text-decoration:underline';
+    restart.onclick = () => {
+      if (!confirm('Предыдущий заказ может быть принят. Начать отдельный заказ?')) return;
+      window.geekNookApp.renewCheckout();
+      delete formEl.dataset.orderNumber;
+      delete formEl.dataset.tildaPending;
+      delete formEl.dataset.tildaDispatched;
+      banner.remove();
+    };
+    banner.append(' ', restart);
   }
 
   async function confirmTildaOrder(orderNumber, submit, meta = {}) {
@@ -304,7 +315,7 @@
     }
     if (meta.type && meta.itemsKey) {
       savePendingTildaOrder(orderNumber, meta.type, meta.itemsKey);
-      recordPendingReceiptHistory(orderNumber, meta.type, meta.itemsCount);
+      recordPendingReceiptHistory(orderNumber, meta.type, meta.itemsCount, meta.itemsKey);
     }
     const msg = `Отправка заказа ${orderNumber} пока не подтверждена. Нажмите кнопку оформления, чтобы проверить статус, или сообщите этот номер в поддержку.`;
     updatePendingStatusBanner(meta.formEl, msg);
@@ -625,7 +636,7 @@
       const checkoutForm = document.getElementById('checkoutForm');
       const cartItems = Array.isArray(window.geekNookApp.state?.cart) ? window.geekNookApp.state.cart : [];
       const { code: promoCode } = resolveEligibleCartPromo(cartItems);
-      const pending = findPendingTildaOrder('cart', buildCartItemsKey(cartItems, promoCode));
+      const pending = findPendingTildaOrder('cart', buildCartItemsKey());
       if (checkoutForm) {
         updatePendingStatusBanner(
           checkoutForm,
@@ -770,12 +781,18 @@
       const address = formData.get('address') || '';
       const cartItems = Array.isArray(window.geekNookApp.state?.cart) ? window.geekNookApp.state.cart : [];
       const { code: checkoutPromo, discount: checkoutPromoPct } = resolveEligibleCartPromo(cartItems);
-      const cartItemsKey = buildCartItemsKey(cartItems, checkoutPromo);
+      const cartItemsKey = buildCartItemsKey();
       const pvz = window.geekNookApp.state?.selectedPvz;
       const fingerprint = JSON.stringify([
         name, phone, email, rawAddress, currentPvz?.code, checkoutPromo,
         cartItems.map(item => [item.id, item.option, item.quantity, item.price])
       ]);
+      if (form.dataset.checkoutId !== cartItemsKey) {
+        delete form.dataset.orderNumber;
+        delete form.dataset.tildaPending;
+        delete form.dataset.tildaDispatched;
+        form.dataset.checkoutId = cartItemsKey;
+      }
       const storedPending = (!form.dataset.orderNumber || form.dataset.tildaPending !== 'true')
         ? findPendingTildaOrder('cart', cartItemsKey)
         : null;
@@ -784,7 +801,7 @@
         form.dataset.tildaPending = 'true';
         delete form.dataset.tildaDispatched;
         checkoutFingerprints.set(form, fingerprint);
-      } else if (!form.dataset.orderNumber || checkoutFingerprints.get(form) !== fingerprint) {
+      } else if (!form.dataset.orderNumber || (form.dataset.tildaPending !== 'true' && checkoutFingerprints.get(form) !== fingerprint)) {
         form.dataset.orderNumber = newOrderNumber();
         delete form.dataset.tildaDispatched;
         delete form.dataset.tildaPending;
@@ -806,6 +823,7 @@
 
         if (form.dataset.tildaPending === 'true') {
           if (!await confirmTildaOrder(form.dataset.orderNumber, null, { type: 'cart', itemsKey: cartItemsKey, itemsCount: cartItems.length, formEl: form })) return false;
+          if (cartItemsKey !== buildCartItemsKey()) return false;
           delete form.dataset.tildaPending;
           form.dataset.tildaDispatched = 'true';
         }
@@ -814,6 +832,7 @@
         if (!tildaAlreadyAccepted && window.geekNookApp.checkStock?.() === false) return false;
         if (!tildaAlreadyAccepted && tildaSubmitBtn && !await verifyOrderAvailability(window.geekNookApp.state.cart)) return false;
 
+        if (cartItemsKey !== buildCartItemsKey()) return false;
         // 1. Sync Tilda's background tcart products object & grand total
         syncTildaInMemory();
 
@@ -1003,6 +1022,7 @@
           if (tildaSubmitBtn && !tildaAlreadyAccepted) {
             form.dataset.tildaPending = 'true';
             if (!await confirmTildaOrder(form.dataset.orderNumber, () => submitTildaOrder(tildaCartForm, tildaSubmitBtn), { type: 'cart', itemsKey: cartItemsKey, itemsCount: cartItems.length, formEl: form })) return false;
+            if (cartItemsKey !== buildCartItemsKey()) return false;
             delete form.dataset.tildaPending;
             form.dataset.tildaDispatched = 'true';
           }

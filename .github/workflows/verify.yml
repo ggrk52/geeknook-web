@@ -50,6 +50,11 @@ jobs:
             php -l "$f"
           done
 
+      - name: Test stock, release archive and offline SEO
+        run: |
+          python3 -m unittest discover -s tests -p 'test_*.py'
+          python3 scripts/seo-audit.py
+
       - name: Check whitespace & static HTML/PII hygiene
         run: |
           git diff --check

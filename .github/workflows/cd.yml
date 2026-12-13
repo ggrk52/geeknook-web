@@ -41,39 +41,7 @@ jobs:
         run: npm run build
 
       - name: Package clean site archive (without configs/tests/dev tools)
-        run: |
-          python3 - <<'PY'
-          import os, zipfile
-          from pathlib import Path
-
-          root = Path('.').resolve()
-          out = root / 'geeknook-site.zip'
-          include_ext = {'.html', '.txt', '.xml', '.ico', '.json'}
-          include_root_files = {'.htaccess', 'LICENSE', 'README.md'}
-          include_dirs = ['api', 'css', 'js', 'images', 'journal', 'tilda-bundle', 'docs']
-          exclude_files = {'package.json', 'package-lock.json', 'api/b2b-config.php', 'api/cdek-config.php'}
-
-          count = 0
-          with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-              for p in sorted(root.iterdir()):
-                  if p.is_file() and (p.suffix in include_ext or p.name in include_root_files) and p.name not in exclude_files:
-                      zf.write(p, arcname=p.name)
-                      count += 1
-              for dname in include_dirs:
-                  dpath = root / dname
-                  if not dpath.is_dir():
-                      continue
-                  for r, dirs, files in os.walk(dpath):
-                      dirs[:] = [d for d in sorted(dirs) if d not in {'__pycache__', 'internal'}]
-                      for f in sorted(files):
-                          fp = Path(r) / f
-                          rel = fp.relative_to(root).as_posix()
-                          if rel in exclude_files or fp.suffix in {'.xlsx', '.csv', '.log', '.bak', '.env', '.pyc'} or f == '.DS_Store':
-                              continue
-                          zf.write(fp, arcname=rel)
-                          count += 1
-          print(f'Packed {count} files into {out.name} ({out.stat().st_size / 1024 / 1024:.2f} MB)')
-          PY
+        run: python3 scripts/build-archive.py --output geeknook-site.zip
 
       - name: Upload production site zip artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -320,12 +320,31 @@ export const clampItemsToStock = (cartItems) => {
   return { items: next, adjusted };
 };
 
+// The discounted mat is eligible only while the matching stand is in this cart.
+export function reconcileMatOffer(items) {
+  if (items.some(item => item.id?.startsWith('focus-station-') || item.id?.startsWith('board-'))) return;
+  for (const mat of [...items]) {
+    const size = /^В комплекте со скидкой 15% \((.+)\)$/.exec(mat.option || '')?.[1];
+    if (!size || !mat.id?.startsWith('desk-mat-')) continue;
+    const variant = GEEKNOOK_DATA.getVariant(mat.id, size);
+    if (!variant) continue;
+    const plain = items.find(row => row.id === mat.id && row.option === size);
+    if (plain) {
+      plain.quantity += mat.quantity;
+      items.splice(items.indexOf(mat), 1);
+    } else {
+      Object.assign(mat, { option: size, cartKey: mat.id + '_' + size, price: variant.price });
+    }
+  }
+}
+
 export const loadCart = () => {
   try {
     const stored = JSON.parse(safeStorage.getItem('geeknook_cart') || '[]');
     const sanitized = sanitizeCart(stored);
     const clamped = clampItemsToStock(sanitized);
     const clean = clamped.items;
+    reconcileMatOffer(clean);
     cartFlags.savedCartStockAdjusted = clamped.adjusted;
     cartFlags.savedCartPriceChanged = Array.isArray(stored) && clean.some(item => stored.some(old => old?.id === item.id && old.option === item.option && old.price !== item.price));
     if (JSON.stringify(stored) !== JSON.stringify(clean)) {
@@ -431,7 +450,38 @@ export const trackGoal = (goalName, params = {}) => {
 };
 
 // --- CART PERSISTENCE & TOASTS ---
+// Opaque per-tab checkout identity. Do not copy engravings or addresses into receipts.
+const checkoutKey = 'geeknook_checkout_id';
+const versionKey = 'geeknook_cart_version';
+let cartVersion = safeStorage.getItem(versionKey) || '';
+let checkoutId;
+try {
+  if (sessionStorage.getItem(versionKey) === cartVersion) checkoutId = sessionStorage.getItem(checkoutKey);
+} catch {}
+export function renewCheckout(cartChanged = false) {
+  checkoutId = Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, '0')).join('');
+  if (cartChanged) {
+    cartVersion = checkoutId;
+    safeStorage.setItem(versionKey, cartVersion);
+  }
+  try {
+    sessionStorage.setItem(checkoutKey, checkoutId);
+    sessionStorage.setItem(versionKey, cartVersion);
+  } catch {}
+}
+if (!checkoutId) renewCheckout();
+export const currentCheckoutId = () => checkoutId;
+export const ownsSavedCheckout = () => (safeStorage.getItem(versionKey) || '') === cartVersion;
+const cartIdentity = () => JSON.stringify(state.cart.map(i => [i.id, i.option, i.quantity, i.price]));
+let lastCart = cartIdentity();
+
 export const saveCart = () => {
+  reconcileMatOffer(state.cart);
+  const next = cartIdentity();
+  if (next !== lastCart) {
+    renewCheckout(true);
+    lastCart = next;
+  }
   try {
     safeStorage.setItem('geeknook_cart', JSON.stringify(state.cart));
   } catch (e) {

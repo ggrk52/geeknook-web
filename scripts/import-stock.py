@@ -4,6 +4,7 @@
 - Optionally pushes full stock table to Cloudflare Worker (--push-worker URL).
 """
 import argparse
+import tempfile
 import csv
 import getpass
 import hashlib
@@ -76,7 +77,7 @@ def parse_int(val, default=None):
     return result
 
 
-def push_to_worker(worker_url, stock_doc, admin_key, keep_deductions, permitted_removals):
+def push_to_worker(worker_url, stock_doc, admin_key, keep_deductions, permitted_removals, before_seed):
     parsed = urllib.parse.urlsplit(worker_url)
     official = "https://geeknook-stock.sergeykozlov2006.workers.dev"
     if (f"{parsed.scheme}://{parsed.netloc}" != official and
@@ -117,10 +118,12 @@ def push_to_worker(worker_url, stock_doc, admin_key, keep_deductions, permitted_
     removed = sorted(before["items"].keys() - stock_doc["items"].keys())
     if set(removed) - permitted_removals:
         raise SystemExit("Missing SKUs on Worker (use --remove-code for each intended removal): " + ", ".join(removed))
+    before_seed()
     result = post("seed", {"stockDate": stock_doc["stockDate"], "snapshotHash": stock_doc["snapshotHash"],
         "items": stock_doc["items"], "keepDeductions": keep_deductions, "expectedRevision": before["revision"],
         "confirmRemoved": removed})
     print(f"Synced {result['imported']} SKUs to Cloudflare Worker")
+    return result['revision']
 
 
 def main():
@@ -249,10 +252,54 @@ def main():
             admin_key.encode("ascii")
         except UnicodeEncodeError:
             raise SystemExit("STOCK_ADMIN_KEY contains non-ASCII characters (switch keyboard layout to EN)")
-        push_to_worker(args.push_worker, stock_doc, admin_key, args.keep_deductions, permitted_removals)
+    # Stage both replacements before contacting the Worker. Keep recovery data private.
+    payloads = [(stock_json_path, json.dumps(stock_doc, indent=2, ensure_ascii=False) + "\n"),
+                (catalog, f"{before}{block}{after}")]
+    staged = []
+    recovery = data_dir / '.pending-import.json'
+    marked = False
+    if recovery.exists():
+        raise SystemExit('Resolve data/.pending-import.json before another import')
+    try:
+        for target, content in payloads:
+            with tempfile.NamedTemporaryFile(dir=target.parent, delete=False, encoding='utf-8', mode='w',
+                                             prefix='.gn-import-') as fp:
+                temp = Path(fp.name)
+                staged.append(temp)
+                fp.write(content)
+                fp.flush()
+                os.fsync(fp.fileno())
+            if temp.read_text(encoding='utf-8') != content:
+                raise RuntimeError(f'Invalid staged file: {target.name}')
+        staged[1].chmod(catalog.stat().st_mode & 0o777)
+        marker = {'snapshotHash': snapshot_hash, 'staged': [str(p) for p in staged],
+                  'workerRevision': 'unknown' if args.push_worker else None}
+        def mark():
+            nonlocal marked
+            with recovery.open('x') as out:
+                json.dump(marker, out)
+                out.flush()
+                os.fsync(out.fileno())
+                marked = True
 
-    stock_json_path.write_text(json.dumps(stock_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    catalog.write_text(f"{before}{block}{after}", encoding="utf-8")
+        if args.push_worker:
+            marker['workerRevision'] = push_to_worker(args.push_worker, stock_doc, admin_key,
+                                                     args.keep_deductions, permitted_removals, mark)
+            with tempfile.NamedTemporaryFile(dir=data_dir, delete=False, mode='w', prefix='.gn-import-') as fp:
+                temp_marker = Path(fp.name)
+                json.dump(marker, fp)
+                fp.flush()
+                os.fsync(fp.fileno())
+            temp_marker.replace(recovery)
+        else:
+            mark()
+        for temp, (target, _) in zip(staged, payloads):
+            temp.replace(target)
+        recovery.unlink()
+    finally:
+        if not marked:
+            for temp in staged:
+                temp.unlink(missing_ok=True)
 
     print(f"Matched {len(public_snapshot)}/{len(seen)} catalog articles -> {stock_json_path.relative_to(repo_root)} (local only)")
     print(f"Public JS snapshot capped at {PUBLIC_STOCK_CAP} pcs per SKU -> js/products-data.js")

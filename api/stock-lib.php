@@ -81,30 +81,24 @@ function gn_stock_baseline() {
     if ($cached !== null) {
         return $cached;
     }
-    $path = dirname(__DIR__) . '/data/stock.json';
-    if (!file_exists($path)) {
-        return [
-            'stockDate'    => date('Y-m-d'),
-            'snapshotHash' => '',
-            'items'        => []
-        ];
+    $path = getenv('GEEKNOOK_STOCK_FILE') ?: dirname(__DIR__) . '/data/stock.json';
+    $decoded = json_decode(@file_get_contents($path) ?: '', true);
+    if (!is_array($decoded) || empty($decoded['snapshotHash']) || empty($decoded['items']) || !is_array($decoded['items'])) {
+        throw new RuntimeException('Inventory baseline unavailable');
     }
-    $raw = @file_get_contents($path);
-    $decoded = $raw ? @json_decode($raw, true) : null;
-    $cached = is_array($decoded) ? $decoded : ['stockDate' => '', 'snapshotHash' => '', 'items' => []];
+    foreach ($decoded['items'] as $entry) {
+        if (!is_int($entry['stock'] ?? null) || $entry['stock'] < 0) {
+            throw new RuntimeException('Invalid baseline quantity');
+        }
+    }
+    $cached = $decoded;
     return $cached;
 }
 
 function gn_stock_ledger_path() {
-    $envDir = getenv('GEEKNOOK_PRIVATE_LOG_DIR');
-    if ($envDir && is_dir($envDir) && is_writable($envDir)) {
-        return rtrim($envDir, DIRECTORY_SEPARATOR) . '/geeknook-stock-ledger.json';
-    }
-    $parentDir = dirname(__DIR__, 2);
-    if (is_dir($parentDir) && is_writable($parentDir)) {
-        return rtrim($parentDir, DIRECTORY_SEPARATOR) . '/geeknook-stock-ledger.json';
-    }
-    return sys_get_temp_dir() . '/geeknook-stock-ledger.json';
+    $path = gn_private_log_path('geeknook-stock-ledger.json');
+    if (!$path) throw new RuntimeException('Inventory storage unavailable');
+    return $path;
 }
 
 function gn_resolve_item_codes($productId, $optionStr = '', $quantity = 1) {
@@ -240,31 +234,71 @@ function gn_aggregate_requests($items) {
     return $counts;
 }
 
-function gn_read_ledger_locked($fp, $baseline) {
-    rewind($fp);
-    $raw = stream_get_contents($fp);
-    $ledger = $raw ? @json_decode($raw, true) : null;
-    $hash = $baseline['snapshotHash'] ?? '';
-    if (!is_array($ledger) || (($ledger['snapshotHash'] ?? '') !== $hash)) {
-        return [
-            'snapshotHash'    => $hash,
-            'stockDate'       => $baseline['stockDate'] ?? '',
-            'deductions'      => [],
-            'committedOrders' => [],
-            'movements'       => []
-        ];
+// Keep the lock on a stable file: replacing the data file changes its inode.
+function gn_read_ledger_locked($path, $baseline) {
+    $hash = $baseline['snapshotHash'];
+    if (!file_exists($path)) {
+        return ['snapshotHash' => $hash, 'stockDate' => $baseline['stockDate'] ?? '',
+            'deductions' => [], 'committedOrders' => [], 'movements' => []];
     }
-    $ledger['deductions'] = is_array($ledger['deductions'] ?? null) ? $ledger['deductions'] : [];
-    $ledger['committedOrders'] = is_array($ledger['committedOrders'] ?? null) ? $ledger['committedOrders'] : [];
-    $ledger['movements'] = is_array($ledger['movements'] ?? null) ? $ledger['movements'] : [];
+    $ledger = json_decode(@file_get_contents($path) ?: '', true);
+    if (!is_array($ledger) || ($ledger['snapshotHash'] ?? '') !== $hash ||
+        !is_array($ledger['deductions'] ?? null) || !is_array($ledger['committedOrders'] ?? null) ||
+        !is_array($ledger['movements'] ?? null)) {
+        throw new RuntimeException('Unreadable or outdated inventory ledger');
+    }
+    foreach ($ledger['deductions'] as $code => $quantity) {
+        if (!isset($baseline['items'][$code]) || !is_int($quantity) || $quantity < 0) {
+            throw new RuntimeException('Invalid inventory deduction');
+        }
+    }
     return $ledger;
 }
 
-function gn_write_ledger_locked($fp, $ledger) {
-    rewind($fp);
-    ftruncate($fp, 0);
-    fwrite($fp, json_encode($ledger, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
-    fflush($fp);
+function gn_write_ledger_locked($path, $ledger) {
+    $payload = json_encode($ledger, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    $tmp = @tempnam(dirname($path), '.gn-stock-');
+    if (!$tmp) throw new RuntimeException('Inventory storage unavailable');
+    try {
+        if (dirname($tmp) !== realpath(dirname($path)) ||
+            @file_put_contents($tmp, $payload) !== strlen($payload) ||
+            @file_get_contents($tmp) !== $payload || !@rename($tmp, $path)) {
+            throw new RuntimeException('Inventory write failed');
+        }
+    } finally {
+        if (file_exists($tmp)) @unlink($tmp);
+    }
+}
+
+function gn_require_rate_limit($path) {
+    $fp = @fopen($path, 'c+');
+    if (!$fp || !flock($fp, LOCK_EX)) throw new RuntimeException('Rate limit storage unavailable');
+    try {
+        $now = time();
+        $rows = json_decode(stream_get_contents($fp), true);
+        $recent = array_values(array_filter(is_array($rows) ? $rows : [], function ($t) use ($now) {
+            return is_int($t) && $now - $t < 60;
+        }));
+        if (count($recent) >= 5) {
+            http_response_code(429);
+            echo json_encode(['success' => false, 'error' => 'Слишком много запросов. Подождите минуту.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        $recent[] = $now;
+        $data = json_encode($recent);
+        rewind($fp);
+        if (!ftruncate($fp, 0) || fwrite($fp, $data) !== strlen($data) || !fflush($fp)) {
+            throw new RuntimeException('Rate limit write failed');
+        }
+    } finally {
+        fclose($fp);
+    }
+}
+
+function gn_storage_failure() {
+    http_response_code(503);
+    echo json_encode(['success' => false, 'ok' => false, 'error' => 'Сервис временно недоступен. Повторите позже.'], JSON_UNESCAPED_UNICODE);
+    exit;
 }
 
 function gn_compute_items_from_ledger($baseline, $ledger) {
@@ -295,19 +329,11 @@ function gn_compute_items_from_ledger($baseline, $ledger) {
 function gn_get_live_stock() {
     $baseline = gn_stock_baseline();
     $ledgerPath = gn_stock_ledger_path();
-    $fp = @fopen($ledgerPath, 'c+');
-    $ledger = [
-        'snapshotHash'    => $baseline['snapshotHash'] ?? '',
-        'stockDate'       => $baseline['stockDate'] ?? '',
-        'deductions'      => [],
-        'committedOrders' => [],
-        'movements'       => []
-    ];
-    if ($fp) {
-        if (flock($fp, LOCK_SH)) {
-            $ledger = gn_read_ledger_locked($fp, $baseline);
-            flock($fp, LOCK_UN);
-        }
+    $fp = @fopen($ledgerPath . '.lock', 'c+');
+    if (!$fp || !flock($fp, LOCK_SH)) throw new RuntimeException('Inventory lock unavailable');
+    try {
+        $ledger = gn_read_ledger_locked($ledgerPath, $baseline);
+    } finally {
         fclose($fp);
     }
 
@@ -323,14 +349,14 @@ function gn_get_live_stock() {
 function gn_stock_transaction($action, $payload = []) {
     $baseline = gn_stock_baseline();
     $ledgerPath = gn_stock_ledger_path();
-    $fp = @fopen($ledgerPath, 'c+');
+    $fp = @fopen($ledgerPath . '.lock', 'c+');
     if (!$fp) {
         return ['httpCode' => 503, 'body' => ['success' => false, 'error' => 'Stock ledger storage unavailable']];
     }
 
     $result = ['httpCode' => 200, 'body' => ['success' => true]];
     if (flock($fp, LOCK_EX)) {
-        $ledger = gn_read_ledger_locked($fp, $baseline);
+        $ledger = gn_read_ledger_locked($ledgerPath, $baseline);
         $computed = gn_compute_items_from_ledger($baseline, $ledger);
 
         if ($action === 'reset') {
@@ -341,7 +367,7 @@ function gn_stock_transaction($action, $payload = []) {
                 'committedOrders' => [],
                 'movements'       => []
             ];
-            gn_write_ledger_locked($fp, $ledger);
+            gn_write_ledger_locked($ledgerPath, $ledger);
             $computed = gn_compute_items_from_ledger($baseline, $ledger);
             $result['body'] = [
                 'success'         => true,
@@ -350,8 +376,20 @@ function gn_stock_transaction($action, $payload = []) {
                 'recentMovements' => []
             ];
         } else {
+            $orderNo = trim((string)($payload['order_number'] ?? $payload['orderNumber'] ?? ''));
+            // Same read-only receipt request as the storefront sends to the Worker.
+            if ($action === 'commit' && $orderNo !== '' && !array_key_exists('items', $payload)) {
+                $known = in_array($orderNo, $ledger['committedOrders'], true);
+                fclose($fp);
+                return $known
+                    ? ['httpCode' => 200, 'body' => ['ok' => true, 'alreadyCommitted' => true]]
+                    : ['httpCode' => 409, 'body' => ['ok' => false, 'pending' => true]];
+            }
             $requests = gn_aggregate_requests($payload['items'] ?? []);
-            $orderNo = trim((string)($payload['order_number'] ?? ''));
+            if (!$requests) {
+                fclose($fp);
+                return ['httpCode' => 400, 'body' => ['ok' => false, 'success' => false, 'error' => 'Empty order']];
+            }
 
             if ($action === 'commit' && $orderNo !== '' && in_array($orderNo, $ledger['committedOrders'], true)) {
                 $result['body'] = [
@@ -414,7 +452,7 @@ function gn_stock_transaction($action, $payload = []) {
                         ]);
                         $ledger['movements'] = array_slice($ledger['movements'], 0, 50);
                     }
-                    gn_write_ledger_locked($fp, $ledger);
+                    gn_write_ledger_locked($ledgerPath, $ledger);
                     $computed = gn_compute_items_from_ledger($baseline, $ledger);
                     $result['body'] = [
                         'success'         => true,

@@ -78,3 +78,5 @@ IDEAS.md
 AUDIT_*.md
 skillfoxx-lock.json
 skills-lock.json
+.gn-import-*
+data/.pending-import.json

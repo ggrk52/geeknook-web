@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/stock-lib.php';
+set_exception_handler('gn_storage_failure');
 
 // 1. Strict CORS Whitelist
 gn_send_cors_headers('POST, OPTIONS');
@@ -41,24 +42,7 @@ if (!empty($honeypot)) {
 // 4. IP Rate Limiting (max 5 leads per 60 seconds per IP)
 $clientIp = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 $rateFile = sys_get_temp_dir() . '/gn_rate_' . md5($clientIp . '_b2blead') . '.json';
-$now = time();
-$requests = [];
-if (file_exists($rateFile)) {
-    $rateData = @json_decode(@file_get_contents($rateFile), true);
-    if (is_array($rateData)) {
-        $requests = array_filter($rateData, function($t) use ($now) { return ($now - $t) < 60; });
-    }
-}
-if (count($requests) >= 5) {
-    http_response_code(429);
-    echo json_encode([
-        'success' => false,
-        'error'   => 'Слишком много запросов. Пожалуйста, подождите минуту перед отправкой заявки.'
-    ], JSON_UNESCAPED_UNICODE);
-    exit;
-}
-$requests[] = $now;
-@file_put_contents($rateFile, json_encode($requests), LOCK_EX);
+gn_require_rate_limit($rateFile);
 
 // 5. Extract and sanitize fields
 function sanitize($val, $maxLength = 255) {
