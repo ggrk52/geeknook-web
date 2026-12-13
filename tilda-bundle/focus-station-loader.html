@@ -1,0 +1,71 @@
+<!-- GeekNook Focus Station · единственный блок T123 на отдельной странице -->
+<div id="gn-focus-host">
+  <div id="gn-focus-status" role="status">
+    <p>Загружаем обзор Focus Station…</p>
+    <button type="button" hidden>Повторить загрузку</button>
+    <a href="/#boards">В каталог подставок</a>
+  </div>
+</div>
+<style>
+  html:has(#gn-focus-host), body:has(#gn-focus-host) { margin: 0; overflow: hidden; }
+  #gn-focus-host { position: fixed; inset: 0; z-index: 99999; background: #19140f; color: white; }
+  #gn-focus-host iframe { display: block; width: 100%; height: 100%; border: 0; }
+  #gn-focus-status:not([hidden]) {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 16px; background: #19140f; text-align: center;
+    font: 16px/1.5 system-ui,sans-serif;
+  }
+  #gn-focus-status :is(a,button) {
+    display: inline-flex; align-items: center; min-height: 44px; color: #ffcfaa;
+    background: transparent; border: 0; font: inherit; text-decoration: underline; cursor: pointer;
+  }
+  #gn-focus-status [hidden] { display: none; }
+</style>
+<script>
+(() => {
+  const host = document.getElementById('gn-focus-host');
+  const status = host.querySelector('#gn-focus-status');
+  const retry = status.querySelector('button');
+  const source = new URL('focus-station/index.html', window.GEEKNOOK_CDN_URL || 'https://ggrk52.github.io/geeknook-web/');
+  const finishes = ['walnut','oak','black'];
+  const chapters = ['', '#overview', '#finish', '#design', '#space'];
+  const url = new URL(location.href);
+  const finish = url.searchParams.get('finish');
+  if (finishes.includes(finish)) source.searchParams.set('finish', finish);
+  for (const [key,value] of url.searchParams) {
+    if (/^utm_(source|medium|campaign|content|term)$/.test(key)) source.searchParams.set(key,value);
+  }
+  source.searchParams.set('store', location.origin);
+  if (chapters.includes(url.hash)) source.hash = url.hash;
+  let frame, timeout;
+  function load() {
+    frame?.remove();
+    retry.hidden = true;
+    status.querySelector('p').textContent = 'Загружаем обзор Focus Station…';
+    frame = document.createElement('iframe');
+    frame.title = 'Обзор подставки Focus Station';
+    frame.src = source.href;
+    frame.inert = true;
+    host.prepend(frame);
+    timeout = setTimeout(() => {
+      frame.remove();
+      status.querySelector('p').textContent = 'Не удалось загрузить обзор Focus Station.';
+      retry.hidden = false;
+    }, 12000);
+  }
+  window.addEventListener('message', event => {
+    if (event.origin !== source.origin || event.source !== frame.contentWindow) return;
+    const data = event.data;
+    if (data?.type !== 'gn:focus' || !finishes.includes(data.finish) || !chapters.includes(data.hash)) return;
+    clearTimeout(timeout);
+    status.hidden = true;
+    frame.inert = false;
+    if (finish || data.finish !== 'walnut') url.searchParams.set('finish', data.finish);
+    else url.searchParams.delete('finish');
+    url.hash = data.hash;
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+  });
+  retry.onclick = load;
+  load();
+})();
+</script>

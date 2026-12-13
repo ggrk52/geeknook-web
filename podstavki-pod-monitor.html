@@ -600,6 +600,21 @@
       color: var(--text-muted);
       text-decoration: line-through;
     }
+    .prod-card .focus-details {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      margin-top: 12px;
+      border: 1px solid currentColor;
+      border-radius: 12px;
+      color: var(--text-main, inherit);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .prod-card .focus-details:is(:hover, :focus-visible) { text-decoration: underline; }
     .btn-buy {
       display: inline-flex;
       align-items: center;
@@ -1066,7 +1081,8 @@
               <span>В корзину</span>
             </button>
           </div>
-          <div style="margin-top:12px;text-align:center;">
+          <a class="focus-details" href="/focus-station/?finish=walnut" aria-label="Рассмотреть в деталях — Focus Station Walnut">Рассмотреть в деталях <span aria-hidden="true">↗</span></a>
+          <div style="text-align:center;">
             <a href="https://geeknook.ru/tproduct/777379134633-focus-station-walnut" style="font-size:0.82rem;color:#38bdf8;text-decoration:none;font-weight:600;min-height:44px;display:inline-flex;align-items:center;">Подробная карточка Focus Station Walnut ↗</a>
           </div>
         </div>
@@ -1107,7 +1123,8 @@
               <span>В корзину</span>
             </button>
           </div>
-          <div style="margin-top:12px;text-align:center;">
+          <a class="focus-details" href="/focus-station/?finish=oak" aria-label="Рассмотреть в деталях — Focus Station Oak">Рассмотреть в деталях <span aria-hidden="true">↗</span></a>
+          <div style="text-align:center;">
             <a href="https://geeknook.ru/tproduct/502058338873-focus-station-oak" style="font-size:0.82rem;color:#38bdf8;text-decoration:none;font-weight:600;min-height:44px;display:inline-flex;align-items:center;">Подробная карточка Focus Station Oak ↗</a>
           </div>
         </div>
@@ -1148,7 +1165,8 @@
               <span>В корзину</span>
             </button>
           </div>
-          <div style="margin-top:12px;text-align:center;">
+          <a class="focus-details" href="/focus-station/?finish=black" aria-label="Рассмотреть в деталях — Focus Station Black">Рассмотреть в деталях <span aria-hidden="true">↗</span></a>
+          <div style="text-align:center;">
             <a href="https://geeknook.ru/tproduct/251091866813-focus-station-black" style="font-size:0.82rem;color:#38bdf8;text-decoration:none;font-weight:600;min-height:44px;display:inline-flex;align-items:center;">Подробная карточка Focus Station Black ↗</a>
           </div>
         </div>

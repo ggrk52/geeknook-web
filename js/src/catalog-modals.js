@@ -3,6 +3,12 @@ import { escapeHTML, formatPrice, modalManager, saveCart, showToast, state, toAs
 import { LOW_STOCK_DISPLAY_LIMIT, addToCart, checkStock, discountedUnitPrice, formatStockBadgeInfo, formatVariantAvailabilityText, getProductTotalStock, openCartDrawer } from './cart-checkout.js';
 import { focusStation3DStudio } from './three-studio.js';
 
+const focusDetails = product => {
+  const finish = /^focus-station-(walnut|oak|black)$/.exec(product.id)?.[1];
+  if (!finish) return '';
+  return `<a class="focus-details" href="/focus-station/?finish=${finish}" aria-label="Рассмотреть в деталях — ${escapeHTML(product.title)}">Рассмотреть в деталях <span aria-hidden="true">↗</span></a>`;
+};
+
 const resolveDisplayOldPrice = (product, optionLabel, basePrice) => {
   const sitePct = Number(state.siteDiscountPercent) || 0;
   if (sitePct > 0) return Number(basePrice) || 0;
@@ -129,6 +135,7 @@ export const renderProductCard = (p, idx = 0) => {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
         </button>
       </div>
+      ${focusDetails(p)}
     </div>
   `;
 };
@@ -577,6 +584,7 @@ export const openQuickView = (productId) => {
         <div class="qv-purchase-actions">
           <button class="btn-checkout" onclick="window.geekNookApp.addFromQuickView('${product.id}')">Добавить в корзину</button>
         </div>
+        ${focusDetails(product)}
 
         ${product.category === 'boards' ? `<div class="qv-fit-guide"><p>Держатели T-Track и коврик выбираются отдельно.</p></div>` : ''}
 

@@ -9,6 +9,20 @@
   const footer = one('footer');
   const next = one('.next');
   const url = new URL(location.href);
+  // The T123 block embeds the CDN page. Only the store owns purchase links.
+  const store = url.searchParams.get('store');
+  const embedded = window.parent !== window && store &&
+    (store === 'https://geeknook.ru' || store === 'https://www.geeknook.ru' ||
+     /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(store));
+  if (embedded) {
+    one('.catalog').href = store + '/#boards';
+    one('.catalog').target = one('.buy').target = '_top';
+  }
+  function syncHost() {
+    if (embedded) window.parent.postMessage({
+      type: 'gn:focus', finish: document.body.dataset.wood, hash: location.hash
+    }, store);
+  }
   const finishes = [
     ['walnut', 'Американский орех', one('#finish p').textContent],
     ['oak', 'Дуб', 'Светлый шпон дуба с тонкими прожилками подчёркивает контраст со стальными опорами.'],
@@ -25,7 +39,7 @@
     one('#finish h2').textContent = title;
     one('#finish p').textContent = description;
     one('.choice').textContent = '· ' + label;
-    const product = new URL('/?product=focus-station-' + id, location.href);
+    const product = new URL('/?product=focus-station-' + id, embedded ? store : location.href);
     for (const [key, value] of url.searchParams) {
       if (/^utm_(source|medium|campaign|content|term)$/.test(key)) product.searchParams.set(key, value);
     }
@@ -37,8 +51,11 @@
     const current = new URL(location.href);
     current.searchParams.set('finish', finishes[i][0]);
     history.replaceState(history.state, '', current);
+    syncHost();
   });
   footer.hidden = false;
+  syncHost();
+  window.addEventListener('hashchange', syncHost);
   function mark(index) {
     for (const group of [steps, links]) {
       group.forEach((button,i) => i === index ? button.setAttribute('aria-current','location') : button.removeAttribute('aria-current'));
@@ -75,24 +92,26 @@
       one('.next svg').style.rotate = index === 3 ? '180deg' : '0deg';
       const hash = index ? '#' + chapters[index].id : '';
       if (location.hash !== hash) history.replaceState(history.state,'',location.pathname + location.search + hash);
+      syncHost();
     }
-    function go(index, behavior = 'smooth') {
+    function go(index, behavior = 'instant') {
+      // Let scrub animate mobile chapter jumps, even during orientation changes.
       scrollTo({top:(document.documentElement.scrollHeight - innerHeight) * index / 3, behavior});
     }
     function navigate(event) {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      go(chapters.findIndex(el => '#' + el.id === event.currentTarget.hash));
+      go(chapters.findIndex(el => '#' + el.id === event.currentTarget.hash), 'smooth');
     }
     const anchors = all('header a[href^="#"]');
     anchors.forEach(el => el.addEventListener('click',navigate));
     steps.forEach((button,i) => button.onclick = () => go(i));
-    next.onclick = () => go((active + 1) % 4);
+    next.onclick = () => go((active + 1) % 4, 'smooth');
     function followHash(event) {
       const hash = new URL(event?.newURL || location.href).hash;
       const index = chapters.findIndex(el => '#' + el.id === hash);
       if (index >= 0) {
-        go(index,'instant');
+        go(index);
         update(index / 3);
       }
     }
@@ -147,7 +166,7 @@
       scene.style.removeProperty('--drop');
       steps.forEach(button => button.onclick = null);
       next.onclick = null;
-      go(active,'instant');
+      go(active);
     };
   });
 })();

@@ -1379,6 +1379,25 @@ textarea:focus-visible {
   display: none !important;
 }
 
+#boards .focus-details,
+#quickViewModal .focus-details {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 6px;
+  border-radius: var(--radius-button);
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--text-main);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--border);
+}
+.focus-details:is(:hover, :focus-visible) { text-decoration-color: currentColor !important; }
+.focus-details:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
 .card-actions-row {
   display: flex;
   gap: 6px;
