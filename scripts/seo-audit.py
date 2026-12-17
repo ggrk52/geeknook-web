@@ -10,7 +10,7 @@ from urllib.request import urlopen, Request
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://geeknook.ru/'
-PAGES = ['', 'b2b', 'journal', 'legal', 'podstavki-pod-monitor', 'kovriki-dlya-stola', 'kabel-menedzhment', 'lab']
+PAGES = ['', 'b2b', 'journal', 'legal', 'podstavki-pod-monitor', 'kovriki-dlya-stola', 'kabel-menedzhment', 'lab', 'focus-station/']
 
 
 class Page(HTMLParser):
@@ -68,7 +68,7 @@ def urls(data):
 
 def audit():
     sitemap = urls((ROOT / 'sitemap.xml').read_bytes())
-    indexed = {BASE + slug: ROOT / ((slug or 'index') + '.html') for slug in PAGES}
+    indexed = {BASE + slug: (ROOT / slug / 'index.html' if slug.endswith('/') else ROOT / ((slug or 'index') + '.html')) for slug in PAGES}
     indexed.update({BASE + 'journal?article=' + p.stem: p for p in sorted((ROOT / 'journal').glob('*.html'))})
     pages = {url: Page(path.read_text(encoding='utf-8')) for url, path in indexed.items()}
     failed = False
