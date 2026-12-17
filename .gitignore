@@ -11,7 +11,7 @@ $RECYCLE.BIN/
 *.sublime-workspace
 
 # Node & Package Managers (if added in future)
-node_modules/
+node_modules
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
