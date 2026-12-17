@@ -960,6 +960,10 @@
     let activeFilter = 'all';
     let searchQuery = '';
     let adminPayload = null;
+    let adminSessionKey = '';
+
+    // Ключ администратора хранится только в памяти вкладки и не пишется в sessionStorage.
+    try { sessionStorage.removeItem(ADMIN_SESSION_TOKEN_KEY); } catch (_) {}
 
     function getSavedWorkerUrl() {
       return localAdmin ? (window.GEEKNOOK_STOCK_API_URL || STOCK_ORIGIN) : STOCK_ORIGIN;
@@ -969,10 +973,10 @@
       try {
         return {
           url: sessionStorage.getItem(ADMIN_SESSION_URL_KEY) || getSavedWorkerUrl(),
-          key: sessionStorage.getItem(ADMIN_SESSION_TOKEN_KEY) || ''
+          key: adminSessionKey
         };
       } catch (_) {
-        return { url: '', key: '' };
+        return { url: '', key: adminSessionKey };
       }
     }
 
@@ -1034,6 +1038,7 @@
 
     function logoutStock() {
       adminPayload = null;
+      adminSessionKey = '';
       try {
         sessionStorage.removeItem(ADMIN_SESSION_URL_KEY);
         sessionStorage.removeItem(ADMIN_SESSION_TOKEN_KEY);
@@ -1577,9 +1582,10 @@
 
       try {
         adminPayload = await callAdminWorker(workerUrl, pwd, 'admin_list');
+        adminSessionKey = pwd;
         try {
           sessionStorage.setItem(ADMIN_SESSION_URL_KEY, workerUrl);
-          sessionStorage.setItem(ADMIN_SESSION_TOKEN_KEY, pwd);
+          sessionStorage.removeItem(ADMIN_SESSION_TOKEN_KEY);
         } catch (_) {}
         if (pwdInput) pwdInput.value = '';
         renderStockPage();

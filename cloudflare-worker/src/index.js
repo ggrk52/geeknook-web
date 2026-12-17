@@ -36,12 +36,18 @@ const DEFAULT_ALLOWED_ORIGINS = [
   'https://ggrk52.github.io'
 ];
 
+function trimTrailingSlashes(value) {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) end--;
+  return value.slice(0, end);
+}
+
 function parseAllowedOrigins(env) {
   const set = new Set(DEFAULT_ALLOWED_ORIGINS);
   const raw = String(env?.ALLOWED_ORIGINS || '').trim();
   if (raw) {
     for (const part of raw.split(',')) {
-      const clean = part.trim().replace(/\/+$/, '');
+      const clean = trimTrailingSlashes(part.trim());
       if (clean) set.add(clean);
     }
   }
@@ -50,7 +56,7 @@ function parseAllowedOrigins(env) {
 
 function isOriginAllowed(origin, env) {
   if (!origin) return true; // Non-browser CLI / server-to-server requests (admin key still enforced on admin routes)
-  const normalized = origin.replace(/\/+$/, '');
+  const normalized = trimTrailingSlashes(origin);
   if (parseAllowedOrigins(env).has(normalized)) return true;
   try {
     const url = new URL(normalized);
@@ -62,7 +68,7 @@ function isOriginAllowed(origin, env) {
 
 function buildSecurityHeaders(origin, env) {
   const allowOrigin = origin && isOriginAllowed(origin, env)
-    ? origin.replace(/\/+$/, '')
+    ? trimTrailingSlashes(origin)
     : 'https://geeknook.ru';
   return {
     'Content-Type': 'application/json; charset=utf-8',
@@ -426,7 +432,7 @@ export class StockLedgerDO {
       return jsonResponse({ ok: false, error: 'Expected a JSON object' }, 400, origin, this.env);
     }
 
-    const path = url.pathname.replace(/\/+$/, '') || '/';
+    const path = trimTrailingSlashes(url.pathname) || '/';
     const action = String(
       body.action ||
       (path.endsWith('/admin/list') ? 'admin_list' :

@@ -113,13 +113,17 @@
   }
   window.getGeekNookAssetUrl = resolveAssetUrl;
 
+  function isCdnAsset(url) {
+    try { return new URL(url, location.href).hostname === 'ggrk52.github.io'; } catch (_) { return false; }
+  }
+
 
   function fixAnyImage(img) {
     if (!img) return;
     const rawSrc = img.getAttribute('src') || '';
     const propSrc = img.src || '';
     const srcToCheck = rawSrc || propSrc;
-    if (srcToCheck.includes('images/') && !srcToCheck.includes('github.io')) {
+    if (srcToCheck.includes('images/') && !isCdnAsset(srcToCheck)) {
       const clean = srcToCheck.substring(srcToCheck.indexOf('images/')).replace(/^\.?\//, '');
       const newUrl = BASE_URL + clean;
       if (img.src !== newUrl) {
@@ -258,7 +262,7 @@
                 node.querySelectorAll('video, source').forEach(el => {
                   ['src', 'poster'].forEach(attr => {
                     const v = el.getAttribute(attr) || el[attr] || '';
-                    if (v.includes('images/') && !v.includes('github.io')) {
+                    if (v.includes('images/') && !isCdnAsset(v)) {
                       const clean = v.substring(v.indexOf('images/')).replace(/^\.?\//, '');
                       el.setAttribute(attr, BASE_URL + clean);
                       if (el[attr]) el[attr] = BASE_URL + clean;

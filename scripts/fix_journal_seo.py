@@ -73,7 +73,7 @@ def process_articles():
         # Replace geeknook.ru redirect with github.io redirect to canonical URL
         content = re.sub(
             r'<script>if\(window\.location\.hostname\.includes\([\"\']geeknook\.ru[\"\']\)\)\{window\.location\.replace\([\"\']https://geeknook\.ru/journal(?:\.html)?\?article=[a-z0-9-]+[\"\']\);\}</script>',
-            f'<script>if(window.location.hostname.endsWith("github.io")){{window.location.replace("https://geeknook.ru/journal?article={slug}");}}</script>',
+            f'<script>if(window.location.hostname === "ggrk52.github.io"){{window.location.replace("https://geeknook.ru/journal?article={slug}");}}</script>',
             content
         )
         

@@ -1571,7 +1571,7 @@
       }
       localStorage.setItem('gn_open_cart_on_load', '1');
       const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || !window.location.hostname;
-      const isCdn = window.location.hostname.includes('github.io');
+      const isCdn = window.location.hostname === 'ggrk52.github.io';
       let targetUrl = 'https://geeknook.ru/?openCart=1#cart';
       if (isLocal) {
         targetUrl = 'index.html?openCart=1#cart';
