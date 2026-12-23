@@ -382,3 +382,209 @@ if (isMain) {
 
   console.log('PROMO_CODE_WORKER_TESTS_PASSED');
 }
+
+if (isMain) {
+  // Server validation against TP component prices; no extra promo code.
+  const secret = 'bundle-test-only-'.repeat(3);
+  const host = 'https://stock.example';
+  const bundleWorker = createWorkerHarness({ STOCK_WEBHOOK_MODE: 'active', STOCK_WEBHOOK_SECRET: secret });
+  const send = (path, body, headers = {}) => bundleWorker.fetch(new Request(host + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(body)
+  }));
+  const componentPrices = {
+    '2024042003': 9990,
+    '202404203': 2990,
+    '202404207': 1990,
+    '20240404': 1190,
+    '202404202': 11990,
+    '202404204': 2590,
+    '202404217': 3390,
+    '20240403': 2999,
+    '202404208': 1490,
+    '202404206': 3390,
+    '20240408': 1190
+  };
+  const seeded = await send('/admin/seed', {
+    items: Object.entries(componentPrices).map(([code, price]) => ({ code, price, stock: 50 }))
+  }, { 'X-Admin-Key': bundleWorker.env.STOCK_ADMIN_KEY });
+  assert.equal(seeded.status, 200);
+  const getAdmin = async () => (await send('/', { action: 'admin_list' }, { 'X-Admin-Key': bundleWorker.env.STOCK_ADMIN_KEY })).json();
+
+  const bundles = [
+    { sku: 'GN-BDL-001', price: 12120, order: 'GN-BDL-EXACT-01', tampered: 'GN-BDL-LOW-01' },
+    { sku: 'GN-BDL-002', price: 15727, order: 'GN-BDL-EXACT-02', tampered: 'GN-BDL-LOW-02' },
+    { sku: 'GN-BDL-003', price: 12045, order: 'GN-BDL-EXACT-03', tampered: 'GN-BDL-LOW-03' }
+  ];
+  for (const bundle of bundles) {
+    const exact = await send('/webhooks/tilda/' + secret, {
+      'Номер_заказа_сайта': bundle.order,
+      payment: { amount: String(bundle.price) },
+      products: [{ sku: bundle.sku, quantity: 1 }]
+    });
+    assert.equal(exact.status, 200);
+    const exactState = await getAdmin();
+    assert.equal(exactState.unresolvedOrders.some(entry => entry.orderNumber === bundle.order), false, `${bundle.sku}: exact price flagged`);
+
+    const threshold = Math.round(bundle.price * 0.75) - 1000;
+    const tampered = await send('/webhooks/tilda/' + secret, {
+      'Номер_заказа_сайта': bundle.tampered,
+      payment: { amount: String(threshold - 1) },
+      products: [{ sku: bundle.sku, quantity: 1 }]
+    });
+    assert.equal(tampered.status, 200);
+    const tamperedState = await getAdmin();
+    const review = tamperedState.unresolvedOrders.find(entry => entry.orderNumber === bundle.tampered);
+    assert.ok(review, `${bundle.sku}: underpaid order must be flagged`);
+    assert.equal(review.reason, 'price_mismatch');
+    assert.equal(review.expectedTotal, bundle.price);
+    assert.equal(review.reportedAmount, threshold - 1);
+  }
+
+  // Stand 9 990 + mat 1 190 with 25% off the mat (1 190 -> 893) = 10 883, without a promo code.
+  const matStand = await send('/webhooks/tilda/' + secret, {
+    'Номер_заказа_сайта': 'GN-MATSTAND-EXACT',
+    payment: { amount: '10883' },
+    products: [{ sku: '1000830014', quantity: 1 }, { sku: 'GN-MAT-002-S', quantity: 1 }]
+  });
+  assert.equal(matStand.status, 200);
+  const matStandState = await getAdmin();
+  assert.equal(matStandState.unresolvedOrders.some(entry => entry.orderNumber === 'GN-MATSTAND-EXACT'), false);
+  console.log('BUNDLE_PRICE_AND_25_PROMO_TESTS_PASSED');
+}
+
+if (isMain) {
+  // Stale deployed snapshot 70393d1f9c89dacb keeps old stored prices; reads must substitute the 28 SKU prices
+  // from the current price list without mutating storage, and only for that exact snapshot hash.
+  const staleSecret = 'stale-test-only-'.repeat(3);
+  const staleHost = 'https://stock.example';
+  const staleWorker = createWorkerHarness({ STOCK_WEBHOOK_MODE: 'active', STOCK_WEBHOOK_SECRET: staleSecret });
+  const sendStale = (path, body, headers = {}) => staleWorker.fetch(new Request(staleHost + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(body)
+  }));
+  const adminKey = staleWorker.env.STOCK_ADMIN_KEY;
+  const getStaleAdmin = async () => (await sendStale('/', { action: 'admin_list' }, { 'X-Admin-Key': adminKey })).json();
+  const STALE_HASH = '70393d1f9c89dacb';
+  const STALE_PRICES = {
+    '202404201': 9990,
+    '202404202': 11990,
+    '2024042003': 9990,
+    '2024042004': 11990,
+    '202404205': 9990,
+    '2024042006': 11990,
+    '202404203': 2990,
+    '202404204': 2590,
+    '202404206': 3390,
+    '202404207': 1990,
+    '202404208': 1490,
+    '202404209': 1990,
+    '202404210': 1990,
+    '202404213': 990,
+    '202404214': 5990,
+    '202404217': 3390,
+    '202404219': 3290,
+    '202404218': 1990,
+    '202404220': 3390,
+    '20240400': 1190,
+    '20240402': 1490,
+    '20240403': 2999,
+    '20240404': 1190,
+    '20240406': 1490,
+    '20240407': 1690,
+    '20240408': 1190,
+    '20240410': 1490,
+    '20240411': 1690
+  };
+  const OLD_DELTA = 2000;
+  const staleSeed = await sendStale('/', {
+    action: 'seed',
+    stockDate: '2026-12-10',
+    snapshotHash: STALE_HASH,
+    items: Object.entries(STALE_PRICES).map(([code, price]) => ({ code, price: price + OLD_DELTA, stock: 20 }))
+  }, { 'X-Admin-Key': adminKey });
+  assert.equal(staleSeed.status, 200);
+
+  const stalePublic = await (await staleWorker.fetch(new Request(staleHost))).json();
+  assert.equal(stalePublic.snapshotHash, STALE_HASH);
+  assert.equal(Object.keys(stalePublic.items).length, 28);
+  for (const [code, price] of Object.entries(STALE_PRICES)) {
+    assert.equal(stalePublic.items[code].price, price, `${code}: public stale price not substituted`);
+    assert.equal(stalePublic.items[code].stock, 6, `${code}: public stock changed`);
+  }
+  const staleAdmin = await getStaleAdmin();
+  for (const [code, price] of Object.entries(STALE_PRICES)) {
+    assert.equal(staleAdmin.items[code].price, price, `${code}: admin stale price not substituted`);
+    assert.equal(staleAdmin.items[code].stock, 20, `${code}: admin stock changed`);
+    assert.equal(staleAdmin.items[code].initialSpent, 0, `${code}: admin spent changed`);
+  }
+
+  // Exact new price passes without review; lower amount is measured against the substituted price.
+  const staleExact = await sendStale('/webhooks/tilda/' + staleSecret, {
+    'Номер_заказа_сайта': 'GN-STALE-EXACT',
+    payment: { amount: '9990' },
+    products: [{ sku: '1000830016', quantity: 1 }]
+  });
+  assert.equal(staleExact.status, 200);
+  const afterStaleExact = await getStaleAdmin();
+  assert.equal(afterStaleExact.unresolvedOrders.some(entry => entry.orderNumber === 'GN-STALE-EXACT'), false);
+  assert.equal(afterStaleExact.items['202404205'].stock, 19);
+
+  const staleUnderpaid = await sendStale('/webhooks/tilda/' + staleSecret, {
+    'Номер_заказа_сайта': 'GN-STALE-LOW',
+    payment: { amount: '8000' },
+    products: [{ sku: '1000830016', quantity: 1 }]
+  });
+  assert.equal(staleUnderpaid.status, 200);
+  const staleReview = (await getStaleAdmin()).unresolvedOrders.find(entry => entry.orderNumber === 'GN-STALE-LOW');
+  assert.ok(staleReview, 'underpaid stale order must be flagged');
+  assert.equal(staleReview.reason, 'price_mismatch');
+  assert.equal(staleReview.expectedTotal, 9990);
+  assert.equal(staleReview.reportedAmount, 8000);
+
+  // Bundle RRP from the new price list is accepted on the stale snapshot too.
+  const staleBundle = await sendStale('/webhooks/tilda/' + staleSecret, {
+    'Номер_заказа_сайта': 'GN-STALE-BUNDLE',
+    payment: { amount: '15727' },
+    products: [{ sku: 'GN-BDL-002', quantity: 1 }]
+  });
+  assert.equal(staleBundle.status, 200);
+  assert.equal((await getStaleAdmin()).unresolvedOrders.some(entry => entry.orderNumber === 'GN-STALE-BUNDLE'), false);
+
+  // Promo minSubtotal is checked against substituted prices: 9990 < 10000, unlike the stored 11990.
+  await sendStale('/', {
+    action: 'promo_create',
+    code: 'STALE-MIN',
+    discountPct: 20,
+    minSubtotal: 10000,
+    maxUses: 0
+  }, { 'X-Admin-Key': adminKey });
+  const stalePromo = await sendStale('/webhooks/tilda/' + staleSecret, {
+    'Номер_заказа_сайта': 'GN-STALE-PROMO',
+    promo_code: 'STALE-MIN',
+    payment: { amount: '7992' },
+    products: [{ sku: '1000830016', quantity: 1 }]
+  });
+  assert.equal(stalePromo.status, 200);
+  const afterStalePromo = await getStaleAdmin();
+  const stalePromoReview = afterStalePromo.unresolvedOrders.find(entry => entry.orderNumber === 'GN-STALE-PROMO');
+  assert.ok(stalePromoReview, 'stale promo below new-price subtotal must be flagged');
+  assert.equal(stalePromoReview.reason, 'promo');
+  assert.equal(afterStalePromo.promos.find(promo => promo.code === 'STALE-MIN').uses, 0);
+
+  // Read substitution was never persisted: a new hash exposes its own stored (old) price unchanged.
+  const newHashSeed = await sendStale('/', {
+    action: 'seed',
+    snapshotHash: 'newhash-do-not-touch',
+    items: Object.entries(STALE_PRICES).map(([code, price]) => ({ code, price: price + OLD_DELTA, stock: 20 })),
+    expectedRevision: afterStalePromo.revision
+  }, { 'X-Admin-Key': adminKey });
+  assert.equal(newHashSeed.status, 200);
+  const newHashAdmin = await getStaleAdmin();
+  assert.equal(newHashAdmin.items['202404205'].price, 9990 + OLD_DELTA);
+  const newHashPublic = await (await staleWorker.fetch(new Request(staleHost))).json();
+  assert.equal(newHashPublic.items['202404205'].price, 9990 + OLD_DELTA);
+  console.log('STALE_SNAPSHOT_PRICE_OVERRIDE_TESTS_PASSED');
+}

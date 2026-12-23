@@ -15,10 +15,53 @@ const RATE_WINDOW_SEC = 60;
 const RATE_MAX_COMMITS_PER_IP = 6;
 
 const BUNDLE_SKU_RRP = {
-  'GN-BDL-001': 15290,
-  'GN-BDL-002': 21990,
-  'GN-BDL-003': 15290
+  'GN-BDL-001': 12120,
+  'GN-BDL-002': 15727,
+  'GN-BDL-003': 12045
 };
+
+// Read-only price substitution for the already-deployed Durable Object snapshot whose stored prices
+// predate the Dec 2026 price list. Codes and prices only; stock is never read from or written here.
+const STALE_SNAPSHOT_HASH = '70393d1f9c89dacb';
+const STALE_SNAPSHOT_PRICES = Object.freeze({
+  '202404201': 9990,
+  '202404202': 11990,
+  '2024042003': 9990,
+  '2024042004': 11990,
+  '202404205': 9990,
+  '2024042006': 11990,
+  '202404203': 2990,
+  '202404204': 2590,
+  '202404206': 3390,
+  '202404207': 1990,
+  '202404208': 1490,
+  '202404209': 1990,
+  '202404210': 1990,
+  '202404213': 990,
+  '202404214': 5990,
+  '202404217': 3390,
+  '202404219': 3290,
+  '202404218': 1990,
+  '202404220': 3390,
+  '20240400': 1190,
+  '20240402': 1490,
+  '20240403': 2999,
+  '20240404': 1190,
+  '20240406': 1490,
+  '20240407': 1690,
+  '20240408': 1190,
+  '20240410': 1490,
+  '20240411': 1690
+});
+
+function priceForRead(state, code) {
+  const base = state?.items?.[code];
+  if (!base) return 0;
+  if (state.snapshotHash === STALE_SNAPSHOT_HASH && Object.hasOwn(STALE_SNAPSHOT_PRICES, code)) {
+    return STALE_SNAPSHOT_PRICES[code];
+  }
+  return sanitizePositiveInt(base.price);
+}
 
 const STATIC_PROMO_PCT = {
   SNAKE5: 5,
@@ -229,7 +272,7 @@ function toPublicView(state, publicCap) {
     const realStock = Math.max(0, sanitizePositiveInt(base.initialStock) - sanitizePositiveInt(base.initialSpent) - orderSpent);
     items[code] = {
       code,
-      price: sanitizePositiveInt(base.price),
+      price: priceForRead(state, code),
       stock: Math.min(realStock, publicCap),
       capped: realStock >= publicCap
     };
@@ -261,7 +304,7 @@ function toAdminView(state) {
       code,
       name: base.name || code,
       category: base.category || 'Аксессуары',
-      price: sanitizePositiveInt(base.price),
+      price: priceForRead(state, code),
       initialStock,
       initialSpent,
       orderSpent,
@@ -566,7 +609,7 @@ export class StockLedgerDO {
       let orderCatalogSubtotal = 0;
       for (const [code, qty] of counts.entries()) {
         this.state.deductions[code] = sanitizePositiveInt(this.state.deductions[code]) + qty;
-        orderCatalogSubtotal += sanitizePositiveInt(this.state.items?.[code]?.price) * qty;
+        orderCatalogSubtotal += priceForRead(this.state, code) * qty;
         movementItems.push({ code, qty });
       }
       let promoConflict = false;
@@ -594,7 +637,7 @@ export class StockLedgerDO {
           const sku = typeof entry?.sku === 'string' ? entry.sku : '';
           const qty = sanitizePositiveInt(entry?.quantity, 0);
           if (!qty || !Object.hasOwn(BUNDLE_SKU_RRP, sku) || !Object.hasOwn(stockSkuMap, sku)) continue;
-          const compSum = stockSkuMap[sku].reduce((sum, code) => sum + sanitizePositiveInt(this.state.items?.[code]?.price), 0);
+          const compSum = stockSkuMap[sku].reduce((sum, code) => sum + priceForRead(this.state, code), 0);
           if (compSum > BUNDLE_SKU_RRP[sku]) {
             expectedTotal = Math.max(0, expectedTotal - (compSum - BUNDLE_SKU_RRP[sku]) * qty);
           }
