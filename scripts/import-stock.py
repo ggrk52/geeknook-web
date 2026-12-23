@@ -168,8 +168,14 @@ def main():
         seen.add(code)
 
         description = str(row.get("Description", "")).strip() or f"Товар {code}"
-        site_price_key = next((k for k in row.keys() if str(k).strip().lower().startswith("цена сайт")), None)
-        price = parse_int(row.get(site_price_key)) if site_price_key and str(row.get(site_price_key, "")).strip() else parse_int(row.get("РРЦ"))
+        def price_column(predicate):
+            key = next((k for k in row.keys() if predicate(str(k).strip().lower())), None)
+            return row.get(key) if key is not None and str(row.get(key, "")).strip() else None
+
+        tp_price = price_column(lambda k: k == "цена тп")
+        site_price = price_column(lambda k: k.startswith("цена сайт"))
+        raw_price = tp_price if tp_price is not None else (site_price if site_price is not None else row.get("РРЦ"))
+        price = parse_int(raw_price)
         free_stock = parse_int(row.get("Free Stock"))
         spent = parse_int(row.get("Расход"), 0)
 

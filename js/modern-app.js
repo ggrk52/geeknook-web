@@ -204,6 +204,7 @@
       let title = String(item.title || "Товар GeekNook").trim();
       let option = String(item.option || "Стандарт").trim();
       if (!option || option === "undefined" || option === "null") option = "Стандарт";
+      option = option.replace(/^В комплекте со скидкой (?:15|25)%/, "В комплекте со скидкой 25%");
       const lowerTitle = title.toLowerCase();
       const lowerId = id.toLowerCase();
       if (lowerTitle.includes("laptop") && lowerTitle.includes("open") || lowerId === "laptop-open" || lowerId === "addon-laptop") {
@@ -213,17 +214,28 @@
         id = "laptop-closed";
         title = "Laptop Stand Closed";
       }
-      const cartKey = `${id || title}_${option}`;
+      let cartKey = `${id || title}_${option}`;
       const qty = parseInt(item.quantity, 10);
       const safeQty = !isNaN(qty) && qty > 0 ? Math.min(99, qty) : 1;
       let price = typeof item.price === "number" && item.price >= 0 ? item.price : 0;
       let image = item.image;
-      if (dataStore && dataStore.allProducts && id) {
+      const bundles = Array.isArray(dataStore?.bundles) ? dataStore.bundles : [];
+      const bundle = bundles.find((b) => b.id === id || `bundle_${b.id}` === id);
+      if (bundle) {
+        id = bundle.id;
+        title = bundle.title || title;
+        if (Array.isArray(bundle.items) && bundle.items.length) {
+          option = `Комплект (${bundle.items.length} предм.)`;
+        }
+        cartKey = `bundle_${bundle.id}`;
+        price = Number(bundle.price) || price;
+        if (!image && bundle.image) image = bundle.image;
+      } else if (dataStore && dataStore.allProducts && id) {
         const found = dataStore.allProducts.find((p) => p.id === id);
         if (found) {
           const variant = dataStore.getVariant(id, option);
           const catalogPrice = variant?.price ?? found.price;
-          price = option.startsWith("В комплекте со скидкой 15%") ? Math.round(catalogPrice * 0.85) : catalogPrice + (option.includes(" + Шильдик (") ? 1200 : 0);
+          price = option.startsWith("В комплекте со скидкой 25%") ? Math.round(catalogPrice * 0.75) : catalogPrice + (option.includes(" + Шильдик (") ? 1200 : 0);
           if (!image && found.images && found.images[0]) image = found.images[0];
           title = found.title;
         }
@@ -283,7 +295,7 @@
   function reconcileMatOffer(items) {
     if (items.some((item) => item.id?.startsWith("focus-station-") || item.id?.startsWith("board-"))) return;
     for (const mat of [...items]) {
-      const size = /^В комплекте со скидкой 15% \((.+)\)$/.exec(mat.option || "")?.[1];
+      const size = /^В комплекте со скидкой (?:15|25)% \((.+)\)$/.exec(mat.option || "")?.[1];
       if (!size || !mat.id?.startsWith("desk-mat-")) continue;
       const variant = GEEKNOOK_DATA.getVariant(mat.id, size);
       if (!variant) continue;
@@ -1999,12 +2011,16 @@
     return candidate > (Number(basePrice) || 0) ? candidate : 0;
   };
   var renderProductCard = (p, idx = 0) => {
-    const variants = p.skus ? Object.values(p.skus) : [p];
     const totalStock = getProductTotalStock(p);
     const unavailable = totalStock <= 0;
     const stockBadgeInfo = formatStockBadgeInfo(totalStock);
     const availability = stockBadgeInfo.text;
-    const hasPriceRange = (p.options?.lengths || p.options?.sizes || p.options?.variants) && new Set(variants.map((v) => v.price ?? p.price)).size > 1;
+    const optionLabels = p.options?.lengths || p.options?.sizes || p.options?.variants || [""];
+    const optionPrices = optionLabels.map((label) => Number(p.optionPrices?.[label] ?? p.price) || 0);
+    const startingPrice = Math.min(...optionPrices);
+    const hasPriceRange = new Set(optionPrices).size > 1;
+    const priceOption = Object.keys(p.optionPrices || {}).find((key) => Number(p.optionPrices[key]) === startingPrice);
+    const oldPrice = resolveDisplayOldPrice(p, priceOption, startingPrice);
     const badgeHtml = p.badge ? `<span class="card-badge">${p.badge}</span>` : "";
     const materialTag = p.materials ? p.materials.split(",")[0].trim() : "Инженерный массив";
     const hasHoverImg = p.images && p.images.length > 1;
@@ -2090,8 +2106,8 @@
       <div class="product-card-sub">${p.subtitle || p.shortDescr || ""}</div>
       <div class="product-card-price">
         <div class="price-primary-row">
-          <span class="price-current">${hasPriceRange ? "от " : ""}${formatPrice(discountedUnitPrice(p.price, Number(state.siteDiscountPercent) || 0))}</span>
-          ${(Number(state.siteDiscountPercent) || 0) > 0 ? `<span class="old-price">${formatPrice(p.price)}</span><span class="card-discount-pill"><span class="discount-pill-tag">−${Number(state.siteDiscountPercent)}%</span></span>` : resolveDisplayOldPrice(p, null, p.price) > 0 ? `<span class="old-price">${formatPrice(resolveDisplayOldPrice(p, null, p.price))}</span>` : ""}
+          <span class="price-current">${hasPriceRange ? "от " : ""}${formatPrice(discountedUnitPrice(startingPrice, Number(state.siteDiscountPercent) || 0))}</span>
+          ${(Number(state.siteDiscountPercent) || 0) > 0 ? `<span class="old-price">${formatPrice(startingPrice)}</span><span class="card-discount-pill"><span class="discount-pill-tag">−${Number(state.siteDiscountPercent)}%</span></span>` : oldPrice > 0 ? `<span class="old-price">${formatPrice(oldPrice)}</span>` : ""}
         </div>
       </div>
       <div class="card-stock-indicator ${stockBadgeInfo.cls}">
@@ -2932,7 +2948,7 @@
     const step3Choice = QUIZ_DATA.steps[2].options.find((o) => o.val === state.quiz.answers.focusPriority) || QUIZ_DATA.steps[2].options[0];
     const recommendedLength = step1Choice.shelf === "116" ? "116 см" : "85 см";
     const shelfProduct = GEEKNOOK_DATA.boards.find((b) => b.id === "focus-station-oak") || GEEKNOOK_DATA.boards[0];
-    const shelfPrice = shelfProduct.optionPrices && shelfProduct.optionPrices[recommendedLength] || (recommendedLength === "116 см" ? 17499 : 12499);
+    const shelfPrice = shelfProduct.optionPrices && shelfProduct.optionPrices[recommendedLength] || (recommendedLength === "116 см" ? 11990 : 9990);
     const addonList = [];
     if (step2Choice.addon) {
       const a = GEEKNOOK_DATA.accessories.find((x) => x.id === step2Choice.addon);
@@ -3117,7 +3133,7 @@
         </ul>
         <div class="bundle-footer-row">
           <div class="bundle-prices-col">
-            <span class="bundle-old-price">${formatPrice(b.price)}</span>
+            <span class="bundle-old-price">${formatPrice(b.oldPrice)}</span>
             <span class="bundle-current-price">${formatPrice(b.price)}</span>
             <span class="bundle-savings-tag">${escapeHTML(b.savings)}</span>
           </div>
@@ -3212,14 +3228,14 @@
       return Math.round(Number(bundle.oldPrice));
     }
     const optStr = String(item.option || "");
-    if (optStr.startsWith("В комплекте со скидкой 15%")) {
+    if (/^В комплекте со скидкой (?:15|25)%/.test(optStr)) {
       const sizeMatch = optStr.match(/\(([^)]+)\)/);
       const variantOpt = sizeMatch ? sizeMatch[1] : optStr;
       const variant = typeof GEEKNOOK_DATA !== "undefined" && typeof GEEKNOOK_DATA.getVariant === "function" ? GEEKNOOK_DATA.getVariant(item.id, variantOpt) : null;
       const prod = !variant && typeof GEEKNOOK_DATA !== "undefined" && Array.isArray(GEEKNOOK_DATA.allProducts) ? GEEKNOOK_DATA.allProducts.find((p) => p.id === item.id) : null;
       const fullPrice = Number(variant?.price ?? prod?.price) || 0;
       if (fullPrice > baseUnit) return Math.round(fullPrice);
-      if (baseUnit > 0) return Math.round(baseUnit / 0.85);
+      if (baseUnit > 0) return Math.round(baseUnit / 0.75);
     }
     return Math.round(baseUnit);
   };
@@ -3711,14 +3727,14 @@
       if (hasShelf && !hasMat) {
         const selectedMatId = state.selectedBundleMatId || "desk-mat-dark";
         const matOptions = [
-          { id: "desk-mat-dark", name: "Тёмный фетр", size: "80 × 40 см", price: 1e3, discPrice: 850, img: "images/products/20240404-01.webp" },
-          { id: "desk-mat-light", name: "Серый меланж", size: "80 × 40 см", price: 1e3, discPrice: 850, img: "images/products/20240408-01.webp" },
-          { id: "desk-mat-xl", name: "XL Формат", size: "120 × 60 см", price: 2e3, discPrice: 1700, img: "images/products/20240403-01.webp" }
+          { id: "desk-mat-dark", name: "Тёмный фетр", size: "80 × 40 см", price: 1190, discPrice: 893, img: "images/products/20240404-01.webp" },
+          { id: "desk-mat-light", name: "Серый меланж", size: "80 × 40 см", price: 1190, discPrice: 893, img: "images/products/20240408-01.webp" },
+          { id: "desk-mat-xl", name: "XL Формат", size: "120 × 60 см", price: 2999, discPrice: 2249, img: "images/products/20240403-01.webp" }
         ];
         for (const mat of matOptions) {
           const variant = GEEKNOOK_DATA.getVariant(mat.id, mat.size);
           mat.price = variant?.price ?? mat.price;
-          mat.discPrice = discountedUnitPrice(mat.price, 15);
+          mat.discPrice = discountedUnitPrice(mat.price, 25);
           mat.stock = variant?.stock;
         }
         const curMat = matOptions.find((m) => m.id === selectedMatId) || matOptions[0];
@@ -3727,7 +3743,7 @@
           <div class="cart-bundle-header">
             <div class="cart-bundle-badge">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-              <span>Комплект · Скидка 15%</span>
+              <span>Комплект · Скидка 25%</span>
             </div>
             <div class="cart-bundle-title">Коврик Desk Mat к полке</div>
           </div>
@@ -3748,7 +3764,7 @@
                   <span class="bundle-price-old">${formatPrice(curMat.price)}</span>
                 </div>
                 <button type="button" class="btn-bundle-add" ${curMat.stock === 0 ? "disabled" : ""} onclick="window.geekNookApp.addBundleMatToCart('${curMat.id}', '${curMat.size}', ${curMat.discPrice})">
-                  ${curMat.stock === 0 ? "Нет в наличии" : "+ В комплект (-15%)"}
+                  ${curMat.stock === 0 ? "Нет в наличии" : "+ В комплект (-25%)"}
                 </button>
               </div>
             </div>
@@ -3799,7 +3815,7 @@
       btnTextEl.textContent = "Оформить";
     } else {
       titleEl.textContent = "Focus Station 22 мм";
-      priceEl.textContent = "от 12 499 ₽";
+      priceEl.textContent = "от 9 990 ₽";
       if (badgeEl) badgeEl.textContent = "Дуб & Д16Т";
       btnTextEl.textContent = "В каталог";
     }
@@ -3861,9 +3877,9 @@
     const matProduct = typeof GEEKNOOK_DATA !== "undefined" && GEEKNOOK_DATA.allProducts ? GEEKNOOK_DATA.allProducts.find((p) => p.id === matId) : null;
     const title = matProduct ? matProduct.title : "Коврик Desk Mat";
     const variant = GEEKNOOK_DATA.getVariant(matId, sizeStr || "80 × 40 см");
-    const price = variant ? Math.round((variant.price ?? matProduct.price) * 0.85) : customPrice || 1274;
+    const price = variant ? Math.round((variant.price ?? matProduct.price) * 0.75) : customPrice || Math.round(1190 * 0.75);
     const image = matProduct && matProduct.images && matProduct.images[0] ? matProduct.images[0] : "images/products/20240404-01.webp";
-    const option = `В комплекте со скидкой 15% (${sizeStr || "80 × 40 см"})`;
+    const option = `В комплекте со скидкой 25% (${sizeStr || "80 × 40 см"})`;
     if (!checkStock([{ id: matId, option }])) return;
     const cartKey = `${matId}_${option}`;
     const existing = state.cart.find((i) => i.cartKey === cartKey);
@@ -3882,7 +3898,7 @@
     }
     saveCart();
     triggerBadgeBounce();
-    showToast(`«${title}» добавлен в комплект со скидкой 15%`, "success");
+    showToast(`«${title}» добавлен в комплект со скидкой 25%`, "success");
     updateCartUI();
   };
   var openCartDrawer = () => {
@@ -4689,7 +4705,18 @@
       quantity: parseInt(orderPayload.quantity, 10) || 1
     }] : Array.isArray(orderPayload.items) && orderPayload.items.length > 0 ? orderPayload.items : [{ id: "gamepad-stand", title: "Gamepad Stand", price: 2990, quantity: 1 }];
     const sitePercent = orderPayload.discount_percent !== void 0 ? Math.max(0, Math.min(90, Number(orderPayload.discount_percent) || 0)) : Math.max(0, Math.min(90, Number(state.siteDiscountPercent) || 0));
-    const cartSubtotal = rawItems.reduce((sum, i) => sum + (Number(i.price) || 0) * (parseInt(i.quantity, 10) || 1), 0);
+    const normalizedItems = rawItems.map((item) => {
+      const optStr = String(item?.option || "");
+      if (!/^В комплекте со скидкой (?:15|25)%/.test(optStr)) return item;
+      const fullPrice = resolveItemCatalogPrice(item);
+      const discountedPrice = fullPrice > 0 ? Math.round(fullPrice * 0.75) : Math.max(0, Math.round(Number(item.price) || 0));
+      return {
+        ...item,
+        price: discountedPrice,
+        option: optStr.replace(/^В комплекте со скидкой (?:15|25)%/, "В комплекте со скидкой 25%")
+      };
+    });
+    const cartSubtotal = normalizedItems.reduce((sum, i) => sum + (Number(i.price) || 0) * (parseInt(i.quantity, 10) || 1), 0);
     const rawPromoCode = orderPayload.promo_code !== void 0 ? String(orderPayload.promo_code || "").trim().toUpperCase() : isQuickBuy ? "" : String(state.activePromoCode || safeStorage.getItem("geeknook_promo") || "").trim().toUpperCase();
     let promoDiscount = 0;
     let promoLabel = "";
@@ -4717,7 +4744,7 @@
       promoLabel = meta?.label || (promoDiscount > 0 ? `${rawPromoCode} (−${promoDiscount}%)` : rawPromoCode);
     }
     const promoCode = promoDiscount > 0 ? rawPromoCode : "";
-    const lines = rawItems.map((item) => {
+    const lines = normalizedItems.map((item) => {
       const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
       const baseUnit = Math.max(0, Math.round(Number(item.price) || 0));
       const catalogUnit = Math.max(baseUnit, resolveItemCatalogPrice(item));
@@ -6812,9 +6839,9 @@
       subtitle: "Оптимальный сетап для продуктовой разработки",
       discountPercent: 15,
       itemsPerPlace: [
-        { name: "Focus Station 85 / 116 (Дуб / Орех)", price: 14999 },
-        { name: "Держатель ноутбука Laptop Stand Open", price: 3e3 },
-        { name: "Кронштейн для наушников Headphone Stand", price: 1500 }
+        { name: "Focus Station 85 / 116 (Дуб / Орех)", price: 10990 },
+        { name: "Держатель ноутбука Laptop Stand Open", price: 2590 },
+        { name: "Кронштейн для наушников Headphone Stand", price: 1990 }
       ]
     };
     const basePlaceCost = tier.itemsPerPlace.reduce((sum, item) => sum + item.price, 0);
@@ -8264,7 +8291,7 @@
       {
         id: "action-bundles",
         category: "Инструменты",
-        title: "Готовые инженерные комплекты (-15%)",
+        title: "Готовые инженерные комплекты (-25%)",
         sub: "Developer Pro, Creator Studio, Minimalist Focus",
         badge: "Скидки",
         icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"></polyline><line x1="1" y1="3" x2="23" y2="3"></line><path d="M10 12h4"></path></svg>',

@@ -71,7 +71,7 @@ export const getCommandItems = () => {
     {
       id: 'action-bundles',
       category: 'Инструменты',
-      title: 'Готовые инженерные комплекты (-15%)',
+      title: 'Готовые инженерные комплекты (-25%)',
       sub: 'Developer Pro, Creator Studio, Minimalist Focus',
       badge: 'Скидки',
       icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"></polyline><line x1="1" y1="3" x2="23" y2="3"></line><path d="M10 12h4"></path></svg>',

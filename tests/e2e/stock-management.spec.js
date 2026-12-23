@@ -74,8 +74,8 @@ test.describe('Live Stock Management & Cloudflare Worker Security', () => {
     expect(publicSummary.light80).toMatchObject({ stock: 1, capped: false });
     // Large stock counts must be capped at 6 in public products-data.js
     expect(publicSummary.light100).toMatchObject({ stock: 6, capped: true });
-    expect(publicSummary.switchPad).toMatchObject({ stock: 6, capped: true, price: 1500 });
-    expect(publicSummary.iphoneWalnut).toMatchObject({ stock: 6, capped: true, price: 3000 });
+    expect(publicSummary.switchPad).toMatchObject({ stock: 6, capped: true, price: 1990 });
+    expect(publicSummary.iphoneWalnut).toMatchObject({ stock: 6, capped: true, price: 3390 });
     expect(publicSummary.doubleMatStock).toBe(0);
     expect(publicSummary.magCatchStock).toBe(0);
     expect(publicSummary.stealthKitStock).toBe(0);
@@ -109,6 +109,43 @@ test.describe('Live Stock Management & Cloudflare Worker Security', () => {
     await page.goto('/kabel-menedzhment.html', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#magnetic-cable-catch .btn-card-buy')).toBeDisabled();
     await expect(page.locator('#stealth-cable-kit .btn-card-buy')).toBeDisabled();
+  });
+
+  test('stock sync keeps the catalog price for the current snapshot hash and accepts price and stock for a new hash', async ({ page }) => {
+    let phase = 'old';
+    await page.route('http://127.0.0.1:18788/stock', async route => {
+      const payload = phase === 'old'
+        ? { snapshotHash: '70393d1f9c89dacb', price: 12499, stock: 3 }
+        : { snapshotHash: 'f0e1d2c3b4a59687', price: 13499, stock: 5 };
+      await route.fulfill({
+        json: {
+          ok: true,
+          success: true,
+          mode: 'public',
+          capped: true,
+          snapshotHash: payload.snapshotHash,
+          items: { '202404201': { code: '202404201', price: payload.price, stock: payload.stock, capped: false } }
+        }
+      });
+    });
+    await page.addInitScript((url) => {
+      window.GEEKNOOK_STOCK_API_URL = url;
+    }, 'http://127.0.0.1:18788/stock');
+
+    await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.GEEKNOOK_DATA?.stock?.getMeta().serverConnected);
+    const variant = () => page.evaluate(() => {
+      const v = window.GEEKNOOK_DATA.getVariant('focus-station-walnut', '85 см');
+      return { price: v.price, stock: v.stock };
+    });
+
+    // The stale price from the already-deployed snapshot must not overwrite the new TP price.
+    await expect.poll(variant).toEqual({ price: 9990, stock: 3 });
+
+    phase = 'new';
+    const synced = await page.evaluate(() => window.GEEKNOOK_DATA.stock.syncWithServer());
+    expect(synced?.snapshotHash).toBe('f0e1d2c3b4a59687');
+    await expect.poll(variant).toEqual({ price: 13499, stock: 5 });
   });
 
   test('Cloudflare Worker deducts stock atomically across reloads and authenticates stock.html server-side', async ({ page }) => {

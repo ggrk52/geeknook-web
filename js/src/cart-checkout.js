@@ -18,7 +18,7 @@ export const resolveItemCatalogPrice = (item) => {
     return Math.round(Number(bundle.oldPrice));
   }
   const optStr = String(item.option || '');
-  if (optStr.startsWith('В комплекте со скидкой 15%')) {
+  if (/^В комплекте со скидкой (?:15|25)%/.test(optStr)) {
     const sizeMatch = optStr.match(/\(([^)]+)\)/);
     const variantOpt = sizeMatch ? sizeMatch[1] : optStr;
     const variant = (typeof GEEKNOOK_DATA !== 'undefined' && typeof GEEKNOOK_DATA.getVariant === 'function')
@@ -29,7 +29,7 @@ export const resolveItemCatalogPrice = (item) => {
       : null;
     const fullPrice = Number(variant?.price ?? prod?.price) || 0;
     if (fullPrice > baseUnit) return Math.round(fullPrice);
-    if (baseUnit > 0) return Math.round(baseUnit / 0.85);
+    if (baseUnit > 0) return Math.round(baseUnit / 0.75);
   }
   return Math.round(baseUnit);
 };
@@ -594,14 +594,14 @@ export const updateCartUI = () => {
     if (hasShelf && !hasMat) {
       const selectedMatId = state.selectedBundleMatId || 'desk-mat-dark';
       const matOptions = [
-        { id: 'desk-mat-dark', name: 'Тёмный фетр', size: '80 × 40 см', price: 1000, discPrice: 850, img: 'images/products/20240404-01.webp' },
-        { id: 'desk-mat-light', name: 'Серый меланж', size: '80 × 40 см', price: 1000, discPrice: 850, img: 'images/products/20240408-01.webp' },
-        { id: 'desk-mat-xl', name: 'XL Формат', size: '120 × 60 см', price: 2000, discPrice: 1700, img: 'images/products/20240403-01.webp' }
+        { id: 'desk-mat-dark', name: 'Тёмный фетр', size: '80 × 40 см', price: 1190, discPrice: 893, img: 'images/products/20240404-01.webp' },
+        { id: 'desk-mat-light', name: 'Серый меланж', size: '80 × 40 см', price: 1190, discPrice: 893, img: 'images/products/20240408-01.webp' },
+        { id: 'desk-mat-xl', name: 'XL Формат', size: '120 × 60 см', price: 2999, discPrice: 2249, img: 'images/products/20240403-01.webp' }
       ];
       for (const mat of matOptions) {
         const variant = GEEKNOOK_DATA.getVariant(mat.id, mat.size);
         mat.price = variant?.price ?? mat.price;
-        mat.discPrice = discountedUnitPrice(mat.price, 15);
+        mat.discPrice = discountedUnitPrice(mat.price, 25);
         mat.stock = variant?.stock;
       }
       const curMat = matOptions.find(m => m.id === selectedMatId) || matOptions[0];
@@ -611,7 +611,7 @@ export const updateCartUI = () => {
           <div class="cart-bundle-header">
             <div class="cart-bundle-badge">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-              <span>Комплект · Скидка 15%</span>
+              <span>Комплект · Скидка 25%</span>
             </div>
             <div class="cart-bundle-title">Коврик Desk Mat к полке</div>
           </div>
@@ -632,7 +632,7 @@ export const updateCartUI = () => {
                   <span class="bundle-price-old">${formatPrice(curMat.price)}</span>
                 </div>
                 <button type="button" class="btn-bundle-add" ${curMat.stock === 0 ? 'disabled' : ''} onclick="window.geekNookApp.addBundleMatToCart('${curMat.id}', '${curMat.size}', ${curMat.discPrice})">
-                  ${curMat.stock === 0 ? 'Нет в наличии' : '+ В комплект (-15%)'}
+                  ${curMat.stock === 0 ? 'Нет в наличии' : '+ В комплект (-25%)'}
                 </button>
               </div>
             </div>
@@ -691,7 +691,7 @@ export const updateStickyBuyBarUI = () => {
     btnTextEl.textContent = 'Оформить';
   } else {
     titleEl.textContent = 'Focus Station 22 мм';
-    priceEl.textContent = 'от 12 499 ₽';
+    priceEl.textContent = 'от 9 990 ₽';
     if (badgeEl) badgeEl.textContent = 'Дуб & Д16Т';
     btnTextEl.textContent = 'В каталог';
   }
@@ -763,11 +763,11 @@ export const addBundleMatToCart = (matId, sizeStr, customPrice) => {
     : null;
   const title = matProduct ? matProduct.title : 'Коврик Desk Mat';
   const variant = GEEKNOOK_DATA.getVariant(matId, sizeStr || '80 × 40 см');
-  const price = variant ? Math.round((variant.price ?? matProduct.price) * 0.85) : customPrice || 1274;
+  const price = variant ? Math.round((variant.price ?? matProduct.price) * 0.75) : (customPrice || Math.round(1190 * 0.75));
   const image = (matProduct && matProduct.images && matProduct.images[0]) 
     ? matProduct.images[0] 
     : 'images/products/20240404-01.webp';
-  const option = `В комплекте со скидкой 15% (${sizeStr || '80 × 40 см'})`;
+  const option = `В комплекте со скидкой 25% (${sizeStr || '80 × 40 см'})`;
   if (!checkStock([{ id: matId, option }])) return;
   const cartKey = `${matId}_${option}`;
 
@@ -787,7 +787,7 @@ export const addBundleMatToCart = (matId, sizeStr, customPrice) => {
   }
   saveCart();
   triggerBadgeBounce();
-  showToast(`«${title}» добавлен в комплект со скидкой 15%`, 'success');
+  showToast(`«${title}» добавлен в комплект со скидкой 25%`, 'success');
   updateCartUI();
 };
 
@@ -1715,7 +1715,19 @@ export const calculateOrderPricing = (orderPayload = {}) => {
     ? (Math.max(0, Math.min(90, Number(orderPayload.discount_percent) || 0)))
     : (Math.max(0, Math.min(90, Number(state.siteDiscountPercent) || 0)));
 
-  const cartSubtotal = rawItems.reduce((sum, i) => sum + ((Number(i.price) || 0) * (parseInt(i.quantity, 10) || 1)), 0);
+  const normalizedItems = rawItems.map(item => {
+    const optStr = String(item?.option || '');
+    if (!/^В комплекте со скидкой (?:15|25)%/.test(optStr)) return item;
+    const fullPrice = resolveItemCatalogPrice(item);
+    const discountedPrice = fullPrice > 0 ? Math.round(fullPrice * 0.75) : Math.max(0, Math.round(Number(item.price) || 0));
+    return {
+      ...item,
+      price: discountedPrice,
+      option: optStr.replace(/^В комплекте со скидкой (?:15|25)%/, 'В комплекте со скидкой 25%')
+    };
+  });
+
+  const cartSubtotal = normalizedItems.reduce((sum, i) => sum + ((Number(i.price) || 0) * (parseInt(i.quantity, 10) || 1)), 0);
 
   const rawPromoCode = orderPayload.promo_code !== undefined
     ? String(orderPayload.promo_code || '').trim().toUpperCase()
@@ -1750,7 +1762,7 @@ export const calculateOrderPricing = (orderPayload = {}) => {
 
   const promoCode = promoDiscount > 0 ? rawPromoCode : '';
 
-  const lines = rawItems.map(item => {
+  const lines = normalizedItems.map(item => {
     const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
     const baseUnit = Math.max(0, Math.round(Number(item.price) || 0));
     const catalogUnit = Math.max(baseUnit, resolveItemCatalogPrice(item));

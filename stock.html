@@ -948,7 +948,7 @@
 
   <div class="toast-bar" id="stockToast" role="status" aria-live="polite"></div>
 
-  <script src="js/products-data.js"></script>
+  <script src="js/products-data.js?v=2.9.29"></script>
   <script>
     'use strict';
 
@@ -1428,6 +1428,7 @@
       const idxDesc = headers.indexOf('Description');
       const idxStock = headers.indexOf('Free Stock');
       const idxPrice = headers.indexOf('РРЦ');
+      const idxTpPrice = headers.indexOf('Цена ТП');
       const idxSpent = headers.indexOf('Расход');
       if (idxCode === -1 || idxStock === -1) throw new Error('Нужны колонки Code и Free Stock');
       const items = {};
@@ -1447,8 +1448,11 @@
         const existing = adminPayload?.items?.[code];
         const spent = idxSpent !== -1 ? integer(cols[idxSpent], 'Расход') : (existing?.totalSpent ?? 0);
         const name = (idxDesc !== -1 && cols[idxDesc]) || existing?.name || ('Товар ' + code);
-        const price = integer(idxPrice !== -1 ? cols[idxPrice] : existing?.price, 'РРЦ');
-        if (!price) throw new Error('Строка ' + (i + 1) + ': РРЦ должна быть положительной');
+        const tpPrice = idxTpPrice !== -1 ? cols[idxTpPrice] : '';
+        const useTpPrice = tpPrice !== '';
+        const priceField = useTpPrice ? 'Цена ТП' : 'РРЦ';
+        const price = integer(useTpPrice ? tpPrice : (idxPrice !== -1 ? cols[idxPrice] : existing?.price), priceField);
+        if (!price) throw new Error('Строка ' + (i + 1) + ': ' + priceField + ' должна быть положительной');
         const lower = name.toLowerCase();
         const category = lower.includes('подставка под монитор') || lower.includes('focus station') ? 'Подставки'
           : (lower.includes('коврик') || lower.includes('mouse pad') ? 'Коврики' : 'Кронштейны и модули');

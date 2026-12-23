@@ -63,7 +63,11 @@ function syncIndexHtml(catalog, diffs) {
     (full, prefix, id, currentText, suffix) => {
       const item = catalog.byId.get(id);
       if (!item) return full;
-      const expected = (item.category === 'boards' && item.optionPrices ? 'от ' : '') + formatRub(item.price);
+      const options = item.options?.lengths || item.options?.sizes || item.options?.variants || [''];
+      const prices = options.map(option => Number(item.optionPrices?.[option] ?? item.price) || 0);
+      const minPrice = Math.min(...prices);
+      const varies = new Set(prices).size > 1;
+      const expected = (varies ? 'от ' : '') + formatRub(minPrice);
       if (currentText.trim() !== expected) {
         diffs.push(`index.html [${id}]: "${currentText.trim()}" -> "${expected}"`);
       }

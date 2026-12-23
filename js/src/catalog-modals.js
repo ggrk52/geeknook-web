@@ -20,13 +20,16 @@ const resolveDisplayOldPrice = (product, optionLabel, basePrice) => {
 
 // --- PRODUCT CARD COMPONENT ---
 export const renderProductCard = (p, idx = 0) => {
-  const variants = p.skus ? Object.values(p.skus) : [p];
   const totalStock = getProductTotalStock(p);
   const unavailable = totalStock <= 0;
   const stockBadgeInfo = formatStockBadgeInfo(totalStock);
   const availability = stockBadgeInfo.text;
-  const hasPriceRange = (p.options?.lengths || p.options?.sizes || p.options?.variants)
-    && new Set(variants.map(v => v.price ?? p.price)).size > 1;
+  const optionLabels = p.options?.lengths || p.options?.sizes || p.options?.variants || [''];
+  const optionPrices = optionLabels.map(label => Number(p.optionPrices?.[label] ?? p.price) || 0);
+  const startingPrice = Math.min(...optionPrices);
+  const hasPriceRange = new Set(optionPrices).size > 1;
+  const priceOption = Object.keys(p.optionPrices || {}).find(key => Number(p.optionPrices[key]) === startingPrice);
+  const oldPrice = resolveDisplayOldPrice(p, priceOption, startingPrice);
   const badgeHtml = p.badge ? `<span class="card-badge">${p.badge}</span>` : '';
   const materialTag = p.materials ? p.materials.split(',')[0].trim() : 'Инженерный массив';
   const hasHoverImg = p.images && p.images.length > 1;
@@ -117,10 +120,10 @@ export const renderProductCard = (p, idx = 0) => {
       <div class="product-card-sub">${p.subtitle || p.shortDescr || ''}</div>
       <div class="product-card-price">
         <div class="price-primary-row">
-          <span class="price-current">${hasPriceRange ? 'от ' : ''}${formatPrice(discountedUnitPrice(p.price, Number(state.siteDiscountPercent) || 0))}</span>
+          <span class="price-current">${hasPriceRange ? 'от ' : ''}${formatPrice(discountedUnitPrice(startingPrice, Number(state.siteDiscountPercent) || 0))}</span>
           ${(Number(state.siteDiscountPercent) || 0) > 0
-            ? `<span class="old-price">${formatPrice(p.price)}</span><span class="card-discount-pill"><span class="discount-pill-tag">−${Number(state.siteDiscountPercent)}%</span></span>`
-            : (resolveDisplayOldPrice(p, null, p.price) > 0 ? `<span class="old-price">${formatPrice(resolveDisplayOldPrice(p, null, p.price))}</span>` : '')}
+            ? `<span class="old-price">${formatPrice(startingPrice)}</span><span class="card-discount-pill"><span class="discount-pill-tag">−${Number(state.siteDiscountPercent)}%</span></span>`
+            : (oldPrice > 0 ? `<span class="old-price">${formatPrice(oldPrice)}</span>` : '')}
         </div>
       </div>
       <div class="card-stock-indicator ${stockBadgeInfo.cls}">
@@ -1198,7 +1201,7 @@ export const renderQuizResult = (container) => {
 
   const recommendedLength = step1Choice.shelf === '116' ? '116 см' : '85 см';
   const shelfProduct = GEEKNOOK_DATA.boards.find(b => b.id === 'focus-station-oak') || GEEKNOOK_DATA.boards[0];
-  const shelfPrice = (shelfProduct.optionPrices && shelfProduct.optionPrices[recommendedLength]) || (recommendedLength === '116 см' ? 17499 : 12499);
+  const shelfPrice = (shelfProduct.optionPrices && shelfProduct.optionPrices[recommendedLength]) || (recommendedLength === '116 см' ? 11990 : 9990);
 
   const addonList = [];
   if (step2Choice.addon) {
@@ -1409,7 +1412,7 @@ export const renderBundles = () => {
         </ul>
         <div class="bundle-footer-row">
           <div class="bundle-prices-col">
-            <span class="bundle-old-price">${formatPrice(b.price)}</span>
+            <span class="bundle-old-price">${formatPrice(b.oldPrice)}</span>
             <span class="bundle-current-price">${formatPrice(b.price)}</span>
             <span class="bundle-savings-tag">${escapeHTML(b.savings)}</span>
           </div>

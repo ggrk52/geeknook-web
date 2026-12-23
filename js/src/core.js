@@ -231,6 +231,8 @@ export const sanitizeCart = (raw) => {
     let title = String(item.title || 'Товар GeekNook').trim();
     let option = String(item.option || 'Стандарт').trim();
     if (!option || option === 'undefined' || option === 'null') option = 'Стандарт';
+    // Migrate legacy 15% kit options to the current 25% retail kit discount.
+    option = option.replace(/^В комплекте со скидкой (?:15|25)%/, 'В комплекте со скидкой 25%');
 
     // Normalize legacy / duplicate names and IDs (specifically laptop stands from previous versions)
     const lowerTitle = title.toLowerCase();
@@ -244,20 +246,31 @@ export const sanitizeCart = (raw) => {
     }
 
     // Generate guaranteed unique key for this product+option combo
-    const cartKey = `${id || title}_${option}`;
+    let cartKey = `${id || title}_${option}`;
     const qty = parseInt(item.quantity, 10);
     const safeQty = (!isNaN(qty) && qty > 0) ? Math.min(99, qty) : 1;
     let price = typeof item.price === 'number' && item.price >= 0 ? item.price : 0;
     let image = item.image;
 
     // Auto-heal missing price or image from product catalog and sync with latest master prices
-    if (dataStore && dataStore.allProducts && id) {
+    const bundles = Array.isArray(dataStore?.bundles) ? dataStore.bundles : [];
+    const bundle = bundles.find(b => b.id === id || `bundle_${b.id}` === id);
+    if (bundle) {
+      id = bundle.id;
+      title = bundle.title || title;
+      if (Array.isArray(bundle.items) && bundle.items.length) {
+        option = `Комплект (${bundle.items.length} предм.)`;
+      }
+      cartKey = `bundle_${bundle.id}`;
+      price = Number(bundle.price) || price;
+      if (!image && bundle.image) image = bundle.image;
+    } else if (dataStore && dataStore.allProducts && id) {
       const found = dataStore.allProducts.find(p => p.id === id);
       if (found) {
         const variant = dataStore.getVariant(id, option);
         const catalogPrice = variant?.price ?? found.price;
-        price = option.startsWith('В комплекте со скидкой 15%')
-          ? Math.round(catalogPrice * 0.85)
+        price = option.startsWith('В комплекте со скидкой 25%')
+          ? Math.round(catalogPrice * 0.75)
           : catalogPrice + (option.includes(' + Шильдик (') ? 1200 : 0);
         if (!image && found.images && found.images[0]) image = found.images[0];
         title = found.title;
@@ -324,7 +337,7 @@ export const clampItemsToStock = (cartItems) => {
 export function reconcileMatOffer(items) {
   if (items.some(item => item.id?.startsWith('focus-station-') || item.id?.startsWith('board-'))) return;
   for (const mat of [...items]) {
-    const size = /^В комплекте со скидкой 15% \((.+)\)$/.exec(mat.option || '')?.[1];
+    const size = /^В комплекте со скидкой (?:15|25)% \((.+)\)$/.exec(mat.option || '')?.[1];
     if (!size || !mat.id?.startsWith('desk-mat-')) continue;
     const variant = GEEKNOOK_DATA.getVariant(mat.id, size);
     if (!variant) continue;

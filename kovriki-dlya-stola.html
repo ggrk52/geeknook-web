@@ -96,8 +96,8 @@
               "offers": {
                 "@type": "AggregateOffer",
                 "priceCurrency": "RUB",
-                "lowPrice": "1000",
-                "highPrice": "2000",
+                "lowPrice": "1190",
+                "highPrice": "1690",
                 "offerCount": 3
               }
             }
@@ -115,8 +115,8 @@
               "offers": {
                 "@type": "AggregateOffer",
                 "priceCurrency": "RUB",
-                "lowPrice": "1000",
-                "highPrice": "2000",
+                "lowPrice": "1190",
+                "highPrice": "1690",
                 "offerCount": 3
               }
             }
@@ -134,7 +134,7 @@
               "offers": {
                 "@type": "Offer",
                 "priceCurrency": "RUB",
-                "price": "2000"
+                "price": "2999"
               }
             }
           },
@@ -1154,7 +1154,7 @@
 
           <div class="card-footer">
             <div class="card-price-box">
-              <span class="price-main" id="light-price">1 000 ₽</span>
+              <span class="price-main" id="light-price">1 190 ₽</span>
               <span class="price-old" id="light-oldprice" style="font-size:0.9rem;color:var(--text-muted);text-decoration:line-through;margin-left:8px;">1 499 ₽</span>
             </div>
             <button type="button" class="btn-buy" onclick="addToCartMat('desk-mat-light', currentMatSizes['light'], this)">
@@ -1196,7 +1196,7 @@
 
           <div class="card-footer">
             <div class="card-price-box">
-              <span class="price-main" id="dark-price">1 000 ₽</span>
+              <span class="price-main" id="dark-price">1 190 ₽</span>
               <span class="price-old" id="dark-oldprice" style="font-size:0.9rem;color:var(--text-muted);text-decoration:line-through;margin-left:8px;">1 499 ₽</span>
             </div>
             <button type="button" class="btn-buy" onclick="addToCartMat('desk-mat-dark', currentMatSizes['dark'], this)">
@@ -1236,8 +1236,7 @@
 
           <div class="card-footer">
             <div class="card-price-box">
-              <span class="price-main">2 000 ₽</span>
-              <span class="price-old" style="font-size:0.9rem;color:var(--text-muted);text-decoration:line-through;margin-left:8px;">2 999 ₽</span>
+              <span class="price-main">2 999 ₽</span>
             </div>
             <button type="button" class="btn-buy" onclick="addToCartMat('desk-mat-xl', '120x60', this)">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
@@ -1560,20 +1559,20 @@
     <span id="toast-text">Товар добавлен в корзину</span>
   </div>
 
-  <script src="js/products-data.js"></script>
+  <script src="js/products-data.js?v=2.9.29"></script>
   <script>
     'use strict';
 
     const matSpecs = {
       light: {
-        '80x40': { price: '1 000 ₽', oldPrice: '1 499 ₽', dim: '80.0 × 40.0 × 0.4 см', sku: '20240408' },
-        '100x50': { price: '1 500 ₽', oldPrice: '2 499 ₽', dim: '100.0 × 50.0 × 0.4 см', sku: '20240410' },
-        '120x60': { price: '2 000 ₽', oldPrice: '2 999 ₽', dim: '120.0 × 60.0 × 0.4 см', sku: '20240411' }
+        '80x40': { price: '1 190 ₽', oldPrice: '1 499 ₽', dim: '80.0 × 40.0 × 0.4 см', sku: '20240408' },
+        '100x50': { price: '1 490 ₽', oldPrice: '2 499 ₽', dim: '100.0 × 50.0 × 0.4 см', sku: '20240410' },
+        '120x60': { price: '1 690 ₽', oldPrice: '2 999 ₽', dim: '120.0 × 60.0 × 0.4 см', sku: '20240411' }
       },
       dark: {
-        '80x40': { price: '1 000 ₽', oldPrice: '1 499 ₽', dim: '80.0 × 40.0 × 0.4 см', sku: '20240404' },
-        '100x50': { price: '1 500 ₽', oldPrice: '2 499 ₽', dim: '100.0 × 50.0 × 0.4 см', sku: '20240406' },
-        '120x60': { price: '2 000 ₽', oldPrice: '2 999 ₽', dim: '120.0 × 60.0 × 0.4 см', sku: '20240407' }
+        '80x40': { price: '1 190 ₽', oldPrice: '1 499 ₽', dim: '80.0 × 40.0 × 0.4 см', sku: '20240404' },
+        '100x50': { price: '1 490 ₽', oldPrice: '2 499 ₽', dim: '100.0 × 50.0 × 0.4 см', sku: '20240406' },
+        '120x60': { price: '1 690 ₽', oldPrice: '2 999 ₽', dim: '120.0 × 60.0 × 0.4 см', sku: '20240407' }
       }
     };
 
@@ -1749,7 +1748,7 @@
 
       let price = 1000;
       if (productId === 'desk-mat-xl') {
-        price = 2000;
+        price = 2999;
       } else if (productId === 'desk-mat-double') {
         price = 2000;
       } else {

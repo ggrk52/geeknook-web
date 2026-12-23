@@ -23,7 +23,7 @@ test('engraved stands keep separate texts and merge identical ones after reload'
     app.addConfiguredBundleToCart();
     return app.state.cart.map(row => [row.option, row.quantity, row.price]);
   });
-  expect(lines).toEqual([[expect.stringContaining('Anna'),2,13699],[expect.stringContaining('Boris'),1,13699]]);
+  expect(lines).toEqual([[expect.stringContaining('Anna'),2,11190],[expect.stringContaining('Boris'),1,11190]]);
 });
 
 test('removing the last stand restores the mat price through checkout and reload', async ({page}) => {
@@ -32,12 +32,12 @@ test('removing the last stand restores the mat price through checkout and reload
     app.addToCart('focus-station-oak','85 см',false);
     app.addBundleMatToCart('desk-mat-dark','80 × 40 см');
   });
-  expect(await page.evaluate(() => geekNookApp.state.cart[1].price)).toBe(850);
+  expect(await page.evaluate(() => geekNookApp.state.cart[1].price)).toBe(893);
   await page.evaluate(() => geekNookApp.removeCartItem('focus-station-oak'));
-  expect(await page.evaluate(() => geekNookApp.state.cart[0].price)).toBe(1000);
+  expect(await page.evaluate(() => geekNookApp.state.cart[0].price)).toBe(1190);
   await page.reload();
   await page.evaluate(() => geekNookApp.openCheckout());
-  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('1 000');
+  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('1 190');
 });
 
 test('late receipt for a previous cart leaves the replacement intact', async ({page}) => {

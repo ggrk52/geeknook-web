@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 test('Focus Station selection and checkout emit each funnel event once on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('#focus-station-walnut .price-current')).toContainText('12 499');
+  await expect(page.locator('#focus-station-walnut .price-current')).toContainText('9 990');
   await expect(page.locator('#focus-station-walnut .old-price')).toContainText('19 999');
   const openDetails = page.locator('#focus-station-walnut .btn-card-details');
   await openDetails.focus();
@@ -57,11 +57,11 @@ test('Focus Station selection and checkout emit each funnel event once on mobile
   await expect(drawer).toBeHidden();
   await expect(openCart).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#cartSubtotal')).toContainText('17 499');
+  await expect(page.locator('#cartSubtotal')).toContainText('11 990');
   await expect(page.locator('#cartDiscountRow')).toBeHidden();
   await page.getByRole('button', { name: 'Перейти к оформлению' }).click();
   await expect(page.locator('#checkoutItemsSummary')).toContainText('116 см');
-  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('17 499');
+  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('11 990');
   await expect(page.locator('#checkoutShippingVal')).toContainText('Бесплатно');
   await page.route('https://unpkg.com/**', route => route.abort());
   const openMap = page.getByRole('button', { name: 'Выбрать ПВЗ на карте' });
@@ -122,7 +122,33 @@ test('one remaining mat is shared between an individual item and a bundle', asyn
     return app.state.cart.map(({ id, option, price, quantity }) => ({ id, option, price, quantity }));
   });
   expect(cart).toHaveLength(2);
-  expect(cart[1]).toMatchObject({ id: 'desk-mat-light', option: '100 × 50 см', price: 1500, quantity: 1 });
+  expect(cart[1]).toMatchObject({ id: 'desk-mat-light', option: '100 × 50 см', price: 1490, quantity: 1 });
+});
+
+test('bundle cards and cart use the new TP-based bundle prices', async ({ page }) => {
+  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.geekNookApp && window.GEEKNOOK_DATA);
+  await expect(page.locator('#bundlesGrid .bundle-old-price')).toHaveText(['16 160 ₽', '20 969 ₽', '16 060 ₽']);
+  await expect(page.locator('#bundlesGrid .bundle-current-price')).toHaveText(['12 120 ₽', '15 727 ₽', '12 045 ₽']);
+
+  const bundles = await page.evaluate(() => {
+    const app = window.geekNookApp;
+    window.tcart = { products: [] };
+    const result = {};
+    for (const id of ['bundle-developer-pro', 'bundle-creator-studio', 'bundle-minimalist-focus']) {
+      app.clearCart();
+      app.addBundleToCart(id);
+      const item = app.state.cart.find(row => row.id === id);
+      result[id] = item ? { price: item.price, original: app.resolveItemCatalogPrice(item) } : null;
+    }
+    app.clearCart();
+    return result;
+  });
+  expect(bundles).toEqual({
+    'bundle-developer-pro': { price: 12120, original: 16160 },
+    'bundle-creator-studio': { price: 15727, original: 20969 },
+    'bundle-minimalist-focus': { price: 12045, original: 16060 }
+  });
 });
 
 test('unavailable variant disables purchase and totals match Tilda for multiple units', async ({ page }) => {
@@ -143,8 +169,8 @@ test('unavailable variant disables purchase and totals match Tilda for multiple 
     window.geekNookApp.closeModal('quickViewModal');
     window.geekNookApp.openCheckout();
   });
-  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('4 500');
-  expect(await page.evaluate(() => window.tcart.amount)).toBe(4500);
+  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('4 470');
+  expect(await page.evaluate(() => window.tcart.amount)).toBe(4470);
 });
 
 test('RRP totals work with Snake 5% promo and server-validated personal 25% promo (>= 7000 RUB)', async ({ page }) => {
@@ -168,22 +194,22 @@ test('RRP totals work with Snake 5% promo and server-validated personal 25% prom
     window.geekNookApp.openCartDrawer();
   });
 
-  // Site price 1 000 ₽ without 20% sitewide markdown
+  // Site price 1 190 ₽ without 20% sitewide markdown
   await expect(page.locator('#cartDiscountRow')).toBeHidden();
-  await expect(page.locator('#cartGrandTotal')).toContainText('1 000');
+  await expect(page.locator('#cartGrandTotal')).toContainText('1 190');
 
   // Personal 25% code rejected below 7000 RUB
   await page.locator('#promoInput').fill('GN-25-TEST');
   await page.getByRole('button', { name: 'Применить', exact: true }).click();
   await expect(page.locator('#cartPromoStatus')).toContainText('7 000');
 
-  // Earn & apply Snake 5% promo -> 1 000 -> 950
+  // Earn & apply Snake 5% promo -> 1 190 -> 1 131
   await page.evaluate(() => window.geekNookApp.applySnakePromo());
   await expect(page.locator('#cartDiscountLabel')).toContainText('SNAKE5 (−5%)');
-  await expect(page.locator('#cartGrandTotal')).toContainText('950');
-  expect(await page.evaluate(() => window.tcart.amount)).toBe(950);
+  await expect(page.locator('#cartGrandTotal')).toContainText('1 131');
+  expect(await page.evaluate(() => window.tcart.amount)).toBe(1131);
 
-  // Replace with 17 499 stand and apply personal 25% promo -> 13 124
+  // Replace with 11 990 stand and apply personal 25% promo -> 8 993
   await page.evaluate(() => {
     window.geekNookApp.removePromoCode();
     window.geekNookApp.removeCartItem(0);
@@ -192,11 +218,11 @@ test('RRP totals work with Snake 5% promo and server-validated personal 25% prom
   await page.locator('#promoInput').fill('GN-25-TEST');
   await page.getByRole('button', { name: 'Применить', exact: true }).click();
   await expect(page.locator('#cartDiscountLabel')).toContainText('GN-25-TEST (−25%)');
-  await expect(page.locator('#cartGrandTotal')).toContainText('13 124');
-  expect(await page.evaluate(() => window.tcart.amount)).toBe(13124);
+  await expect(page.locator('#cartGrandTotal')).toContainText('8 993');
+  expect(await page.evaluate(() => window.tcart.amount)).toBe(8993);
 
   await page.getByRole('button', { name: 'Перейти к оформлению' }).click();
-  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('13 124');
+  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('8 993');
   await expect(page.locator('#checkoutDiscountLabel')).toContainText('GN-25-TEST');
 });
 
@@ -266,7 +292,7 @@ test('QuickView announces variant switch via aria-live and focus management hold
   await chip116.click();
   await expect(modal.locator('#qvVariantStatus')).toHaveAttribute('aria-live', 'polite');
   await expect(modal.locator('#qvVariantStatus')).toContainText('Выбрано: 116 см');
-  await expect(modal.locator('#qvVariantStatus')).toContainText('17 499');
+  await expect(modal.locator('#qvVariantStatus')).toContainText('11 990');
 
   await page.keyboard.press('Escape');
   await expect(modal).toBeHidden();
@@ -324,7 +350,7 @@ test('Catalog product photos load cleanly and QuickView switches images and thum
   await modal.locator('.option-chip[data-val="Орех (Walnut)"]').click();
   await expect(modal.locator('#qvMainImg')).toHaveAttribute('src', /202404220-01\.webp/);
   await expect(modal.locator('.qv-verified-article')).toHaveText('202404220');
-  await expect(modal.locator('#qvPriceCurrent')).toContainText('3 000');
+  await expect(modal.locator('#qvPriceCurrent')).toContainText('3 390');
 
   // Check Desk Mat Light 80x40 -> 120x60 dimensional diagram thumb switch
   await page.evaluate(() => window.geekNookApp.openQuickView('desk-mat-light'));

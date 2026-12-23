@@ -105,7 +105,7 @@ test.describe('R2: Interactive Components & Catalog Mechanics', () => {
       // Site price with crossed-out RRP, without sitewide promo discount badge
       await expect(modal.locator('#qvPriceOld')).toContainText('24 999');
       await expect(modal.locator('#qvDiscountBadge')).toHaveCount(0);
-      expect(updatedPrice.replace(/\s+/g, ' ')).toContain('17 499');
+      expect(updatedPrice.replace(/\s+/g, ' ')).toContain('11 990');
 
       // Click back to 85 cm
       await chip85.click();
