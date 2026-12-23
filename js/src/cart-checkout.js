@@ -434,8 +434,6 @@ export const updateCartUI = () => {
   const discountEl = document.getElementById('cartDiscount');
   const shippingEl = document.getElementById('cartShipping');
   const grandTotalEl = document.getElementById('cartGrandTotal');
-  const progressFill = document.getElementById('shippingProgressBar');
-  const progressText = document.getElementById('shippingProgressText');
 
   const totalCount = state.cart.reduce((sum, i) => sum + (parseInt(i.quantity, 10) || 0), 0);
   if (badge) {
@@ -476,24 +474,15 @@ export const updateCartUI = () => {
       ? describeCartPromotion(sitePercent, promoPercent, activePromo, discountAmount)
       : 'Скидка';
   }
-  const cartPromoBanner = document.getElementById('cartPromoBanner');
-  const cartPromoBannerBadge = document.getElementById('cartPromoBannerBadge');
-  const cartPromoBannerText = document.getElementById('cartPromoBannerText');
-  if (cartPromoBanner) {
-    if (discountAmount > 0) {
-      cartPromoBanner.style.display = 'flex';
-      if (cartPromoBannerBadge) cartPromoBannerBadge.textContent = discountBadge || 'СКИДКА';
-      if (cartPromoBannerText) {
-        cartPromoBannerText.textContent = activePromo
-          ? `Промокод ${activePromo} (−${promoPercent}%) применён к заказу`
-          : `Скидка ${sitePercent}% применена к заказу`;
-      }
-    } else {
-      cartPromoBanner.style.display = 'none';
-    }
-  }
   if (shippingEl) shippingEl.textContent = 'Бесплатно';
   if (grandTotalEl) grandTotalEl.textContent = formatPrice(grandTotal);
+
+  // Cart summary and footer are hidden for an empty cart
+  const isCartEmpty = state.cart.length === 0;
+  const cartSummary = document.getElementById('cartSummary');
+  const cartFooter = document.getElementById('cartFooter');
+  if (cartSummary) cartSummary.style.display = isCartEmpty ? 'none' : '';
+  if (cartFooter) cartFooter.style.display = isCartEmpty ? 'none' : '';
 
   // Sync Cart Drawer Promo Box UI
   const cartPromoRow = document.getElementById('cartPromoRow');
@@ -502,10 +491,12 @@ export const updateCartUI = () => {
   const promoInput = document.getElementById('promoInput');
   const cartPromoHintRow = document.getElementById('cartPromoHintRow');
   const cartPromoStatus = document.getElementById('cartPromoStatus');
+  const discountRemoveBtn = document.getElementById('cartDiscountRemoveBtn');
+  const promoNotApplied = Boolean(activePromo && promoData && (promoConditionUnmet || discountAmount <= 0 || isCartEmpty));
 
   if (activePromo && promoData) {
     if (cartPromoRow) cartPromoRow.style.display = 'none';
-    if (cartPromoApplied) cartPromoApplied.style.display = 'flex';
+    if (cartPromoApplied) cartPromoApplied.style.display = promoNotApplied ? 'flex' : 'none';
     if (cartPromoTag) cartPromoTag.textContent = `✓ ${promoData.label || `${activePromo} (−${rawPromoPercent}%)`}`;
     if (promoInput) promoInput.value = '';
     if (cartPromoHintRow) cartPromoHintRow.style.display = 'none';
@@ -513,6 +504,9 @@ export const updateCartUI = () => {
     if (cartPromoRow) cartPromoRow.style.display = 'flex';
     if (cartPromoApplied) cartPromoApplied.style.display = 'none';
     if (cartPromoHintRow) cartPromoHintRow.style.display = 'block';
+  }
+  if (discountRemoveBtn) {
+    discountRemoveBtn.style.display = (activePromo && discountAmount > 0 && !promoNotApplied) ? 'inline-flex' : 'none';
   }
 
   if (cartPromoStatus) {
@@ -530,11 +524,6 @@ export const updateCartUI = () => {
       cartPromoStatus.style.display = 'none';
       cartPromoStatus.textContent = '';
     }
-  }
-
-  if (progressFill && progressText) {
-    progressFill.style.width = '100%';
-    progressText.textContent = 'Доставка бесплатная';
   }
 
   // Render cart items
@@ -612,9 +601,9 @@ export const updateCartUI = () => {
     if (hasShelf && !hasMat) {
       const selectedMatId = state.selectedBundleMatId || 'desk-mat-dark';
       const matOptions = [
-        { id: 'desk-mat-dark', name: 'Тёмный фетр', size: '80 × 40 см', price: 1190, discPrice: 893, img: 'images/products/20240404-01.webp' },
-        { id: 'desk-mat-light', name: 'Серый меланж', size: '80 × 40 см', price: 1190, discPrice: 893, img: 'images/products/20240408-01.webp' },
-        { id: 'desk-mat-xl', name: 'XL Формат', size: '120 × 60 см', price: 2999, discPrice: 2249, img: 'images/products/20240403-01.webp' }
+        { id: 'desk-mat-dark', name: 'Тёмный фетр', shortName: 'Тёмный', size: '80 × 40 см', price: 1190, discPrice: 893, img: 'images/products/20240404-01.webp' },
+        { id: 'desk-mat-light', name: 'Серый меланж', shortName: 'Серый', size: '80 × 40 см', price: 1190, discPrice: 893, img: 'images/products/20240408-01.webp' },
+        { id: 'desk-mat-xl', name: 'XL Формат', shortName: 'XL', size: '120 × 60 см', price: 2999, discPrice: 2249, img: 'images/products/20240403-01.webp' }
       ];
       for (const mat of matOptions) {
         const variant = GEEKNOOK_DATA.getVariant(mat.id, mat.size);
@@ -629,9 +618,9 @@ export const updateCartUI = () => {
           <div class="cart-bundle-header">
             <div class="cart-bundle-badge">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-              <span>Комплект · Скидка 25%</span>
+              <span>−25%</span>
             </div>
-            <div class="cart-bundle-title">Коврик Desk Mat к полке</div>
+            <div class="cart-bundle-title">Коврик к подставке</div>
           </div>
           <div class="cart-bundle-desc">Премиальный акустический фетр и силиконовый грип защищают столешницу от царапин и завершают сетап Focus Station.</div>
           <div class="cart-bundle-content">
@@ -639,8 +628,8 @@ export const updateCartUI = () => {
             <div class="cart-bundle-controls">
               <div class="cart-bundle-variants">
                 ${matOptions.map(m => `
-                  <button type="button" class="bundle-variant-chip ${m.id === selectedMatId ? 'active' : ''}" onclick="window.geekNookApp.selectBundleMatVariant('${m.id}')">
-                    ${m.name}
+                  <button type="button" class="bundle-variant-chip ${m.id === selectedMatId ? 'active' : ''}" onclick="window.geekNookApp.selectBundleMatVariant('${m.id}')" aria-label="${m.name}, ${m.size}" aria-pressed="${m.id === selectedMatId ? 'true' : 'false'}">
+                    ${m.shortName}
                   </button>
                 `).join('')}
               </div>
@@ -650,18 +639,11 @@ export const updateCartUI = () => {
                   <span class="bundle-price-old">${formatPrice(curMat.price)}</span>
                 </div>
                 <button type="button" class="btn-bundle-add" ${curMat.stock === 0 ? 'disabled' : ''} onclick="window.geekNookApp.addBundleMatToCart('${curMat.id}', '${curMat.size}', ${curMat.discPrice})">
-                  ${curMat.stock === 0 ? 'Нет в наличии' : '+ В комплект (-25%)'}
+                  ${curMat.stock === 0 ? 'Нет в наличии' : 'Добавить'}
                 </button>
               </div>
             </div>
           </div>
-        </div>
-      `;
-    } else if (hasShelf && hasMat) {
-      bundleWrap.innerHTML = `
-        <div class="cart-bundle-active-banner">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-          <span>Комплект «Focus Station + Коврик» активирован со скидкой!</span>
         </div>
       `;
     } else {
@@ -669,9 +651,8 @@ export const updateCartUI = () => {
     }
   }
 
-  const drawerCheckoutBtn = document.querySelector('#cartDrawerOverlay .btn-checkout');
+  const drawerCheckoutBtn = document.querySelector('#cartDrawerOverlay .cart-footer .btn-checkout');
   const drawerTgBtn = document.querySelector('#cartDrawerOverlay .btn-checkout-telegram');
-  const isCartEmpty = state.cart.length === 0;
   if (drawerCheckoutBtn) {
     drawerCheckoutBtn.disabled = isCartEmpty;
     drawerCheckoutBtn.style.opacity = isCartEmpty ? '0.5' : '1';
