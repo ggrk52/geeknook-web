@@ -2417,6 +2417,10 @@
           <span>Стоимость товаров:</span>
           <span id="cartSubtotal">0 ₽</span>
         </div>
+        <div class="cart-totals-row" id="cartBundleDiscountRow" style="display:none;">
+          <span>Скидка за комплект (−25%)</span>
+          <span id="cartBundleDiscount" style="color:#10b981;font-weight:700;">0 ₽</span>
+        </div>
         <div class="cart-totals-row" id="cartDiscountRow" style="display:none;">
           <span id="cartDiscountLabel">Скидка</span>
           <span id="cartDiscount" style="color:#10b981;font-weight:700;">0 ₽</span>
@@ -2748,6 +2752,10 @@
               <div class="checkout-subtotal-row" id="checkoutSubtotalRow">
                 <span>Стоимость товаров:</span>
                 <span id="checkoutSubtotalVal">0 ₽</span>
+              </div>
+              <div class="checkout-discount-row" id="checkoutBundleDiscountRow" style="display:none;justify-content:space-between;margin:8px 0;font-size:0.875rem;color:#10b981;">
+                <span>Скидка за комплект (−25%)</span>
+                <span id="checkoutBundleDiscountVal">−0 ₽</span>
               </div>
               <div class="checkout-discount-row" id="checkoutDiscountRow" style="display:none;justify-content:space-between;margin:8px 0;font-size:0.875rem;color:#10b981;">
                 <span id="checkoutDiscountLabel">Скидка:</span>
@@ -3445,7 +3453,7 @@
   <script defer src="js/products-data.js?v=2.9.29"></script>
   <script defer src="js/modules/analytics.js?v=2.9.27"></script>
   <script defer src="js/modules/cdek-picker.js"></script>
-  <script defer src="js/modern-app.min.js?v=2.9.29"></script>
+  <script defer src="js/modern-app.min.js?v=2.9.30"></script>
   <script defer src="js/modules/tilda-adapter.js?v=2.9.29"></script>
   <script defer src="js/modules/papercraft.js"></script>
 </body>

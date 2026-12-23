@@ -73,6 +73,18 @@ export const getCartPricing = () => {
   const rawPromoPercent = pData ? (Number(pData.discount) || 0) : 0;
   const minSubtotal = pData ? (Number(pData.minSubtotal) || 0) : 0;
   const subtotal = state.cart.reduce((sum, i) => sum + ((Number(i.price) || 0) * (parseInt(i.quantity, 10) || 1)), 0);
+  const bundles = (typeof GEEKNOOK_DATA !== 'undefined' && Array.isArray(GEEKNOOK_DATA.bundles)) ? GEEKNOOK_DATA.bundles : [];
+  const bundleDiscount = state.cart.reduce((sum, item) => {
+    const id = String(item?.id || '');
+    const option = String(item?.option || '');
+    const isReadyBundle = bundles.some(b => b.id === id || `bundle_${b.id}` === id);
+    const isDiscountedMat = id.startsWith('desk-mat-') && /^В комплекте со скидкой (?:15|25)%/.test(option);
+    if (!isReadyBundle && !isDiscountedMat) return sum;
+    const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
+    const unitPrice = Number(item.price) || 0;
+    const catalogUnitPrice = resolveItemCatalogPrice(item);
+    return sum + Math.max(0, catalogUnitPrice - unitPrice) * qty;
+  }, 0);
   const promoConditionUnmet = Boolean(activePromo && minSubtotal > 0 && subtotal < minSubtotal);
   const promoPercent = promoConditionUnmet ? 0 : rawPromoPercent;
   const discountAmount = cartDiscount(sitePercent, promoPercent);
@@ -89,6 +101,7 @@ export const getCartPricing = () => {
     activePromo,
     promoData: pData,
     subtotal,
+    bundleDiscount,
     discountAmount,
     grandTotal,
     badge
@@ -443,12 +456,17 @@ export const updateCartUI = () => {
     activePromo,
     promoData,
     subtotal,
+    bundleDiscount,
     discountAmount,
     grandTotal,
     badge: discountBadge
   } = getCartPricing();
 
-  if (subtotalEl) subtotalEl.textContent = formatPrice(subtotal);
+  if (subtotalEl) subtotalEl.textContent = formatPrice(subtotal + bundleDiscount);
+  const bundleDiscountRow = document.getElementById('cartBundleDiscountRow');
+  const bundleDiscountEl = document.getElementById('cartBundleDiscount');
+  if (bundleDiscountRow) bundleDiscountRow.style.display = bundleDiscount > 0 ? 'flex' : 'none';
+  if (bundleDiscountEl) bundleDiscountEl.textContent = bundleDiscount > 0 ? `−${formatPrice(bundleDiscount)}` : '0 ₽';
   const discountRow = document.getElementById('cartDiscountRow');
   if (discountRow) discountRow.style.display = discountAmount > 0 ? 'flex' : 'none';
   if (discountEl) discountEl.textContent = discountAmount > 0 ? `−${formatPrice(discountAmount)}` : '0 ₽';
@@ -1016,6 +1034,7 @@ export const updateCheckoutPromoUI = () => {
     activePromo,
     promoData,
     subtotal,
+    bundleDiscount,
     discountAmount,
     grandTotal
   } = getCartPricing();
@@ -1045,6 +1064,13 @@ export const updateCheckoutPromoUI = () => {
     }
   }
 
+  const bundleDiscountRow = document.getElementById('checkoutBundleDiscountRow');
+  const bundleDiscountVal = document.getElementById('checkoutBundleDiscountVal');
+  if (bundleDiscountRow) {
+    bundleDiscountRow.style.display = bundleDiscount > 0 ? 'flex' : 'none';
+    if (bundleDiscountVal) bundleDiscountVal.textContent = bundleDiscount > 0 ? `−${formatPrice(bundleDiscount)}` : '−0 ₽';
+  }
+
   if (discountRow) {
     if (discountAmount > 0) {
       discountRow.style.display = 'flex';
@@ -1062,7 +1088,7 @@ export const updateCheckoutPromoUI = () => {
   if (shippingVal) shippingVal.textContent = 'Бесплатно';
 
   const subtotalEl = document.getElementById('checkoutSubtotalVal');
-  if (subtotalEl) subtotalEl.textContent = formatPrice(subtotal);
+  if (subtotalEl) subtotalEl.textContent = formatPrice(subtotal + bundleDiscount);
 
   if (grandTotalEl) grandTotalEl.textContent = formatPrice(grandTotal);
 };

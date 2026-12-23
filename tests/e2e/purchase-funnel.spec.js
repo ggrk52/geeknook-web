@@ -358,3 +358,53 @@ test('Catalog product photos load cleanly and QuickView switches images and thum
   const light120Thumbs = await modal.locator('.quick-thumb img').evaluateAll(els => els.map(e => e.getAttribute('src') || ''));
   expect(light120Thumbs.some(s => s.includes('20240411-spec-120x60.webp'))).toBe(true);
 });
+
+test('cart and checkout show bundle discount separately before and after SNAKE5 at 390px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.geekNookApp && window.GEEKNOOK_DATA);
+  await page.evaluate(() => {
+    window.tcart = { products: [] };
+    window.geekNookApp.clearCart();
+    window.geekNookApp.addToCart('focus-station-oak', '85 см', false);
+    window.geekNookApp.addBundleMatToCart('desk-mat-xl', '120 × 60 см', 2249);
+    window.geekNookApp.openCartDrawer();
+  });
+  await expect(page.locator('#cartSubtotal')).toContainText('12 989');
+  await expect(page.locator('#cartBundleDiscountRow')).toBeVisible();
+  await expect(page.locator('#cartBundleDiscount')).toContainText(/[−-]750 ₽/);
+  await expect(page.locator('#cartDiscountRow')).toBeHidden();
+
+  await page.evaluate(() => window.geekNookApp.applySnakePromo());
+  await expect(page.locator('#cartDiscountLabel')).toContainText('SNAKE5');
+  await expect(page.locator('#cartDiscountRow')).toBeVisible();
+  await expect(page.locator('#cartDiscount')).toContainText(/[−-]611 ₽/);
+  await expect(page.locator('#cartGrandTotal')).toContainText('11 628');
+
+  await page.evaluate(() => window.geekNookApp.openCheckout());
+  await expect(page.locator('#checkoutModal')).toBeVisible();
+  await expect(page.locator('#checkoutSubtotalVal')).toContainText('12 989');
+  await expect(page.locator('#checkoutBundleDiscountRow')).toBeVisible();
+  await expect(page.locator('#checkoutBundleDiscountVal')).toContainText(/[−-]750 ₽/);
+  await expect(page.locator('#checkoutGrandTotalSummary')).toContainText('11 628');
+});
+
+test('cart bundle discount row shows Developer Pro savings only when a bundle is present', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.geekNookApp && window.GEEKNOOK_DATA);
+  await page.evaluate(() => {
+    window.tcart = { products: [] };
+    window.geekNookApp.clearCart();
+    window.geekNookApp.addBundleToCart('bundle-developer-pro');
+    window.geekNookApp.openCartDrawer();
+  });
+  await expect(page.locator('#cartBundleDiscountRow')).toBeVisible();
+  await expect(page.locator('#cartBundleDiscount')).toContainText(/[−-]4\s040 ₽/);
+
+  await page.evaluate(() => {
+    window.geekNookApp.clearCart();
+    window.geekNookApp.addToCart('desk-mat-light', '80 × 40 см', false);
+  });
+  await expect(page.locator('#cartBundleDiscountRow')).toBeHidden();
+});
